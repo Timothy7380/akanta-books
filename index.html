@@ -4,7 +4,233 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Akanta Books – books, payroll and tax for Nigerian businesses">
-<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}/* ---------- Landing page ---------- */
+#landing{display:none}
+html.landing #landing{display:block}
+html.landing #auth{display:none}
+html.landing body{background:#fbfcfb}
+.lp{--g:#13865c;--g2:#2fbf87;--gd:#0f1a17;--gd2:#132620;--ink:#101513;--ink2:#46514c;--ink3:#7d8782;--line:#e4e9e6;--soft:#f2f6f4;--soft2:#e8f3ee;
+  font-family:var(--font);color:var(--ink);background:#fbfcfb;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.lp *{box-sizing:border-box}
+.lp a{color:inherit;text-decoration:none}
+.lp-wrap{width:min(1180px,100%);margin:0 auto;padding:0 24px}
+.lp h1,.lp h2,.lp h3{letter-spacing:-.025em;line-height:1.12;margin:0;color:var(--ink)}
+.lp p{margin:0}
+.lp-btn{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;font:600 14.5px/1 var(--font);cursor:pointer;border:1px solid transparent;transition:transform .15s,background .15s,box-shadow .15s,border-color .15s;white-space:nowrap}
+.lp-btn:active{transform:translateY(1px)}
+.lp-lg{height:50px;padding:0 24px;font-size:15.5px}
+.lp-pri{background:var(--gd);color:#fff}
+.lp-pri:hover{background:#1d3a30;box-shadow:0 8px 24px -10px rgba(15,26,23,.6)}
+.lp-pri-l{background:var(--g2);color:#062317}
+.lp-pri-l:hover{background:#4fd39f}
+.lp-line{background:#fff;color:var(--ink);border-color:#cfd8d3}
+.lp-line:hover{border-color:var(--ink)}
+.lp-line-d{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.lp-line-d:hover{border-color:#fff}
+.lp-ghost{background:transparent;color:var(--ink);padding:0 12px}
+.lp-ghost:hover{background:var(--soft)}
+.lp-eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--g);background:var(--soft2);padding:6px 12px;border-radius:999px;margin-bottom:16px}
+.lp-eyebrow-d{color:var(--g2);background:rgba(47,191,135,.12)}
+/* nav */
+.lp-nav{position:sticky;top:0;z-index:40;background:rgba(251,252,251,.82);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid transparent;transition:border-color .2s}
+.lp-nav.lp-scrolled{border-bottom-color:var(--line)}
+.lp-nav-in{display:flex;align-items:center;gap:20px;height:70px}
+.lp-logo img{height:24px;display:block}
+.lp-links{display:flex;gap:26px;margin-left:24px;font-size:14.5px;color:var(--ink2);font-weight:500}
+.lp-links a:hover{color:var(--ink)}
+.lp-nav-cta{margin-left:auto;display:flex;gap:8px;align-items:center}
+.lp-burger{display:none;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:#fff;cursor:pointer;place-items:center;color:var(--ink)}
+.lp-mobile{display:none}
+/* hero */
+.lp-hero{padding:56px 0 40px;background:radial-gradient(60% 70% at 85% 10%,rgba(47,191,135,.16),transparent 70%),radial-gradient(50% 60% at 0% 100%,rgba(19,134,92,.08),transparent 70%)}
+.lp-hero-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:56px;align-items:center}
+.lp-hero h1{font-size:clamp(38px,5.2vw,62px);font-weight:700}
+.lp-hero h1 span{color:var(--g)}
+.lp-hero-txt>p{font-size:18px;color:var(--ink2);margin:20px 0 28px;max-width:540px}
+.lp-cta{display:flex;gap:12px;flex-wrap:wrap}
+.lp-ticks{list-style:none;margin:22px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px 22px;font-size:14px;color:var(--ink2)}
+.lp-ticks li{display:flex;align-items:center;gap:7px}
+.lp-ticks svg{color:var(--g);flex:none}
+.lp-ticks-d{color:#c7d6cf}.lp-ticks-d svg{color:var(--g2)}
+.lp-hero-art{position:relative;padding:20px 26px 40px 0}
+.lp-win{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 40px 80px -30px rgba(15,26,23,.35),0 2px 8px rgba(15,26,23,.06);overflow:hidden}
+.lp-win-bar{display:flex;align-items:center;gap:6px;padding:12px 14px;border-bottom:1px solid var(--line);background:#fafbfa}
+.lp-win-bar i{width:10px;height:10px;border-radius:50%;background:#e2e6e4}
+.lp-win-bar span{margin-left:10px;font-size:12px;color:var(--ink3)}
+.lp-win-body{padding:18px}
+.lp-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.lp-kpis div{border:1px solid var(--line);border-radius:12px;padding:12px}
+.lp-kpis small{display:block;font-size:11px;color:var(--ink3)}
+.lp-kpis b{font-size:18px;letter-spacing:-.02em}
+.lp .lp-up{color:var(--g)}.lp .lp-dn{color:#d23d61}
+.lp-chart{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:14px}
+.lp-chart-h{display:flex;justify-content:space-between;font-size:12.5px}.lp-chart-h small{color:var(--ink3)}
+.lp-cols{height:150px;display:flex;align-items:flex-end;gap:8px;margin-top:12px}
+.lp-cols span{flex:1;display:flex;align-items:flex-end;gap:3px;height:100%}
+.lp-cols i{flex:1;background:var(--g2);border-radius:4px 4px 0 0;transform-origin:bottom;animation:lpGrow .9s cubic-bezier(.2,.8,.2,1) both}
+.lp-cols i.o{background:#f19bb0}
+.lp-cols span:nth-child(n) i{animation-delay:calc(var(--d,0) * 1ms)}
+@keyframes lpGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.lp-float{position:absolute;display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 14px;box-shadow:0 18px 40px -16px rgba(15,26,23,.35);font-size:13px;animation:lpBob 6s ease-in-out infinite}
+.lp-float small{display:block;color:var(--ink3);font-size:12px}
+.lp-float>svg{width:30px;height:30px;padding:7px;border-radius:9px;background:var(--soft2);color:var(--g);flex:none}
+.lp-f1{left:-34px;bottom:6px}
+.lp-f2{right:-6px;top:-4px;animation-delay:-3s}.lp-f2>svg{background:#fdf2df;color:#a96300}
+@keyframes lpBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.lp-phone{position:absolute;right:-6px;bottom:-10px;width:150px;height:210px;border-radius:26px;background:var(--gd);padding:8px;box-shadow:0 30px 60px -20px rgba(15,26,23,.6)}
+.lp-phone-in{height:100%;border-radius:20px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:10px}
+.lp-phone-in small{font-size:10.5px;color:var(--ink3)}
+.lp-phone-in b{font-size:30px;letter-spacing:-.03em}
+.lp-phone-in em{font-style:normal;font-size:10.5px;color:var(--ink3)}
+.lp-ok{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--g);background:var(--soft2);padding:4px 8px;border-radius:999px}
+/* strip */
+.lp-strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#fff}
+.lp-strip-in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding-top:22px;padding-bottom:22px}
+.lp-strip-in div{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500;color:var(--ink2)}
+.lp-strip-in svg{color:var(--g);flex:none}
+/* sections */
+.lp-sec{padding:96px 0}
+.lp-alt{background:var(--soft)}
+.lp-head{text-align:center;max-width:720px;margin:0 auto 44px}
+.lp-head h2{font-size:clamp(30px,3.6vw,44px);font-weight:700}
+.lp-head p{font-size:17px;color:var(--ink2);margin-top:14px}
+.lp-tabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px;width:max-content;max-width:100%;margin:0 auto 28px}
+.lp-tabs button{border:0;background:transparent;font:600 14px var(--font);color:var(--ink2);padding:10px 16px;border-radius:999px;cursor:pointer;transition:background .15s,color .15s}
+.lp-tabs button.on{background:var(--gd);color:#fff}
+.lp-tabs button:not(.on):hover{background:var(--soft)}
+.lp-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;background:linear-gradient(135deg,#f4faf7,#eaf5f0);border:1px solid #dbe9e2;border-radius:28px;padding:48px}
+.lp-panel-txt h3{font-size:clamp(24px,2.6vw,32px);font-weight:700}
+.lp-panel-txt p{color:var(--ink2);font-size:16px;margin:14px 0 4px}
+.lp-panel-txt .lp-ticks{flex-direction:column;margin:16px 0 24px}
+/* mocks */
+.lpm-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 30px 60px -30px rgba(15,26,23,.3);font-size:13.5px}
+.lpm-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.lpm-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eef1ef;align-items:center}
+.lpm-row span{color:var(--ink2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lpm-row b{font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.lpm-tot{display:flex;justify-content:space-between;padding:12px 0 0;font-size:15px}.lpm-tot b{font-size:18px}
+.lpm-note{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12.5px;color:var(--g);background:var(--soft2);padding:9px 12px;border-radius:10px}
+.lpm-foot{margin-top:12px;border-top:2px solid var(--gd);padding-top:9px;font-size:11.5px;color:var(--ink3);text-align:center}
+.lpm-pill{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px}
+.lpm-pill.g{background:var(--soft2);color:var(--g)}.lpm-pill.w{background:#fdf2df;color:#a96300}.lpm-pill.b{background:#e9efff;color:#2f5bea}
+.lpm-bars{height:70px;display:flex;align-items:flex-end;gap:5px;margin-top:14px}.lpm-bars i{flex:1;background:linear-gradient(var(--g2),var(--g));border-radius:3px 3px 0 0}
+/* grid */
+.lp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.lp-feat,.lp-who-c{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;transition:transform .2s,box-shadow .2s,border-color .2s}
+.lp-feat:hover,.lp-who-c:hover{transform:translateY(-3px);box-shadow:0 20px 40px -24px rgba(15,26,23,.35);border-color:#cfe3d9}
+.lp-ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--soft2);color:var(--g);margin-bottom:16px}
+.lp-feat h3,.lp-who-c h3{font-size:17px;font-weight:650}
+.lp-feat p,.lp-who-c p{font-size:14px;color:var(--ink2);margin-top:6px}
+.lp-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;counter-reset:s}
+.lp-step{position:relative;padding:28px;border-radius:22px;border:1px solid var(--line);background:#fff}
+.lp-step span{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--gd);color:#fff;font-weight:700;margin-bottom:18px}
+.lp-step h3{font-size:19px}.lp-step p{color:var(--ink2);font-size:14.5px;margin-top:8px}
+/* band */
+.lp-band{background:var(--gd);color:#e8f1ed;padding:96px 0;position:relative;overflow:hidden}
+.lp-band::before{content:"";position:absolute;inset:auto -10% -40% auto;width:60%;height:120%;background:radial-gradient(circle,rgba(47,191,135,.22),transparent 60%)}
+.lp-band-in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:center;position:relative}
+.lp-band h2{color:#fff;font-size:clamp(30px,3.6vw,44px)}
+.lp-band p{color:#b9c9c1;font-size:17px;margin:16px 0 0}
+.lp-band .lp-btn{margin-top:28px}
+.lp-band-art{position:relative;height:340px}
+.lp-qr{position:absolute;left:4%;top:20px;width:240px;height:240px;background:#fff;border-radius:22px;padding:22px;display:grid;grid-template-columns:repeat(11,1fr);gap:3px;box-shadow:0 30px 70px -20px rgba(0,0,0,.6)}
+.lp-qr i{background:transparent;border-radius:2px}.lp-qr i.on{background:var(--gd)}
+.lp-phone-b{right:6%;bottom:0;top:auto;width:170px;height:240px;background:#0a120f;border:1px solid rgba(255,255,255,.12)}
+/* who */
+.lp-who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+/* pricing */
+.lp-price{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:0;background:#fff;border:1px solid var(--line);border-radius:28px;overflow:hidden;max-width:980px;margin:0 auto;box-shadow:0 30px 60px -40px rgba(15,26,23,.4)}
+.lp-price-l{padding:40px;background:var(--gd);color:#e8f1ed;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.lp-price-l p{color:#b9c9c1}
+.lp-tag{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--g2)}
+.lp-amt{font-size:56px;font-weight:700;color:#fff;letter-spacing:-.03em}.lp-amt small{font-size:16px;color:#9fb4aa;font-weight:500;margin-left:6px}
+.lp-price-l .lp-pri{background:var(--g2);color:#062317}
+.lp-price-l .lp-line{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.lp-price-r{list-style:none;margin:0;padding:40px;display:flex;flex-direction:column;gap:14px;font-size:15px}
+.lp-price-r li{display:flex;gap:10px;align-items:flex-start}.lp-price-r svg{color:var(--g);flex:none;margin-top:3px}
+/* faq */
+.lp-faq-wrap{max-width:860px}
+.lp-faq details{border-bottom:1px solid var(--line);padding:4px 0}
+.lp-faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;align-items:center;padding:18px 0;font-size:17px;font-weight:600}
+.lp-faq summary::-webkit-details-marker{display:none}
+.lp-faq summary span{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--soft);transition:transform .2s}
+.lp-faq details[open] summary span{transform:rotate(45deg);background:var(--gd);color:#fff}
+.lp-faq details p{color:var(--ink2);padding:0 48px 20px 0;font-size:15.5px}
+/* final + footer */
+.lp-final{padding:0 0 96px}
+.lp-final-in{background:radial-gradient(70% 120% at 100% 0%,rgba(47,191,135,.35),transparent 60%),var(--gd);border-radius:32px;padding:72px 40px;text-align:center;color:#e8f1ed}
+.lp-final h2{color:#fff;font-size:clamp(28px,3.6vw,44px)}
+.lp-final p{color:#b9c9c1;font-size:17px;margin:14px 0 28px}
+.lp-cta-c{justify-content:center}
+.lp-foot{background:#0b1310;color:#9fb0a8;padding:64px 0 28px;font-size:14px}
+.lp-foot-g{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:32px}
+.lp-foot p{margin-top:14px;max-width:340px}
+.lp-foot h4{color:#fff;font-size:14px;margin:0 0 14px}
+.lp-foot-g>div:not(:first-child){display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.lp-foot a:hover,.lp-foot button:hover{color:#fff}
+.lp-foot button{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
+.lp-foot-b{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #1f2b26;margin-top:44px;padding-top:22px;font-size:13px}
+.lp-wa{position:fixed;right:20px;bottom:20px;width:56px;height:56px;border-radius:50%;background:#25d366;color:#fff;display:grid;place-items:center;box-shadow:0 12px 30px -8px rgba(0,0,0,.4);z-index:45}
+/* modal */
+.lp-modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px}
+.lp-modal[hidden]{display:none}
+.lp-modal-ov{position:absolute;inset:0;background:rgba(10,18,15,.55);backdrop-filter:blur(4px)}
+.lp-modal-c{position:relative;width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#fff;border-radius:24px;padding:30px;box-shadow:0 40px 80px -20px rgba(0,0,0,.4);animation:lpPop .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes lpPop{from{opacity:0;transform:translateY(12px) scale(.98)}}
+.lp-modal-c h3{font-size:24px}
+.lp-mute{color:var(--ink2);margin:8px 0 18px!important;font-size:14.5px}
+.lp-x{position:absolute;right:16px;top:16px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;display:grid;place-items:center;color:var(--ink)}
+.lp-modal form{display:flex;flex-direction:column;gap:14px}
+.lp-modal label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--ink2)}
+.lp-modal input,.lp-modal select,.lp-modal textarea{font:15px var(--font);color:var(--ink);border:1px solid #d5ddd9;border-radius:12px;padding:11px 13px;background:#fff;width:100%;min-width:0}
+.lp-modal input:focus,.lp-modal select:focus,.lp-modal textarea:focus{outline:2px solid rgba(47,191,135,.35);border-color:var(--g)}
+.lp-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lp-err{color:#c3311b!important;font-size:13px;min-height:1em;margin:0!important}
+.lp-done{width:64px;height:64px;border-radius:50%;display:inline-grid;place-items:center;background:var(--soft2);color:var(--g);margin-bottom:14px}
+/* reveal */
+.lp-rise{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.lp-rise.lp-in,.lp-panel.lp-in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.lp-rise{opacity:1;transform:none}.lp-float,.lp-cols i{animation:none}}
+/* responsive */
+@media (max-width:1080px){.lp-links{display:none}.lp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lp-hero-in{gap:36px}}
+@media (max-width:900px){
+  .lp-hero-in,.lp-panel,.lp-band-in,.lp-price{grid-template-columns:minmax(0,1fr)}
+  .lp-hero{padding-top:32px}.lp-hero-art{padding:10px 0 40px}.lp-f1{left:-4px}
+  .lp-strip-in{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lp-steps,.lp-who{grid-template-columns:minmax(0,1fr)}
+  .lp-panel{padding:28px}.lp-sec,.lp-band{padding:64px 0}
+  .lp-foot-g{grid-template-columns:1fr 1fr}.lp-foot-g>div:first-child{grid-column:1/-1}
+  .lp-band-art{height:300px}
+  .lp-hide-sm{display:none}
+  .lp-burger{display:grid}
+  .lp-mobile{display:none;flex-direction:column;gap:6px;padding:8px 16px 18px;border-top:1px solid var(--line);background:#fff}
+  .lp-mobile.open{display:flex}
+  .lp-mobile a{padding:12px 6px;font-weight:600;border-bottom:1px solid var(--soft)}
+  .lp-mobile .lp-btn{justify-content:center;margin-top:6px}
+}
+@media (max-width:600px){
+  .lp-wrap{padding:0 16px}
+  .lp-nav-cta .lp-ghost{display:none}
+  .lp-nav-cta .lp-pri{height:38px;padding:0 14px;font-size:13.5px}
+  .lp-hero-txt>p{font-size:16px}
+  .lp-cta .lp-btn{flex:1;justify-content:center}
+  .lp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lp-cols{height:110px}
+  .lp-f2{right:0;top:-18px}.lp-f1{bottom:-4px;left:0}
+  .lp-phone{width:118px;height:168px;right:0;bottom:-18px}.lp-phone-in b{font-size:24px}
+  .lp-grid,.lp-strip-in{grid-template-columns:minmax(0,1fr)}
+  .lp-tabs{border-radius:18px;justify-content:flex-start}
+  .lp-panel{padding:20px;border-radius:22px}
+  .lp-qr{width:190px;height:190px;padding:16px;left:0}.lp-phone-b{width:140px;height:200px;right:0}
+  .lp-price-l,.lp-price-r{padding:28px}
+  .lp-final-in{padding:48px 22px;border-radius:24px}
+  .lp-faq details p{padding-right:0}
+  .lp-2{grid-template-columns:1fr}
+  .lp-modal-c{padding:24px 20px}
+  .lp-foot-g{grid-template-columns:1fr}
+}
+.auth-home{position:absolute;top:18px;right:20px;z-index:5;font-size:13.5px}
+</style>
 </head>
 <body>
 <title>Akanta Books</title>
@@ -475,6 +701,7 @@ html.signed #auth{display:none}
     <div class="content" id="content"><div class="wrap" id="view"></div></div>
   </main>
 </div>
+<div id="landing"></div>
 <div id="auth" class="auth" aria-live="polite"></div>
 <div id="modal-root"></div>
 <div id="toast" aria-live="polite"></div>
@@ -1219,7 +1446,7 @@ const NAV = [
   ['Reports', [['exec', 'Executive summary', 'memo'], ['is', 'Income statement', 'chart'], ['bs', 'Financial position', 'pie'], ['cf', 'Cash flow', 'flow'], ['notes', 'Notes to the accounts', 'notes'], ['budget', 'Budget & cost plan', 'target']]],
   ['Tax', [['tax', 'Tax centre', 'shield'], ['taxaudit', 'Tax audit', 'memo']]],
   ['HR & operations', [['hr', 'HR dashboard', 'grid'], ['portal', 'Staff self-service', 'lock'], ['attendance', 'Attendance & QR code', 'clock'], ['leave', 'Leave', 'calendar'], ['payroll', 'Payroll & salaries', 'pay'], ['mpr', 'Monthly reviews (MPR)', 'doc'], ['appraisal', 'Appraisal & KPIs', 'award'], ['recruit', 'Recruitment & onboarding', 'userplus'], ['hrdocs', 'Employee documents', 'folder'], ['depts', 'Departments & managers', 'org'], ['requests', 'Requests & announcements', 'bell'], ['exits', 'Exit & discipline', 'logout'], ['hrreports', 'HR reports', 'chart']]],
-  ['Company', [['audit', 'Audit trail', 'history'], ['settings', 'Settings', 'settings']]],
+  ['Company', [['leads', 'Demo requests', 'mail'], ['audit', 'Audit trail', 'history'], ['settings', 'Settings', 'settings']]],
 ];
 const ROUTE_LABEL = Object.fromEntries(NAV.flatMap(([g, items]) => items.map(([k, l]) => [k, [g, l]])));
 ROUTE_LABEL['invoice-edit'] = ['Business', 'Invoice'];
@@ -1270,7 +1497,7 @@ function renderShell() {
   const c = C(); const b = navBadges(c);
   $('#wsBtn').innerHTML = `<span class="grow"><img class="ak-logo ak-l" src="${AK_LIGHT}" alt="Akanta Books"><img class="ak-logo ak-d" src="${AK_DARK}" alt="Akanta Books"><span class="s">Financial year ${TODAY.slice(0, 4)}</span></span>`;
   $('#nav').innerHTML = NAV.map(([g, items]) => {
-    const vis = items.filter(([k]) => DB.role !== 'client' || CLIENT_ROUTES.includes(k)); if (!vis.length) return '';
+    const vis = items.filter(([k]) => (k !== 'leads' || isLeadsAdmin()) && (DB.role !== 'client' || CLIENT_ROUTES.includes(k))); if (!vis.length) return '';
     return `<h6>${g}</h6>` + vis.map(([k, l, icn]) => `<button class="${route === k || (route === 'invoice-edit' && k === 'invoices') ? 'on' : ''}" data-act="nav" data-r="${k}">${ic(icn, 17)}<span>${l}</span>${b[k] || ''}</button>`).join('');
   }).join('');
   const au = window.AUTH && AUTH.user, photo = au && au.photoURL;
@@ -3797,6 +4024,155 @@ VIEWS.taxaudit = () => {
 ACT['taxaudit-pdf'] = () => { const el = $('#view .paper'); if (el) elementToPdf(el, `${slug(C().name)}_Tax_audit_${TODAY}.pdf`); };
 ACT['taxaudit-copy'] = () => { const c = C(); const A = taxAuditText(c); const strip = s => s.replace(/<[^>]+>/g, ''); copyText(`${c.name} – Tax audit summary (as at ${dLabel(TODAY)})\nAssessment: ${A.status[1]}\n\n` + A.sections.map(([h, ps], i) => `${i + 1}. ${h}\n${ps.map(strip).join('\n')}`).join('\n\n') + `\n\n${A.sections.length + 1}. Recommendations\n` + A.rec.map((r, i) => `${i + 1}) ${strip(r)}`).join('\n'), 'Tax audit'); };
 
+/* ================= Public landing page ================= */
+const LP_CONTACT = { phone: '', whatsapp: '', email: '', address: '' }; // fill in to show WhatsApp / phone / email
+const LEADS_ADMIN = 'elitegraphicshub@gmail.com';
+function lpMock(kind) {
+  const row = (l, r, c = '') => `<div class="lpm-row"><span>${l}</span><b class="${c}">${r}</b></div>`;
+  const pillx = (t, c) => `<span class="lpm-pill ${c}">${t}</span>`;
+  if (kind === 'books') return `<div class="lpm-card"><div class="lpm-h"><b>Bank statement imported</b>${pillx('128 lines', 'g')}</div>${row('NIP TRF FROM GREENLINE ENG.', '+₦900,000 → Revenue', 'lp-up')}${row('IKEDC PREPAID TOKEN', '−₦164,500 → Electricity', 'lp-dn')}${row('BOLT RIDE LAGOS', '−₦8,400 → Transport', 'lp-dn')}${row('ATM WDL LEKKI PHASE 1', '−₦40,000 → General expenses', 'lp-dn')}<div class="lpm-note">${ic('check', 14)} Every line posted. Money in → income, money out → expenses.</div></div>`;
+  if (kind === 'invoice') return `<div class="lpm-card lpm-paper"><div class="lpm-h"><b>INV-0042</b>${pillx('Paid', 'g')}</div>${row('Topographic survey · 12 plots', '₦1,200,000')}${row('VAT 7.5%', '₦90,000')}${row('Less WHT 5% (customer deducts)', '−₦60,000')}<div class="lpm-tot"><span>Total</span><b>₦1,290,000</b></div><div class="lpm-foot">Phone · Email · Website printed on every invoice and receipt</div></div>`;
+  if (kind === 'tax') return `<div class="lpm-card"><div class="lpm-h"><b>Tax centre</b>${pillx('1 due soon', 'w')}</div>${row('VAT · November', 'Due Dec 21 · ₦2,040,525', '')}${row('WHT · November', 'Due Dec 21 · ₦20,050', '')}${row('PAYE · November', `Filed ${ic('check', 12)}`, 'lp-up')}${row('Pension · November', `Filed ${ic('check', 12)}`, 'lp-up')}<div class="lpm-note">${ic('memo', 14)} Tax audit: a plain-English summary of where you stand.</div></div>`;
+  if (kind === 'payroll') return `<div class="lpm-card"><div class="lpm-h"><b>Payroll · November</b>${pillx('8 staff', 'b')}</div>${row('Gross pay', '₦5,506,240')}${row('PAYE (Nigeria Tax Act 2025)', '₦762,726')}${row('Pension 8% + 10%', '₦991,123')}${row('Overtime from attendance', '₦42,857')}<div class="lpm-tot"><span>Net pay to staff</span><b>₦4,345,872</b></div></div>`;
+  if (kind === 'hr') return `<div class="lpm-card"><div class="lpm-h"><b>Today’s register</b>${pillx('6 of 8 in', 'g')}</div>${row('Miracle Okafor', `08:52 ${pillx('On-site', 'g')}`)}${row('Tunde Bello', `09:21 ${pillx('Late', 'w')}`)}${row('Ada Eze', pillx('On leave', 'b'))}${row('Kemi Ade', '08:47 · out 17:05')}<div class="lpm-note">${ic('grid', 14)} Staff scan the office QR code and sign in from their phone.</div></div>`;
+  return `<div class="lpm-card"><div class="lpm-h"><b>Income statement · 2026</b>${pillx('Year to date', 'b')}</div>${row('Revenue', '₦236,903,000')}${row('Cost of sales', '−₦61,240,500')}${row('Operating expenses', '−₦76,499,791')}<div class="lpm-tot"><span>Profit before tax</span><b>₦99,162,709</b></div><div class="lpm-bars">${[38, 52, 44, 61, 58, 72, 66, 80, 74, 88, 83, 92].map(h => `<i style="height:${h}%"></i>`).join('')}</div></div>`;
+}
+const LP_TABS = [
+  ['books', 'Bookkeeping', 'Upload your bank statement. The books do themselves.', 'Drop in a PDF, Excel or CSV statement from any Nigerian bank. Every line is posted: money in to income, money out to the right expense from its narration, and anything unclear to General Business Expenses for you to move later.', ['GTBank, Access, Zenith, First Bank, UBA, Moniepoint, Opay, Kuda and more', 'Duplicates skipped, so re-uploading is safe', 'Bank rules learn how you categorise']],
+  ['invoice', 'Invoices & receipts', 'Professional invoices with VAT and WHT done for you.', 'Create invoices under any of your business names, with your logo, bank details and contact footer. Record payments, issue receipts and see who owes you at a glance.', ['VAT and withholding tax worked out', 'Download as PDF or copy a reminder', 'Payments from your bank statement mark invoices paid']],
+  ['tax', 'Tax centre', 'Never miss an NRS or State IRS deadline again.', 'VAT, WHT, PAYE, pension, company income tax and development levy are tracked from your books, with reminders before they fall due and a calendar of the month.', ['Deadlines follow the Nigeria Tax Administration Act 2025', 'Mark filed with your Rev360 receipt number', 'Tax audit: a written summary you can download']],
+  ['payroll', 'Payroll', 'Run payroll in minutes, with PAYE and pension right.', 'Add staff once. Each month Akanta works out PAYE under the Nigeria Tax Act 2025, pension, withholding tax for contract staff, overtime and unpaid absences from attendance, and posts it all to your books.', ['Payslips for every employee', 'Salary reviews and promotions on record', 'PAYE and pension reminders go to the tax centre']],
+  ['hr', 'HR & attendance', 'Your whole team, from hiring to exit.', 'Staff sign in at the office by scanning a QR code; their location is checked, so nobody signs in from home. Leave, monthly reviews, KPIs, appraisals, documents, requests and exits all live in one place.', ['QR sign-in with location check', 'Leave requests and approvals', 'Recruitment, onboarding and exit checklists']],
+  ['reports', 'Reports', 'Know exactly where your business stands.', 'Income statement, financial position, cash flow, notes to the accounts, an executive summary and a budget, built straight from your books and ready to download.', ['Compare periods side by side', 'Download as PDF or Excel', 'Accountant view for multiple clients']],
+];
+const LP_FEATURES = [
+  ['bank', 'Bank statements to books', 'Import statements and every line is posted automatically.'],
+  ['invoice', 'Invoices & receipts', 'Branded invoices with VAT, WHT and your contact footer.'],
+  ['bill', 'Bills & expenses', 'Supplier bills and spending, filled in from your statement.'],
+  ['shield', 'Tax centre', 'VAT, WHT, PAYE, pension and CIT deadlines and figures.'],
+  ['memo', 'Tax audit', 'A written summary of your tax position, ready to share.'],
+  ['pay', 'Payroll & payslips', 'PAYE, pension and net pay worked out every month.'],
+  ['grid', 'QR attendance', 'Staff sign in and out at the office from their phones.'],
+  ['calendar', 'Leave management', 'Apply, approve and track balances by leave type.'],
+  ['award', 'Performance', 'Monthly reviews, KPIs and half-year appraisals.'],
+  ['userplus', 'Recruitment & onboarding', 'Job openings, candidates and new-hire checklists.'],
+  ['logout', 'Exit & discipline', 'Clearance, exit interviews, queries and grievances.'],
+  ['chart', 'Financial reports', 'Income statement, financial position, cash flow and more.'],
+];
+const LP_FAQ = [
+  ['Is Akanta Books built for Nigerian businesses?', 'Yes. Everything is in Naira, bank statements from Nigerian banks are recognised, and tax follows the Nigeria Tax Act and Nigeria Tax Administration Act 2025: VAT at 7.5%, WHT, PAYE bands, pension, company income tax and the development levy, with NRS (Rev360) and State IRS deadlines.'],
+  ['Do I need to know accounting?', 'No. Upload your bank statement and Akanta posts every line for you. You can change any category in one click, and your accountant can review everything.'],
+  ['Does Akanta file my taxes with NRS?', 'Akanta prepares the figures and reminds you before each deadline. Filing itself happens on Rev360 or your State IRS portal; you then mark it as filed with the receipt number so your records stay complete.'],
+  ['How does QR attendance work?', 'You print the office QR code. Staff scan it, log in with their work email, and tap Sign in or Sign out. Their phone’s location is checked against your office, so they can only sign in when they are actually there.'],
+  ['Can my accountant use it for several businesses?', 'Yes. The accountant view manages multiple client companies, each with its own books, tax centre and payroll.'],
+  ['Is my data safe?', 'Your books are saved to your own account and only you can open them. Staff only ever see their own attendance. You can download your reports and records at any time.'],
+  ['Does it work on my phone?', 'Yes. Akanta works in any modern browser on phone, tablet or laptop. There is nothing to install.'],
+  ['How much does it cost?', 'Akanta Books is free during early access. When paid plans are introduced, you will be told in advance before anything is charged.'],
+];
+function renderLanding() {
+  document.documentElement.classList.add('landing'); document.documentElement.classList.remove('signed');
+  const L = A$('landing'); const tab = LP_TABS[0];
+  const wa = LP_CONTACT.whatsapp ? `https://wa.me/${LP_CONTACT.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent('Hello Akanta Books, I would like to know more.')}` : '';
+  L.innerHTML = `<div class="lp">
+  <header class="lp-nav" id="lpNav"><div class="lp-wrap lp-nav-in"><a href="#top" class="lp-logo" aria-label="Akanta Books home"><img class="ak-logo" src="${AK_LIGHT}" alt="Akanta Books"></a>
+    <nav class="lp-links" aria-label="Main"><a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>${LP_CONTACT.email || LP_CONTACT.phone || wa ? '<a href="#contact">Contact</a>' : ''}</nav>
+    <div class="lp-nav-cta"><button class="lp-btn lp-ghost" data-lp="login">Login</button><button class="lp-btn lp-line lp-hide-sm" data-lp="demo">Book a demo</button><button class="lp-btn lp-pri" data-lp="signup">Get started free</button><button class="lp-burger" data-lp="menu" aria-label="Menu">${ic('menu', 20)}</button></div></div>
+    <div class="lp-mobile" id="lpMob"><a href="#features" data-lp="close">Features</a><a href="#how" data-lp="close">How it works</a><a href="#pricing" data-lp="close">Pricing</a><a href="#faq" data-lp="close">FAQ</a><button class="lp-btn lp-line" data-lp="demo">Book a demo</button><button class="lp-btn lp-ghost" data-lp="login">Login</button></div></header>
+  <main id="top">
+  <section class="lp-hero"><div class="lp-wrap lp-hero-in">
+    <div class="lp-hero-txt lp-rise"><span class="lp-eyebrow">${ic('spark', 14)} Built for Nigerian businesses</span>
+      <h1>Your books, tax, payroll and HR. <span>In one place.</span></h1>
+      <p>Upload your bank statement and Akanta Books does the bookkeeping, keeps you ahead of NRS deadlines, runs payroll with PAYE and pension, and manages your team, right down to QR sign-in at the office.</p>
+      <div class="lp-cta"><button class="lp-btn lp-pri lp-lg" data-lp="signup">Get started free ${ic('chevr', 16)}</button><button class="lp-btn lp-line lp-lg" data-lp="demo">Book a demo</button></div>
+      <ul class="lp-ticks"><li>${ic('check', 15)} Free during early access</li><li>${ic('check', 15)} No card needed</li><li>${ic('check', 15)} Works on phone and laptop</li></ul></div>
+    <div class="lp-hero-art lp-rise" aria-hidden="true">
+      <div class="lp-win"><div class="lp-win-bar"><i></i><i></i><i></i><span>Akanta Books · Overview</span></div>
+        <div class="lp-win-body"><div class="lp-kpis">${[['Money in', '₦12.4m', 'lp-up'], ['Money out', '₦7.9m', 'lp-dn'], ['Net profit', '₦4.5m', 'lp-up'], ['Cash at bank', '₦18.2m', '']].map(([k, v, c]) => `<div><small>${k}</small><b class="${c}">${v}</b></div>`).join('')}</div>
+        <div class="lp-chart"><div class="lp-chart-h"><b>Income vs expenses</b><small>Last 12 months</small></div><div class="lp-cols">${[[46, 30], [52, 34], [48, 36], [60, 38], [58, 41], [66, 40], [62, 44], [74, 46], [70, 45], [82, 50], [78, 47], [90, 52]].map(([a, b]) => `<span><i style="height:${a}%"></i><i class="o" style="height:${b}%"></i></span>`).join('')}</div></div></div></div>
+      <div class="lp-float lp-f1">${ic('check', 16)}<div><b>Statement imported</b><small>128 lines posted to your books</small></div></div>
+      <div class="lp-float lp-f2">${ic('clock', 16)}<div><b>VAT for November</b><small>Due in 5 days · ₦2,040,525</small></div></div>
+      <div class="lp-phone"><div class="lp-phone-in"><small>Dec 9 · Lekki office</small><b>08:52</b><span class="lp-ok">${ic('check', 14)} Signed in</span><em>On-site</em></div></div>
+    </div></div></section>
+  <section class="lp-strip"><div class="lp-wrap lp-strip-in">${[['shield', 'Nigeria Tax Act 2025 rates'], ['clock', 'NRS (Rev360) & State IRS deadlines'], ['wallet', 'Naira-first, made for Nigerian banks'], ['lock', 'Your data stays private to your account']].map(([i, t]) => `<div>${ic(i, 18)}<span>${t}</span></div>`).join('')}</div></section>
+  <section class="lp-sec" id="features"><div class="lp-wrap"><div class="lp-head lp-rise"><span class="lp-eyebrow">One app, every back-office job</span><h2>Everything your business runs on, simplified.</h2><p>Stop juggling spreadsheets, a payroll vendor and a separate HR tool. Akanta Books connects your money, your tax and your people.</p></div>
+    <div class="lp-tabs lp-rise" role="tablist">${LP_TABS.map(([k, l], i) => `<button role="tab" class="${i ? '' : 'on'}" data-lptab="${k}">${l}</button>`).join('')}</div>
+    <div class="lp-panel lp-rise" id="lpPanel">${lpPanel(tab)}</div></div></section>
+  <section class="lp-sec lp-alt"><div class="lp-wrap"><div class="lp-head lp-rise"><h2>Built for every part of the business.</h2><p>Each feature works on its own and together, so a payment on your bank statement, a payslip and a tax reminder all tell the same story.</p></div>
+    <div class="lp-grid">${LP_FEATURES.map(([i, t, d]) => `<div class="lp-feat lp-rise"><span class="lp-ico">${ic(i, 20)}</span><h3>${t}</h3><p>${d}</p></div>`).join('')}</div></div></section>
+  <section class="lp-sec" id="how"><div class="lp-wrap"><div class="lp-head lp-rise"><span class="lp-eyebrow">Get going in minutes</span><h2>How it works</h2></div>
+    <div class="lp-steps">${[['Create your free account', 'Sign up with your email or Google and add your company name. Add your logo and business details when you’re ready.'], ['Upload your bank statement', 'Drop in your statement from internet banking. Akanta posts every line and builds your income statement, cash flow and tax figures.'], ['Run your business from one place', 'Send invoices, run payroll, track tax deadlines and manage your team. Your accountant can join to review.']].map(([t, d], i) => `<div class="lp-step lp-rise"><span>${i + 1}</span><h3>${t}</h3><p>${d}</p></div>`).join('')}</div></div></section>
+  <section class="lp-band"><div class="lp-wrap lp-band-in"><div class="lp-rise"><span class="lp-eyebrow lp-eyebrow-d">QR attendance</span><h2>Sign in at the office. Not from home.</h2><p>Print your office QR code and put it at the entrance. Staff scan it, log in with their work email, and tap Sign in when they arrive and Sign out when they leave. Their phone’s location is checked every time, and lateness, overtime and absences flow straight into payroll.</p>
+      <ul class="lp-ticks lp-ticks-d"><li>${ic('check', 15)} Works only within your office’s distance</li><li>${ic('check', 15)} Each person sees only their own attendance</li><li>${ic('check', 15)} Overtime and absences feed payroll</li></ul><button class="lp-btn lp-pri-l lp-lg" data-lp="signup">Set up attendance ${ic('chevr', 16)}</button></div>
+    <div class="lp-band-art lp-rise" aria-hidden="true"><div class="lp-qr">${Array.from({ length: 121 }, (_, i) => { const x = i % 11, y = Math.floor(i / 11); const fin = (x < 3 && y < 3) || (x > 7 && y < 3) || (x < 3 && y > 7); const on = fin ? !(x % 10 === 1 && y % 10 === 1) && !((x === 1 && y === 1) || (x === 9 && y === 1) || (x === 1 && y === 9)) : ((x * 7 + y * 13 + x * y) % 3 === 0); return `<i class="${on ? 'on' : ''}"></i>`; }).join('')}</div>
+      <div class="lp-phone lp-phone-b"><div class="lp-phone-in"><small>Miracle Okafor</small><b>17:05</b><span class="lp-ok">${ic('check', 14)} Signed out</span><em>On-site · Lekki office</em></div></div></div></div></section>
+  <section class="lp-sec"><div class="lp-wrap"><div class="lp-head lp-rise"><h2>Made for the people who keep the business running.</h2></div>
+    <div class="lp-who">${[['briefcase', 'Business owners', 'See profit, cash and what you owe in tax without waiting for month-end. Send invoices and pay staff from the same place.'], ['book', 'Accountants & firms', 'Manage several client companies, review bank lines, lock periods, and produce reports and tax schedules for each.'], ['users', 'HR & admin teams', 'Run attendance, leave, reviews, recruitment and exits, with payroll and documents already connected.']].map(([i, t, d]) => `<div class="lp-who-c lp-rise"><span class="lp-ico">${ic(i, 20)}</span><h3>${t}</h3><p>${d}</p></div>`).join('')}</div></div></section>
+  <section class="lp-sec lp-alt" id="pricing"><div class="lp-wrap"><div class="lp-head lp-rise"><span class="lp-eyebrow">Pricing</span><h2>Free during early access.</h2><p>Use every feature at no cost while Akanta Books is in early access. If paid plans are introduced, you’ll be told in advance, before anything is charged.</p></div>
+    <div class="lp-price lp-rise"><div class="lp-price-l"><span class="lp-tag">Early access</span><div class="lp-amt">₦0<small>/ month</small></div><p>Everything included, for your business or your clients’.</p><button class="lp-btn lp-pri lp-lg" data-lp="signup">Get started free</button><button class="lp-btn lp-line lp-lg" data-lp="demo">Book a demo</button></div>
+      <ul class="lp-price-r">${['Bank statement import and automatic bookkeeping', 'Invoices, receipts, bills and expenses', 'Tax centre with VAT, WHT, PAYE, pension and CIT', 'Tax audit summary (PDF)', 'Payroll with payslips', 'HR: QR attendance, leave, reviews, recruitment, exits', 'Financial reports and executive summary', 'Accountant view for multiple companies'].map(t => `<li>${ic('check', 16)} ${t}</li>`).join('')}</ul></div></div></section>
+  <section class="lp-sec" id="faq"><div class="lp-wrap lp-faq-wrap"><div class="lp-head lp-rise"><span class="lp-eyebrow">FAQ</span><h2>Questions, answered.</h2></div>
+    <div class="lp-faq">${LP_FAQ.map(([q, a]) => `<details class="lp-rise"><summary>${q}<span>${ic('plus', 18)}</span></summary><p>${a}</p></details>`).join('')}</div></div></section>
+  <section class="lp-final"><div class="lp-wrap lp-final-in lp-rise"><h2>Give your business a proper back office.</h2><p>Start free in minutes. Bring your latest bank statement.</p><div class="lp-cta lp-cta-c"><button class="lp-btn lp-pri-l lp-lg" data-lp="signup">Get started free ${ic('chevr', 16)}</button><button class="lp-btn lp-line-d lp-lg" data-lp="demo">Book a demo</button></div></div></section>
+  </main>
+  <footer class="lp-foot" id="contact"><div class="lp-wrap"><div class="lp-foot-g"><div><img class="ak-logo" src="${AK_DARK}" alt="Akanta Books" style="height:26px"><p>Bookkeeping, tax, payroll and HR for Nigerian businesses and the accountants who serve them.</p>${LP_CONTACT.email ? `<p><a href="mailto:${esc(LP_CONTACT.email)}">${esc(LP_CONTACT.email)}</a></p>` : ''}${LP_CONTACT.phone ? `<p><a href="tel:${esc(LP_CONTACT.phone)}">${esc(LP_CONTACT.phone)}</a></p>` : ''}${LP_CONTACT.address ? `<p>${esc(LP_CONTACT.address)}</p>` : ''}</div>
+    <div><h4>Product</h4><a href="#features">Bookkeeping</a><a href="#features">Tax centre</a><a href="#features">Payroll</a><a href="#features">HR & attendance</a></div>
+    <div><h4>Company</h4><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><button data-lp="demo">Book a demo</button></div>
+    <div><h4>Account</h4><button data-lp="login">Login</button><button data-lp="signup">Create an account</button></div></div>
+    <div class="lp-foot-b"><span>© ${TODAY.slice(0, 4)} Akanta Books · Amounts in Naira (₦)</span><span>Made in Nigeria</span></div></div></footer>
+  ${wa ? `<a class="lp-wa" href="${wa}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.4-.2z"/></svg></a>` : ''}
+  <div class="lp-modal" id="lpModal" hidden></div></div>`;
+  lpBind(); window.scrollTo(0, 0);
+}
+function lpPanel([k, l, h, d, bl]) { return `<div class="lp-panel-txt"><h3>${h}</h3><p>${d}</p><ul class="lp-ticks">${bl.map(b => `<li>${ic('check', 15)} ${b}</li>`).join('')}</ul><button class="lp-btn lp-pri" data-lp="signup">Try ${l.toLowerCase()} free ${ic('chevr', 15)}</button></div><div class="lp-panel-art" aria-hidden="true">${lpMock(k)}</div>`; }
+function lpBind() {
+  const L = A$('landing');
+  L.querySelectorAll('[data-lp]').forEach(b => b.onclick = ev => { const a = b.dataset.lp;
+    if (a === 'login') { ev.preventDefault(); lpLeave('signin'); } else if (a === 'signup') { ev.preventDefault(); lpLeave('signup'); } else if (a === 'demo') { ev.preventDefault(); A$('lpMob').classList.remove('open'); lpDemo(); }
+    else if (a === 'menu') A$('lpMob').classList.toggle('open'); else if (a === 'close') A$('lpMob').classList.remove('open'); });
+  L.querySelectorAll('[data-lptab]').forEach(b => b.onclick = () => { L.querySelectorAll('[data-lptab]').forEach(x => x.classList.toggle('on', x === b)); const p = A$('lpPanel'); p.classList.remove('lp-in'); p.innerHTML = lpPanel(LP_TABS.find(t => t[0] === b.dataset.lptab)); void p.offsetWidth; p.classList.add('lp-in'); p.querySelectorAll('[data-lp]').forEach(x => x.onclick = () => lpLeave('signup')); });
+  const nav = A$('lpNav'); const onS = () => nav.classList.toggle('lp-scrolled', window.scrollY > 8); window.addEventListener('scroll', onS, { passive: true }); onS();
+  const els = L.querySelectorAll('.lp-rise'); if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('lp-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }); els.forEach(e => io.observe(e)); } else els.forEach(e => e.classList.add('lp-in'));
+}
+function lpLeave(mode) { document.documentElement.classList.remove('landing'); A$('landing').innerHTML = ''; try { history.replaceState(null, '', location.pathname + location.search + '#' + (mode === 'signup' ? 'signup' : 'login')); } catch (e) { } window.scrollTo(0, 0); renderAuth(mode); }
+function lpDemo() {
+  const M = A$('lpModal'); M.hidden = false; document.body.style.overflow = 'hidden';
+  const close = () => { M.hidden = true; M.innerHTML = ''; document.body.style.overflow = ''; };
+  M.innerHTML = `<div class="lp-modal-ov" data-x="1"></div><div class="lp-modal-c" role="dialog" aria-modal="true" aria-label="Book a demo"><button class="lp-x" data-x="1" aria-label="Close">${ic('x', 18)}</button><h3>Book a demo</h3><p class="lp-mute">Tell us a little about your business and we’ll get in touch to walk you through Akanta Books.</p>
+    <form id="lpForm" novalidate><div class="lp-2"><label>Full name<input id="ldN" autocomplete="name" required></label><label>Company<input id="ldC" autocomplete="organization" required></label></div>
+    <div class="lp-2"><label>Work email<input id="ldE" type="email" autocomplete="email" required></label><label>Phone / WhatsApp<input id="ldP" type="tel" autocomplete="tel" inputmode="tel"></label></div>
+    <div class="lp-2"><label>Number of staff<select id="ldS"><option>1–10</option><option>11–50</option><option>51–200</option><option>200+</option><option>I’m an accountant / firm</option></select></label><label>Most interested in<select id="ldI"><option>Bookkeeping & reports</option><option>Tax centre</option><option>Payroll</option><option>HR & attendance</option><option>Everything</option></select></label></div>
+    <label>Anything else? (optional)<textarea id="ldM" rows="3"></textarea></label><p id="ldErr" class="lp-err"></p><button class="lp-btn lp-pri lp-lg" id="ldGo" type="submit" style="width:100%;justify-content:center">Request a demo</button></form></div>`;
+  M.querySelectorAll('[data-x]').forEach(x => x.onclick = close); document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', k); } });
+  setTimeout(() => A$('ldN')?.focus(), 50);
+  A$('lpForm').onsubmit = async ev => { ev.preventDefault(); const v = id => A$(id).value.trim(); const d = { name: v('ldN'), company: v('ldC'), email: v('ldE'), phone: v('ldP'), size: v('ldS'), interest: v('ldI'), msg: v('ldM') };
+    const err = t => A$('ldErr').textContent = t; if (!d.name || !d.company) return err('Enter your name and company.'); if (!/^\S+@\S+\.\S+$/.test(d.email)) return err('Enter a valid email address.');
+    if (Object.values(d).some(x => x.length > 1000)) return err('That message is too long.');
+    const b = A$('ldGo'); b.disabled = true; b.textContent = 'Sending…';
+    try { await lpReady(); await withTimeout(AUTH.db.collection('leads').add({ ...d, at: firebase.firestore.FieldValue.serverTimestamp(), src: 'landing' }), 15000);
+      M.querySelector('.lp-modal-c').innerHTML = `<button class="lp-x" data-x="1" aria-label="Close">${ic('x', 18)}</button><div style="text-align:center;padding:10px 0"><span class="lp-done">${ic('check', 30, 2.4)}</span><h3>Thanks, ${esc(d.name.split(' ')[0])}!</h3><p class="lp-mute">Your request is in. We’ll contact you at ${esc(d.email)}${d.phone ? ' or ' + esc(d.phone) : ''} to arrange your demo.</p><button class="lp-btn lp-pri" data-lp2="signup" style="margin-top:8px">Meanwhile, start free</button></div>`;
+      M.querySelectorAll('[data-x]').forEach(x => x.onclick = close); M.querySelector('[data-lp2]').onclick = () => { close(); lpLeave('signup'); };
+    } catch (e) { console.warn(e); b.disabled = false; b.textContent = 'Request a demo'; err('Couldn’t send your request. Check your internet connection and try again.'); } };
+}
+function lpReady() { return AUTH.db ? Promise.resolve() : new Promise((res, rej) => { let n = 0; const t = setInterval(() => { if (AUTH.db) { clearInterval(t); res(); } else if (++n > 150) { clearInterval(t); rej(new Error('timeout')); } }, 100); }); }
+
+/* ---------- Demo requests inbox (site admin only) ---------- */
+const isLeadsAdmin = () => !!(AUTH.user && emKey(AUTH.user.email) === LEADS_ADMIN);
+let _leads = null, _leadsErr = '';
+async function loadLeads() { try { const s = await AUTH.db.collection('leads').orderBy('at', 'desc').limit(300).get(); _leads = s.docs.map(d => ({ id: d.id, ...d.data() })); _leadsErr = ''; } catch (e) { console.warn(e); _leads = []; _leadsErr = e.code === 'permission-denied' ? (AUTH.user.emailVerified ? 'Your account isn’t allowed to read demo requests.' : 'Confirm your email address to see demo requests.') : 'Couldn’t load demo requests. Check your internet connection.'; } if (route === 'leads') render(); }
+VIEWS.leads = () => {
+  if (!isLeadsAdmin()) return `<div class="card empty"><b>Not available</b>Demo requests are only shown to the site admin.</div>`;
+  if (_leads === null) { loadLeads(); return `${ph('Demo requests', 'From the Book a demo form on the landing page')}<div class="card empty">Loading…</div>`; }
+  const open = _leads.filter(l => !l.done);
+  return `${ph('Demo requests', `${_leads.length} request${_leads.length === 1 ? '' : 's'} from the landing page · ${open.length} to contact`, `<button class="btn" data-act="leads-reload">${ic('refresh', 15)} Refresh</button>`)}
+  ${_leadsErr ? `<div class="callout warn"><span class="ic">${ic('alert', 18)}</span><div><b>${_leadsErr}</b></div></div>` : ''}
+  <div class="card"><div class="tbl-wrap"><table class="t"><thead><tr><th>Received</th><th>Name & company</th><th>Contact</th><th>Staff</th><th>Interested in</th><th>Message</th><th>Status</th><th></th></tr></thead><tbody>
+  ${_leads.map(l => { const at = l.at?.toDate ? l.at.toDate() : null; return `<tr><td class="nowrap">${at ? dLabel(d2s(at)) + `<small class="muted" style="display:block">${pad(at.getHours())}:${pad(at.getMinutes())}</small>` : '—'}</td><td>${partyCell(l.name || '—', l.company || '')}</td><td style="font-size:12.5px"><a href="mailto:${esc(l.email)}">${esc(l.email)}</a>${l.phone ? `<small style="display:block"><a href="tel:${esc(l.phone)}">${esc(l.phone)}</a>${/^\+?\d[\d\s-]{6,}$/.test(l.phone) ? ` · <a href="https://wa.me/${esc(l.phone.replace(/\D/g, '').replace(/^0/, '234'))}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</small>` : ''}</td><td>${esc(l.size || '')}</td><td>${esc(l.interest || '')}</td><td style="max-width:260px;font-size:12.5px;white-space:pre-line">${esc(l.msg || '')}</td><td>${l.done ? pill('paid', 'Contacted') : pill('partial', 'New')}</td><td class="r nowrap"><button class="btn sm" data-act="lead-done" data-id="${l.id}">${l.done ? 'Mark new' : 'Mark contacted'}</button> <button class="btn sm ghost danger" data-act="lead-del" data-id="${l.id}" aria-label="Delete">${ic('trash', 14)}</button></td></tr>`; }).join('') || `<tr><td colspan="8"><div class="empty"><b>No demo requests yet</b>When someone fills in Book a demo on the landing page, it appears here.</div></td></tr>`}
+  </tbody></table></div></div>`;
+};
+ACT['leads-reload'] = () => { _leads = null; render(); };
+ACT['lead-done'] = async el => { const l = _leads.find(x => x.id === el.dataset.id); try { await AUTH.db.collection('leads').doc(l.id).update({ done: !l.done }); l.done = !l.done; render(); } catch (e) { toast('Couldn’t update. Check your connection.', true); } };
+ACT['lead-del'] = el => { const l = _leads.find(x => x.id === el.dataset.id); modal({ title: 'Delete this request?', body: `<p style="margin:0">The demo request from ${esc(l.name)} (${esc(l.company)}) will be removed. This can’t be undone.</p>`, foot: `<button class="btn" data-act="close-modal">Cancel</button><button class="btn pri" id="ldDel" style="background:var(--bad);border-color:var(--bad);color:#fff">Delete</button>`, onMount: () => A$('ldDel').onclick = async () => { try { await AUTH.db.collection('leads').doc(l.id).delete(); _leads = _leads.filter(x => x !== l); closeModal(); toast('Deleted'); render(); } catch (e) { toast('Couldn’t delete. Check your connection.', true); } } }); };
+
 /* ================= Clients (practice dashboard) ================= */
 VIEWS.clients = () => {
   const isClient = DB.role === 'client'; const cur = C();
@@ -3970,7 +4346,7 @@ function brandPanel() {
 }
 function renderAuth(mode, msg) {
   AUTH.mode = mode = mode || AUTH.mode; AUTH.busy = false;
-  const root = A$('auth'); document.documentElement.classList.remove('signed');
+  const root = A$('auth'); document.documentElement.classList.remove('signed', 'landing'); const _lp = A$('landing'); if (_lp) _lp.innerHTML = '';
   const m = msg ? `<div class="auth-msg ${msg.ok ? 'ok' : 'err'}" role="${msg.ok ? 'status' : 'alert'}">${esc(msg.text)}</div>` : '';
   const google = `<div class="auth-or">or</div><button type="button" class="btn gbtn" id="aGoogle">${GOOGLE_G}<span>Continue with Google</span></button>`;
   const mlogo = `<div class="mlogo"><img class="ak-logo ak-l" src="${AK_LIGHT}" alt="Akanta Books"><img class="ak-logo ak-d" src="${AK_DARK}" alt="Akanta Books"></div>`;
@@ -4010,7 +4386,9 @@ function renderAuth(mode, msg) {
         <button class="btn pri" type="submit" id="aGo">Sign in</button>
       </form>${google}
       <div class="auth-foot">New to Akanta Books? <button class="linkbtn" data-mode="signup">Create an account</button></div>`;
-  root.innerHTML = `${brandPanel()}<main class="auth-main"><div class="auth-card">${card}</div></main>`;
+  const home = ['signin', 'signup', 'forgot', 'offline'].includes(mode) ? `<button class="linkbtn auth-home" id="aHome">← Back to home</button>` : '';
+  root.innerHTML = `${brandPanel()}<main class="auth-main" style="position:relative">${home}<div class="auth-card">${card}</div></main>`;
+  const hb = A$('aHome'); if (hb) hb.onclick = () => { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { } renderLanding(); };
   wireAuth(mode);
 }
 
@@ -4207,24 +4585,31 @@ ACT['sign-out'] = async () => {
 ACT['sign-out-go'] = async () => { await AUTH.auth.signOut(); location.reload(); };
 
 /* ---------- start ---------- */
+const wantsAuth = () => /^#(login|signup|signin)$/.test(location.hash);
+const authHint = () => { try { return localStorage.getItem('akanta.signedin') === '1'; } catch (e) { return false; } };
+const setAuthHint = on => { try { on ? localStorage.setItem('akanta.signedin', '1') : localStorage.removeItem('akanta.signedin'); } catch (e) { } };
+const onLanding = () => document.documentElement.classList.contains('landing');
 async function startAuth() {
-  renderAuth('loading');
-  try { await withTimeout(loadSeq(FB_LIBS), 20000); } catch (e) { renderAuth('offline'); return; }
+  const isScan = /[?&]scan=/.test(location.search);
+  if (!isScan && !wantsAuth() && !authHint()) renderLanding(); else renderAuth('loading');
+  try { await withTimeout(loadSeq(FB_LIBS), 20000); } catch (e) { if (!onLanding()) renderAuth('offline'); return; }
   try {
     if (!firebase.apps.length) firebase.initializeApp(FB_CFG);
     AUTH.auth = firebase.auth(); AUTH.db = firebase.firestore();
     if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]emu\b/.test(location.search)) { AUTH.auth.useEmulator('http://127.0.0.1:9099', { disableWarnings: true }); AUTH.db.useEmulator('127.0.0.1', 8080); }
-  } catch (e) { console.error(e); renderAuth('offline'); return; }
+  } catch (e) { console.error(e); if (!onLanding()) renderAuth('offline'); return; }
   if (/[?&]scan=/.test(location.search)) { scanPage(); return; }
   try { await AUTH.auth.getRedirectResult(); } catch (e) { if (e.code && e.code !== 'auth/no-auth-event') AUTH.redirectErr = e; }
   let first = true;
   AUTH.auth.onAuthStateChanged(async user => {
     if (user) {
       if (AUTH.user && AUTH.user.uid === user.uid && document.documentElement.classList.contains('signed')) return;
-      renderAuth('loading', { text: 'Opening your books…' });
+      setAuthHint(true); renderAuth('loading', { text: 'Opening your books…' });
       await openBooks(user);
     } else if (AUTH.user && !first) { location.reload(); }
-    else { renderAuth('signin', AUTH.redirectErr ? { text: authErr(AUTH.redirectErr) } : null); AUTH.redirectErr = null; }
+    else { setAuthHint(false);
+      if (AUTH.redirectErr || wantsAuth()) { renderAuth(/^#signup$/.test(location.hash) ? 'signup' : 'signin', AUTH.redirectErr ? { text: authErr(AUTH.redirectErr) } : null); AUTH.redirectErr = null; }
+      else if (!onLanding()) renderAuth('signin'); }
     first = false;
   });
 }
