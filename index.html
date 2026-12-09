@@ -1594,7 +1594,6 @@ function bankRecon(c) {
   </div></div>
   <div class="card"><div class="card-h"><h3>Reconciliation history</h3></div><div class="card-b"><div class="list">
     <div class="li"><span class="pill ${c.reconciledTo ? 'good' : ''}">${c.reconciledTo ? 'Done' : 'None'}</span><div class="grow"><b style="font-weight:500">Reconciled through</b><small>${c.reconciledTo ? dLabel(c.reconciledTo) : 'Not yet reconciled'}</small></div></div>
-    ${c.imports.slice().reverse().slice(0, 8).map(im => `<div class="li">${ic('doc', 16)}<div class="grow"><b style="font-weight:500">${esc(im.name)}</b><small>${im.rows} lines · imported ${dLabel(im.at.slice(0, 10))} by ${esc(im.by)}</small></div></div>`).join('')}
   </div></div></div></div>`;
 }
 CH.reconDate = el => { UI.reconDate = el.value; UI.reconBal = null; render(); };
@@ -1612,7 +1611,7 @@ function bankImport(c) {
   </div></div>
   <div class="card"><div class="card-h"><h3>What happens on import</h3></div><div class="card-b"><div class="list">
     ${[['1', 'Columns detected', 'Date, narration, debit, credit and balance are found automatically. You can correct them before importing.'], ['2', 'Duplicates skipped', 'Lines already in the books are ignored, so re-uploading a statement is safe.'], ['3', 'Money in becomes income', 'Customer payments that match an open invoice mark it paid. All other money in is posted to income automatically (you choose the account under Bank rules).'], ['4', 'Clear payments post themselves', 'Payments out whose remark makes the category clear (diesel, DisCo, data, stamp duty, EMTL…) or that go to a payee you have paid before are posted to that expense automatically.'], ['5', 'You choose the rest', 'Payments with no clear remark wait on the review tab. Pick a category, or save a rule so similar payments post themselves next time. “Change” moves any line.']].map(([n, t, d]) => `<div class="li"><span class="tag">${n}</span><div class="grow"><b style="font-weight:500">${t}</b><small>${d}</small></div></div>`).join('')}
-  </div></div></div></div>`;
+  </div></div></div></div>${importsCard(c)}`;
   const det = imp.det; const txns = rowsToTxns(imp.rows, det); const sIn = txns.filter(t => t.amount > 0).reduce((s, t) => s + t.amount, 0), sOut = txns.filter(t => t.amount < 0).reduce((s, t) => s - t.amount, 0);
   const seenD = {}; c.bank.forEach(b => { const k = b.date + '|' + r2(b.amount) + '|' + b.desc; seenD[k] = (seenD[k] || 0) + 1; });
   const dup = txns.filter(t => { const k = t.date + '|' + r2(t.amount) + '|' + t.desc; if (seenD[k] > 0) { seenD[k]--; return true; } return false; }).length;
@@ -1646,6 +1645,46 @@ ACT['sample-stmt'] = () => {
   const rows = [['Trans. Date', 'Value Date', 'Reference', 'Debits', 'Credits', 'Balance', 'Remarks']];
   L.forEach(([dt, n, dr, cr], i) => { bal = r2(bal + cr + dr); rows.push([ddmm(dt), ddmm(dt), 'FT' + (26291000 + i), dr ? NF.format(-dr) : '', cr ? NF.format(cr) : '', NF.format(bal), n]); });
   setImport(`${(c.bankName || 'Bank').split(' ')[0]}_statement_sample.csv`, rows);
+};
+function importStats(c, im) {
+  const ls = c.bank.filter(t => t.importId === im.id); const ds = ls.map(t => t.date).sort();
+  return { lines: ls, n: ls.length, from: ds[0], to: ds[ds.length - 1], inn: r2(ls.filter(t => t.amount > 0).reduce((s, t) => s + t.amount, 0)), out: r2(ls.filter(t => t.amount < 0).reduce((s, t) => s - t.amount, 0)) };
+}
+function importsCard(c) {
+  const list = c.imports.filter(im => !String(im.id).startsWith('seed-')).slice().reverse();
+  if (!list.length) return '';
+  return `<div class="card" style="margin-top:16px"><div class="card-h"><div><h3>Statements you’ve imported</h3><div class="sub">Wrong file, wrong columns, or want to start again? Remove a statement and import a new one.</div></div></div>
+  <div class="tbl-wrap"><table class="t"><thead><tr><th>Statement</th><th>Covers</th><th class="r">Lines</th><th class="r">Money in</th><th class="r">Money out</th><th>Imported</th><th></th></tr></thead><tbody>
+  ${list.map(im => { const s = importStats(c, im); return `<tr><td style="min-width:200px"><b style="font-weight:500">${esc(im.name)}</b></td><td class="nowrap">${s.n ? (s.from === s.to ? dLabel(s.from) : `${dLabel(s.from)} – ${dLabel(s.to)}`) : '<span class="muted">—</span>'}</td><td class="r">${s.n}</td><td class="r up">${money(s.inn)}</td><td class="r">${money(s.out)}</td><td class="nowrap">${dLabel(String(im.at).slice(0, 10))}<small class="muted" style="display:block">by ${esc(im.by || '')}</small></td><td class="r nowrap"><button class="btn sm ghost danger" data-act="del-import" data-id="${im.id}">${ic('trash', 14)} Remove</button></td></tr>`; }).join('')}
+  </tbody></table></div></div>`;
+}
+ACT['del-import'] = el => {
+  const c = C(); if (!guard('bank.upload', 'remove statements')) return;
+  const im = c.imports.find(x => x.id === el.dataset.id); if (!im) return; const s = importStats(c, im);
+  const locked = c.lockDate && s.lines.some(t => t.date <= c.lockDate);
+  const posted = s.lines.filter(t => t.status === 'categorized').length, matched = s.lines.filter(t => t.status === 'matched').length;
+  const invs = new Set(s.lines.filter(t => t.invoiceId).map(t => t.invoiceId)).size;
+  modal({ title: 'Remove this statement?', body: `<div class="split-line"><span>Statement</span><b>${esc(im.name)}</b></div>
+    <div class="split-line"><span>Lines</span><b>${s.n}${s.n ? ` · ${s.from === s.to ? dLabel(s.from) : dLabel(s.from) + ' – ' + dLabel(s.to)}` : ''}</b></div>
+    <div class="split-line"><span>Money in / money out</span><b>${money(s.inn)} / ${money(s.out)}</b></div>
+    ${locked ? `<div class="callout warn"><span class="ic">${ic('lock', 18)}</span><div><b>Some lines are in a locked period</b><p>The books are locked through ${dLabel(c.lockDate)}. Remove the lock in Settings → Period lock first, then remove this statement.</p></div></div>`
+      : `<div class="callout"><span class="ic">${ic('info', 18)}</span><div><b>What happens</b><p>${s.n === 1 ? 'The 1 line' : `All ${s.n} lines`} from this statement ${s.n === 1 ? 'is' : 'are'} taken out of your books${posted ? `, along with the ${posted} income and expense entr${posted === 1 ? 'y' : 'ies'} posted from them` : ''}.${invs ? ` ${invs} invoice${invs === 1 ? '' : 's'} paid by these lines go${invs === 1 ? 'es' : ''} back to unpaid.` : ''}${matched ? ` ${matched} payroll, tax or bill payment${matched === 1 ? '' : 's'} you recorded stay in the books, just no longer matched to a statement line.` : ''} Your reports update straight away, and you can then import a new statement. The removal is recorded in the audit trail.</p></div></div>`}`,
+    foot: `<button class="btn" data-act="close-modal">Cancel</button>${locked ? '' : `<button class="btn pri" id="diGo" style="background:var(--bad);border-color:var(--bad);color:#fff">${ic('trash', 15)} Remove statement</button>`}`,
+    onMount: () => { const b = $('#diGo'); if (b) b.onclick = () => attempt(() => {
+      const ids = new Set(s.lines.map(t => t.id)); const jids = new Set();
+      s.lines.forEach(t => {
+        if (t.status === 'categorized' && t.journalId) jids.add(t.journalId);
+        if (t.status === 'matched' && t.journalId) { const j = c.journals.find(x => x.id === t.journalId); if (j && j.bankMatched === t.id) delete j.bankMatched; }
+        if (t.invoiceId) { const inv = c.invoices.find(i => i.id === t.invoiceId); if (inv) { inv.payments = (inv.payments || []).filter(p => p.bankId !== t.id); const last = inv.payments.map(p => p.date).sort().pop(); if (last) inv.paidOn = last; else delete inv.paidOn; } }
+      });
+      c.journals.forEach(j => { if (j.bankMatched && ids.has(j.bankMatched)) delete j.bankMatched; });
+      const rc = (c.receipts || []).length; c.receipts = (c.receipts || []).filter(r => !(r.journalId && jids.has(r.journalId))); const rcGone = rc - c.receipts.length;
+      c.journals = c.journals.filter(j => !jids.has(j.id));
+      c.bank = c.bank.filter(t => !ids.has(t.id)); c.imports = c.imports.filter(x => x !== im);
+      UI.sel.clear(); invalidate();
+      audit('Removed bank statement', im.name, `${s.n} lines · in ${money(s.inn)} · out ${money(s.out)}${rcGone ? ` · ${rcGone} receipt(s) withdrawn` : ''}`);
+      closeModal(); UI.bankTab = 'import'; UI.imp = null; toast(`${im.name} removed. You can import a new statement now.`); render();
+    }); } });
 };
 ACT['imp-go'] = () => {
   const c = C(); if (!guard('bank.upload', 'import statements')) return; const imp = UI.imp; const txns = rowsToTxns(imp.rows, imp.det); const impId = uid('im'); const added = [];
