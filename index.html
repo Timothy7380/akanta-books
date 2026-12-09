@@ -85,7 +85,7 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .nav .bs-feat button.bs-open{padding:0;background:none;color:var(--accent-ink);font-weight:600;font-size:14px;gap:9px}
 .nav .bs-feat button.bs-open:hover{background:none;color:var(--accent-ink)}
 .bs-feat.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
-.bs-feat small{display:block;margin:4px 0 10px 27px;color:var(--ink-2);font-size:11.5px;line-height:1.35}
+.bs-feat small{display:block;margin:4px 0 0 27px;color:var(--ink-2);font-size:11.5px;line-height:1.35}
 .nav .bs-feat button.bs-up{justify-content:center;background:var(--primary);color:var(--primary-ink);font-weight:600;font-size:13px;padding:8px 10px}
 .nav .bs-feat button.bs-up:hover{filter:brightness(1.08);background:var(--primary);color:var(--primary-ink)}
 .bs-hero{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 20px;margin-bottom:16px;border-radius:14px;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
@@ -1250,7 +1250,7 @@ function bsInfo(c) {
 function bsFeature(c) {
   const i = bsInfo(c);
   const sub = i.n ? `${i.n} statement${i.n === 1 ? '' : 's'}${i.lastLine ? ` · up to ${dLabel(i.lastLine)}` : ''}${i.rv ? ` · ${i.rv} to review` : ''}` : 'No statement uploaded yet';
-  return `<div class="bs-feat${route === 'bank' ? ' on' : ''}"><button class="bs-open" data-act="nav" data-r="bank">${ic('bank', 18)}<span>Bank statements</span>${i.rv ? `<span class="badge">${i.rv}</span>` : ''}</button><small>${sub}</small><button class="bs-up" data-act="upload">${ic('upload', 15)}<span>Upload statement</span></button></div>`;
+  return `<div class="bs-feat${route === 'bank' ? ' on' : ''}"><button class="bs-open" data-act="nav" data-r="bank">${ic('bank', 18)}<span>Bank statements</span>${i.rv ? `<span class="badge">${i.rv}</span>` : ''}</button><small>${sub}</small></div>`;
 }
 function bsHero(c) {
   const i = bsInfo(c);
