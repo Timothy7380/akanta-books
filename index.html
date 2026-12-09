@@ -571,6 +571,12 @@ const IC = {
   filter: 'M3 4h18l-7 8v6l-4 2v-8z',
   pay: 'M2 7h20v12H2zM2 11h20M6 15h3',
   doc: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6',
+  calendar: 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4',
+  folder: 'M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z',
+  userplus: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM20 8v6M23 11h-6',
+  award: 'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.2 13.9 7 22l5-3 5 3-1.2-8.1',
+  org: 'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4',
+  grid: 'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z',
   link: 'M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71',
 };
 const ic = (n, s = 16, sw = 1.8) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[n] || ''}"/></svg>`;
@@ -1209,7 +1215,8 @@ const NAV = [
   ['Business', [['overview', 'Overview', 'home'], ['bank', 'Bank statements', 'bank'], ['invoices', 'Invoices', 'invoice'], ['bills', 'Bills & expenses', 'bill'], ['records', 'Records & history', 'history']]],
   ['Accounting', [['coa', 'Chart of accounts', 'list'], ['journals', 'Journal entries', 'book'], ['ledger', 'General ledger', 'ledger'], ['tb', 'Trial balance', 'scale'], ['assets', 'Fixed assets', 'asset']]],
   ['Reports', [['exec', 'Executive summary', 'memo'], ['is', 'Income statement', 'chart'], ['bs', 'Financial position', 'pie'], ['cf', 'Cash flow', 'flow'], ['notes', 'Notes to the accounts', 'notes'], ['budget', 'Budget & cost plan', 'target']]],
-  ['People & tax', [['payroll', 'Payroll', 'users'], ['tax', 'Tax centre', 'shield']]],
+  ['Tax', [['tax', 'Tax centre', 'shield'], ['taxaudit', 'Tax audit', 'memo']]],
+  ['HR & operations', [['hr', 'HR dashboard', 'grid'], ['attendance', 'Attendance', 'clock'], ['leave', 'Leave', 'calendar'], ['payroll', 'Payroll & salaries', 'pay'], ['mpr', 'Monthly reviews (MPR)', 'doc'], ['appraisal', 'Appraisal & KPIs', 'award'], ['recruit', 'Recruitment & onboarding', 'userplus'], ['hrdocs', 'Employee documents', 'folder'], ['depts', 'Departments & managers', 'org'], ['hrreports', 'HR reports', 'chart']]],
   ['Company', [['audit', 'Audit trail', 'history'], ['settings', 'Settings', 'settings']]],
 ];
 const ROUTE_LABEL = Object.fromEntries(NAV.flatMap(([g, items]) => items.map(([k, l]) => [k, [g, l]])));
@@ -2730,10 +2737,10 @@ VIEWS.payroll = () => {
   const calc = cur.map(e => ({ e, ...calcPay(c, e) })); const T = key => r2(calc.reduce((s, x) => s + x[key], 0));
   const run = c.payruns.slice().sort((a, b) => b.month.localeCompare(a.month))[0];
   const ef = UI.empFilter || 'current'; const list = ef === 'left' ? gone : ef === 'all' ? all : cur;
-  return `${ph('Payroll', `${cur.length} on payroll · PAYE under the Nigeria Tax Act 2025 · WHT ${c.tax.whtPay ?? 10}% on contract staff · pension ${c.tax.penEmp}% + ${c.tax.penEr}%`, `<button class="btn" data-act="new-emp">${ic('plus', 15, 2.2)} Add employee</button><button class="btn pri" data-act="run-payroll">${ic('pay', 15)} Run payroll</button>`)}
+  return `${ph('Payroll & salaries', `${cur.length} on payroll · PAYE under the Nigeria Tax Act 2025 · WHT ${c.tax.whtPay ?? 10}% on contract staff · pension ${c.tax.penEmp}% + ${c.tax.penEr}%`, `<button class="btn" data-act="new-emp">${ic('plus', 15, 2.2)} Add employee</button><button class="btn pri" data-act="run-payroll">${ic('pay', 15)} Run payroll</button>`)}
   <div class="kpis">${kpi('Monthly pay (basic + allowances)', money0(T('gross')), `<span>${money0(T('allow'))} of it allowances</span>`)}${kpi('PAYE to remit', money0(T('paye')), `<span>by the ${c.tax.payeDay}th of next month</span>`)}${kpi(`WHT ${c.tax.whtPay ?? 10}% (contract staff)`, money0(T('wht')), `<span>remit with WHT by the ${c.tax.whtDay}st</span>`)}${kpi('Net pay to staff', money0(T('net')), run ? `<span>last run: ${mLabel(run.month)}</span>` : '<span>before commission</span>')}</div>
-  ${tabs('payTab', t, [['employees', 'Employees'], ['runs', 'Pay runs'], ['rules', 'How tax is worked out'], ...(UI.payPreview ? [['run', 'New pay run']] : [])])}
-  ${t === 'runs' ? payRuns(c) : t === 'rules' ? payRules(c) : t === 'run' && UI.payPreview ? payPreview(c) : `<div class="card"><div class="toolbar"><div class="l">${seg('empFilter', ef, [['current', `On payroll (${cur.length})`], ['left', `Left (${gone.length})`], ['all', 'All']])}</div></div><div class="tbl-wrap"><table class="t"><thead><tr><th>Employee</th><th>Type</th><th>Joined</th><th>Left</th><th class="r">Basic</th><th class="r">Allowances</th><th class="r">Tax / month</th><th class="r">Net pay</th><th></th></tr></thead><tbody>
+  ${tabs('payTab', t, [['employees', 'Employees'], ['runs', 'Pay runs'], ['salaries', 'Salary management'], ['rules', 'How tax is worked out'], ...(UI.payPreview ? [['run', 'New pay run']] : [])])}
+  ${t === 'runs' ? payRuns(c) : t === 'salaries' ? paySalaries(c) : t === 'rules' ? payRules(c) : t === 'run' && UI.payPreview ? payPreview(c) : `<div class="card"><div class="toolbar"><div class="l">${seg('empFilter', ef, [['current', `On payroll (${cur.length})`], ['left', `Left (${gone.length})`], ['all', 'All']])}</div></div><div class="tbl-wrap"><table class="t"><thead><tr><th>Employee</th><th>Type</th><th>Joined</th><th>Left</th><th class="r">Basic</th><th class="r">Allowances</th><th class="r">Tax / month</th><th class="r">Net pay</th><th></th></tr></thead><tbody>
   ${list.map(e => { const x = calcPay(c, e); const left = e.left && e.left < TODAY; return `<tr><td>${partyCell(e.name, [e.role, e.phone].filter(Boolean).join(' · '))}</td><td>${isContractor(e) ? `<span class="pill warn">Contract · WHT ${x.whtRate}%</span>` : '<span class="pill acc">Employee · PAYE</span>'}</td><td class="nowrap">${e.joined ? dLabel(e.joined) : '—'}</td><td class="nowrap">${e.left ? `<span class="${left ? 'down' : ''}">${dLabel(e.left)}</span>` : '—'}</td><td class="r">${money(x.basic)}</td><td class="r">${money(x.allow)}</td><td class="r">${money(x.paye + x.wht)}</td><td class="r"><b>${money(x.net)}</b></td><td><button class="btn sm ghost" data-act="edit-emp" data-id="${e.id}">Edit</button></td></tr>`; }).join('') || `<tr><td colspan="9"><div class="empty"><b>${ef === 'left' ? 'No leavers' : 'No employees yet'}</b>${ef === 'left' ? '' : 'Add staff to run payroll, PAYE and WHT.'}</div></td></tr>`}
   </tbody>${ef === 'current' && calc.length ? `<tfoot><tr><td colspan="4">Total (full month, before commission)</td><td class="r">${money(T('basic'))}</td><td class="r">${money(T('allow'))}</td><td class="r">${money(T('paye') + T('wht'))}</td><td class="r">${money(T('net'))}</td><td></td></tr></tfoot>` : ''}</table></div></div>`}`;
 };
@@ -2794,10 +2801,12 @@ ACT.payslip = el => {
   modal({ title: `Payslip · ${esc(x.name)}`, body: payslipHTML(c, r, x), foot: `<button class="btn" data-act="copy-slip" data-m="${r.month}" data-id="${x.id}">${ic('copy', 14)} Copy text</button><button class="btn pri" data-act="slip-pdf">${ic('arrowdn', 14)} Download PDF</button>` });
 };
 ACT['copy-slip'] = el => { const c = C(); const r = c.payruns.find(x => x.month === el.dataset.m); const x = r.rows.find(y => y.id === el.dataset.id); copyText(`${c.name}\nPayslip – ${mLabel(r.month, true)}\n\nName: ${x.name} (${x.role})\nBasic: ${money(x.basic ?? x.gross)}\nAllowances: ${money(x.allow || 0)}\nCommission: ${money(x.comm || 0)}\nGross: ${money(x.gross)}\nPension: ${money(x.pen)}\nPAYE: ${money(x.paye)}\nWHT: ${money(x.wht || 0)}\nNet pay: ${money(x.net)}\nPaid: ${dLabel(r.date)}`, 'Payslip'); };
-function empModal(e = {}) {
+function empModal(e = {}, onSaved) {
   const c = C(); const v = k => esc(e[k] ?? '');
   modal({ title: e.id ? 'Edit employee' : 'Add employee', size: 'lg', body: `<div class="grid2"><div class="field"><label for="emName">Full name</label><input class="in" id="emName" value="${v('name')}"></div><div class="field"><label for="emType">Type</label><select class="in" id="emType"><option value="employee" ${!isContractor(e) ? 'selected' : ''}>Employee – PAYE & pension</option><option value="contractor" ${isContractor(e) ? 'selected' : ''}>Contract staff / consultant – WHT ${c.tax.whtPay ?? 10}%</option></select></div></div>
-  <div class="grid3"><div class="field"><label for="emRole">Job title</label><input class="in" id="emRole" value="${v('role')}"></div><div class="field"><label for="emDept">Department</label><input class="in" id="emDept" value="${v('dept')}" placeholder="e.g. Geoservices"></div><div class="field"><label for="emCo">Company name (contract staff)</label><input class="in" id="emCo" value="${v('company')}"></div></div>
+  <div class="grid3"><div class="field"><label for="emRole">Job title</label><input class="in" id="emRole" value="${v('role')}"></div><div class="field"><label for="emDept">Department</label><input class="in" id="emDept" list="empDeptList" value="${v('dept')}" placeholder="e.g. Geoservices"><datalist id="empDeptList">${deptsOf(c).map(d => `<option value="${esc(d.name)}">`).join('')}</datalist></div><div class="field"><label for="emCo">Company name (contract staff)</label><input class="in" id="emCo" value="${v('company')}"></div></div>
+  <div class="grid3"><div class="field"><label for="emNo">Staff ID</label><input class="in" id="emNo" value="${v('staffNo')}" placeholder="e.g. STF-014"></div><div class="field"><label for="emEmail">Work email</label><input class="in" id="emEmail" type="email" value="${v('email')}"></div><div class="field"><label for="emMgr">Line manager</label><select class="in" id="emMgr">${empOpts(c, e.manager || '', c.employees.filter(x => x.id !== e.id && empActive(x)), 'None')}</select></div></div>
+  <div class="grid3"><div class="field"><label for="emGen">Gender</label><select class="in" id="emGen">${['', 'Female', 'Male'].map(g => `<option value="${g}" ${g === (e.gender || '') ? 'selected' : ''}>${g || 'Not recorded'}</option>`).join('')}</select></div><div class="field"><label for="emDob">Date of birth</label><input type="date" class="in" id="emDob" value="${v('dob')}"></div><div class="field"><label for="emNok">Next of kin (name & phone)</label><input class="in" id="emNok" value="${v('nok')}"></div></div>
   <div class="grid2"><div class="field"><label for="emPhone">Phone number</label><input class="in" id="emPhone" value="${v('phone')}" inputmode="tel"></div><div class="field"><label for="emBank">Bank & account</label><input class="in" id="emBank" value="${v('bank')}"></div></div>
   <div class="field"><label for="emAddr">Address</label><input class="in" id="emAddr" value="${v('address')}"></div>
   <div class="grid2"><div class="field"><label for="emJoin">Date joined</label><input type="date" class="in" id="emJoin" value="${v('joined')}"></div><div class="field"><label for="emLeft">Date left (leave empty if still with the company)</label><input type="date" class="in" id="emLeft" value="${v('left')}"></div></div>
@@ -2807,14 +2816,529 @@ function empModal(e = {}) {
   <div id="emCalc" class="callout"></div>`,
     foot: `<button class="btn" data-act="close-modal">Cancel</button><button class="btn pri" id="emGo">Save employee</button>`,
     onMount: () => {
-      const read = () => ({ name: $('#emName').value.trim(), type: $('#emType').value, role: $('#emRole').value.trim(), dept: $('#emDept').value.trim(), company: $('#emCo').value.trim(), phone: $('#emPhone').value.trim(), bank: $('#emBank').value.trim(), address: $('#emAddr').value.trim(), joined: $('#emJoin').value, left: $('#emLeft').value, gross: r2(parseAmt($('#emGross').value)), allowance: r2(parseAmt($('#emAllow').value)), rent: r2(parseAmt($('#emRent').value)), pension: $('#emPen').checked && $('#emType').value !== 'contractor', active: true });
+      const read = () => ({ name: $('#emName').value.trim(), type: $('#emType').value, role: $('#emRole').value.trim(), dept: $('#emDept').value.trim(), company: $('#emCo').value.trim(), staffNo: $('#emNo').value.trim(), email: $('#emEmail').value.trim(), manager: $('#emMgr').value, gender: $('#emGen').value, dob: $('#emDob').value, nok: $('#emNok').value.trim(), phone: $('#emPhone').value.trim(), bank: $('#emBank').value.trim(), address: $('#emAddr').value.trim(), joined: $('#emJoin').value, left: $('#emLeft').value, gross: r2(parseAmt($('#emGross').value)), allowance: r2(parseAmt($('#emAllow').value)), rent: r2(parseAmt($('#emRent').value)), pension: $('#emPen').checked && $('#emType').value !== 'contractor', active: true });
       const upd = () => { const d = read(); const x = calcPay(c, d); $('#emCalc').innerHTML = `<span class="ic">${ic('info', 18)}</span><div><b>Net pay ${money(x.net)} for a full month</b><p>${isContractor(d) ? `WHT ${x.whtRate}% ${money(x.wht)} on ${money(x.gross)}` : `PAYE ${money(x.paye)} · pension ${money(x.pen)} · annual chargeable income ${money(x.chargeable)}`}</p></div>`; $('#emPen').disabled = isContractor(d); };
       $('.modal-b').addEventListener('input', upd); $('.modal-b').addEventListener('change', upd); upd();
-      $('#emGo').onclick = () => { const d = read(); if (!d.name || !d.gross) return toast('Enter the full name and basic pay', true); if (d.left && d.joined && d.left < d.joined) return toast('The date left is before the date joined', true); if (e.id) Object.assign(c.employees.find(x => x.id === e.id), d); else c.employees.push({ id: uid('e'), ...d }); audit(e.id ? 'Edited employee' : 'Added employee', d.name, `${money(d.gross)} basic + ${money(d.allowance)} allowances${d.left ? ' · left ' + dLabel(d.left) : ''}`); closeModal(); toast('Employee saved'); render(); };
+      $('#emGo').onclick = () => { const d = read(); if (!d.name || !d.gross) return toast('Enter the full name and basic pay', true); if (d.left && d.joined && d.left < d.joined) return toast('The date left is before the date joined', true); let saved; if (e.id) saved = Object.assign(c.employees.find(x => x.id === e.id), d); else c.employees.push(saved = { id: uid('e'), ...d }); audit(e.id ? 'Edited employee' : 'Added employee', d.name, `${money(d.gross)} basic + ${money(d.allowance)} allowances${d.left ? ' · left ' + dLabel(d.left) : ''}`); closeModal(); toast('Employee saved'); if (onSaved) onSaved(saved); render(); };
     } });
 }
 ACT['new-emp'] = () => { if (!guard('payroll', 'edit employees')) return; empModal(); };
 ACT['edit-emp'] = el => { if (!guard('payroll', 'edit employees')) return; empModal(C().employees.find(e => e.id === el.dataset.id)); };
+
+/* ================= HR & operations ================= */
+const LEAVE_TYPES = [['annual', 'Annual leave'], ['sick', 'Sick leave'], ['casual', 'Casual leave'], ['maternity', 'Maternity leave'], ['paternity', 'Paternity leave'], ['compassionate', 'Compassionate leave'], ['study', 'Study leave'], ['unpaid', 'Unpaid leave']];
+const LEAVE_DEFAULT = { annual: 20, sick: 12, casual: 5, maternity: 84, paternity: 10, compassionate: 5, study: 10, unpaid: 0 };
+const leaveName = k => (LEAVE_TYPES.find(x => x[0] === k) || [k, k])[1];
+const COMPETENCIES = [['quality', 'Quality of work'], ['productivity', 'Productivity'], ['teamwork', 'Teamwork & communication'], ['initiative', 'Initiative & problem solving'], ['reliability', 'Attendance & reliability']];
+const RATING = ['', 'Poor', 'Needs improvement', 'Meets expectations', 'Exceeds expectations', 'Outstanding'];
+const RECS = ['Promote', 'Salary increase', 'Maintain', 'Training needed', 'Performance improvement plan'];
+const STAGES = [['applied', 'Applied'], ['screening', 'Screening'], ['interview', 'Interview'], ['offer', 'Offer'], ['hired', 'Hired'], ['rejected', 'Not selected']];
+const DOC_CATS = ['Offer letter', 'Employment contract', 'ID / passport', 'Certificates', 'CV', 'Guarantor form', 'Medical', 'Policy / handbook', 'Other'];
+const ONBOARD_TASKS = ['Offer letter signed', 'Employment contract signed', 'ID and certificates collected', 'Guarantor form received', 'Bank and pension (PFA) details recorded', 'Tax ID recorded', 'Laptop and work tools issued', 'Email and system accounts created', 'Introduced to the team and line manager', 'Handbook and policies read', '30-day check-in', 'Probation review (90 days)'];
+
+function hrOf(c) {
+  if (!c.hr) c.hr = {}; const h = c.hr;
+  ['depts', 'att', 'leaves', 'mprs', 'kpis', 'apps', 'jobs', 'docs', 'salHist'].forEach(k => { if (!Array.isArray(h[k])) h[k] = []; });
+  if (!h.onboard) h.onboard = {}; if (!h.policy) h.policy = { ...LEAVE_DEFAULT };
+  if (!h.workStart) h.workStart = '09:00'; if (!h.workEnd) h.workEnd = '17:00'; if (h.grace == null) h.grace = 15;
+  return h;
+}
+function deptsOf(c) {
+  const h = hrOf(c);
+  c.employees.forEach(e => { const n = (e.dept || '').trim(); if (n && !h.depts.some(d => d.name.toLowerCase() === n.toLowerCase())) h.depts.push({ id: uid('d'), name: n, head: '' }); });
+  return h.depts;
+}
+const empById = (c, id) => c.employees.find(e => e.id === id);
+const empNm = (c, id) => empById(c, id)?.name || '—';
+const staffNow = c => c.employees.filter(e => empActive(e) && (!e.joined || e.joined <= TODAY));
+const isWeekend = d => { const w = s2d(d).getDay(); return w === 0 || w === 6; };
+function workDays(from, to) { let n = 0, d = from; while (d <= to) { if (!isWeekend(d)) n++; d = addDays(d, 1); } return n; }
+const nowHM = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const hm2m = s => { if (!s) return null; const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+const hrsFmt = m => m == null ? '—' : `${Math.floor(m / 60)}h ${pad(Math.round(m % 60))}m`;
+const empOpts = (c, sel, list = c.employees, blank = '') => (blank ? `<option value="">${blank}</option>` : '') + list.slice().sort((a, b) => a.name.localeCompare(b.name)).map(e => `<option value="${e.id}" ${e.id === sel ? 'selected' : ''}>${esc(e.name)}</option>`).join('');
+const stars = n => n ? `<span title="${RATING[Math.round(n)] || ''}" style="white-space:nowrap">${(+n).toFixed(1)} <span class="muted">/ 5</span></span>` : '<span class="muted">—</span>';
+const barRow = (nm, v, max, lbl, col = '--c-3') => `<div class="bar-row"><span class="nm">${esc(nm)}</span><span class="vl">${lbl ?? v}</span><span class="tr"><i style="width:${max ? Math.max(2, v / max * 100) : 0}%;background:var(${col})"></i></span></div>`;
+const progBar = (pct, col) => `<div class="progress" style="min-width:80px"><i style="width:${Math.max(0, Math.min(100, pct))}%;background:var(${col || (pct >= 100 ? '--good' : pct >= 60 ? '--c-3' : '--warn')})"></i></div>`;
+const hrEmpty = (t, d, btn = '') => `<div class="empty"><b>${t}</b>${d}${btn ? `<div style="margin-top:12px">${btn}</div>` : ''}</div>`;
+const needStaff = () => hrEmpty('No staff yet', 'Add your employees first. Everything in HR & operations uses the same staff list as payroll.', `<button class="btn pri" data-act="new-emp">${ic('plus', 15, 2.2)} Add employee</button>`);
+
+/* ---- leave helpers ---- */
+const leaveOn = (c, eId, d) => hrOf(c).leaves.find(l => l.e === eId && l.status === 'approved' && l.from <= d && l.to >= d);
+function leaveUsed(c, eId, type, year) { return hrOf(c).leaves.filter(l => l.e === eId && l.type === type && l.status === 'approved' && l.from.startsWith(year)).reduce((s, l) => s + (l.days || 0), 0); }
+/* ---- attendance helpers ---- */
+const attRec = (c, eId, d) => hrOf(c).att.find(a => a.e === eId && a.date === d);
+function dayStatus(c, e, d) {
+  const h = hrOf(c); const r = attRec(c, e.id, d);
+  if (r && r.in) return hm2m(r.in) > hm2m(h.workStart) + (+h.grace || 0) ? 'late' : 'present';
+  if (leaveOn(c, e.id, d)) return 'leave';
+  if (isWeekend(d)) return 'off';
+  if (d < TODAY || (d === TODAY && hm2m(nowHM()) > hm2m(h.workEnd))) return 'absent';
+  return 'notin';
+}
+const ATT_PILL = { present: ['good', 'Present'], late: ['warn', 'Late'], leave: ['acc', 'On leave'], absent: ['bad', 'Absent'], off: ['', 'Weekend'], notin: ['', 'Not in yet'] };
+const attPill = s => `<span class="pill ${ATT_PILL[s][0]}"><span class="dt"></span>${ATT_PILL[s][1]}</span>`;
+const workedMin = r => r && r.in && r.out ? Math.max(0, hm2m(r.out) - hm2m(r.in)) : null;
+function attSummary(c, e, k) {
+  const from = [mStart(k), e.joined || '0000'].sort()[1]; const to = [mEnd(k), TODAY, e.left || '9999'].sort()[0];
+  const o = { days: 0, present: 0, late: 0, absent: 0, leave: 0, mins: 0, ins: [] };
+  for (let d = from; d <= to; d = addDays(d, 1)) {
+    const s = dayStatus(c, e, d); if (s === 'off') continue; o.days++;
+    if (s === 'present' || s === 'late') { o.present++; if (s === 'late') o.late++; const r = attRec(c, e.id, d); o.mins += workedMin(r) || 0; o.ins.push(hm2m(r.in)); }
+    else if (s === 'leave') o.leave++; else if (s === 'absent') o.absent++;
+  }
+  o.rate = o.days - o.leave ? Math.round(o.present / (o.days - o.leave) * 100) : 0;
+  o.avgIn = o.ins.length ? (m => pad(Math.floor(m / 60)) + ':' + pad(Math.round(m % 60)))(o.ins.reduce((a, b) => a + b, 0) / o.ins.length) : '—';
+  return o;
+}
+/* ---- performance helpers ---- */
+function kpiScore(c, eId, year) {
+  const ks = hrOf(c).kpis.filter(k => k.e === eId && String(k.year) === String(year)); const w = ks.reduce((s, k) => s + (+k.weight || 0), 0);
+  if (!ks.length || !w) return null;
+  return Math.round(ks.reduce((s, k) => s + Math.min(1.2, (+k.target ? (+k.actual || 0) / +k.target : 0)) * (+k.weight || 0), 0) / w * 100);
+}
+const mprOf = (c, eId, k) => hrOf(c).mprs.find(m => m.e === eId && m.month === k);
+const lastApp = (c, eId) => hrOf(c).apps.filter(a => a.e === eId).sort((a, b) => b.period.localeCompare(a.period))[0];
+
+/* ================= 1. HR dashboard & employee database ================= */
+VIEWS.hr = () => {
+  const c = C(); const h = hrOf(c); deptsOf(c); const staff = staffNow(c); const y = TODAY.slice(0, 4), k = mKey(TODAY);
+  const joinedY = c.employees.filter(e => e.joined && e.joined.startsWith(y)).length, leftY = c.employees.filter(e => e.left && e.left.startsWith(y) && e.left <= TODAY).length;
+  const st = staff.map(e => [e, dayStatus(c, e, TODAY)]); const pres = st.filter(([, s]) => s === 'present' || s === 'late').length; const outT = st.filter(([, s]) => s === 'leave');
+  const pendL = h.leaves.filter(l => l.status === 'pending'); const pendM = h.mprs.filter(m => m.status === 'submitted');
+  const exp = h.docs.filter(d => d.expiry && daysBetween(TODAY, d.expiry) <= 30);
+  const mprDue = mPrev(k); const noMpr = staff.filter(e => !mprOf(c, e.id, mprDue) || mprOf(c, e.id, mprDue).status === 'draft');
+  const onb = Object.entries(h.onboard).filter(([id, t]) => empById(c, id) && t.some(x => !x.done));
+  const byDept = {}; staff.forEach(e => { const d = e.dept || 'No department'; byDept[d] = (byDept[d] || 0) + 1; }); const maxD = Math.max(1, ...Object.values(byDept));
+  const cel = []; staff.forEach(e => { if (e.dob && e.dob.slice(5, 7) === k.slice(5)) cel.push([e.dob.slice(8), `${e.name}`, 'Birthday']); if (e.joined && e.joined.slice(5, 7) === k.slice(5) && e.joined.slice(0, 4) < y) cel.push([e.joined.slice(8), e.name, `${+y - +e.joined.slice(0, 4)} year${+y - +e.joined.slice(0, 4) > 1 ? 's' : ''} with the company`]); });
+  cel.sort((a, b) => a[0].localeCompare(b[0]));
+  const todo = [
+    pendL.length && [`${pendL.length} leave request${pendL.length > 1 ? 's' : ''} waiting for approval`, 'leave'],
+    pendM.length && [`${pendM.length} MPR${pendM.length > 1 ? 's' : ''} waiting for manager review`, 'mpr'],
+    staff.length && noMpr.length && [`${noMpr.length} of ${staff.length} MPRs for ${mLabel(mprDue)} not submitted`, 'mpr'],
+    exp.length && [`${exp.length} document${exp.length > 1 ? 's' : ''} expired or expiring within 30 days`, 'hrdocs'],
+    onb.length && [`${onb.length} new hire${onb.length > 1 ? 's' : ''} with onboarding still in progress`, 'recruit'],
+  ].filter(Boolean);
+  return `${ph('HR dashboard', `${staff.length} active staff · ${deptsOf(c).length} departments`, `<button class="btn" data-act="export-staff">${ic('arrowdn', 15)} Excel</button><button class="btn pri" data-act="new-emp">${ic('plus', 15, 2.2)} Add employee</button>`)}
+  <div class="kpis">${kpi('Headcount', staff.length, `<span>+${joinedY} joined · ${leftY} left in ${y}</span>`, 'users')}${kpi('Present today', `${pres}<span class="muted" style="font-size:15px"> / ${staff.length}</span>`, `<span>${st.filter(([, s]) => s === 'late').length} late · ${st.filter(([, s]) => s === 'absent').length} absent</span>`, 'clock')}${kpi('On leave today', outT.length, `<span>${h.leaves.filter(l => l.status === 'approved' && l.from > TODAY && daysBetween(TODAY, l.from) <= 30).length} starting in the next 30 days</span>`, 'briefcase')}${kpi('Waiting for you', pendL.length + pendM.length, `<span>${pendL.length} leave · ${pendM.length} MPR</span>`, 'bell')}</div>
+  <div class="g3">
+    <div class="card"><div class="card-h"><h3>Needs attention</h3></div><div class="card-b"><div class="list">${todo.map(([t, r]) => `<div class="li"><span class="ic" style="color:var(--warn)">${ic('alert', 16)}</span><div class="grow">${t}</div><button class="btn sm" data-act="nav" data-r="${r}">Open</button></div>`).join('') || `<div class="li"><span style="color:var(--good)">${ic('check', 16)}</span><div class="grow">Nothing waiting. All caught up.</div></div>`}</div></div></div>
+    <div class="card"><div class="card-h"><h3>Staff by department</h3></div><div class="card-b"><div class="bars">${Object.entries(byDept).sort((a, b) => b[1] - a[1]).map(([d, n]) => barRow(d, n, maxD)).join('') || '<p class="muted" style="margin:0">No staff yet.</p>'}</div></div></div>
+    <div class="card"><div class="card-h"><h3>${MONL[+k.slice(5) - 1]} celebrations</h3></div><div class="card-b"><div class="list">${cel.map(([d, n, w]) => `<div class="li"><span class="tag">${+d}</span><div class="grow"><b style="font-weight:500">${esc(n)}</b><small>${w}</small></div></div>`).join('') || '<p class="muted" style="margin:0">No birthdays or work anniversaries this month. Add dates of birth on each employee to see birthdays here.</p>'}${outT.length ? `<div class="li"><span class="tag">Out</span><div class="grow"><b style="font-weight:500">On leave today</b><small>${outT.map(([e]) => esc(e.name)).join(', ')}</small></div></div>` : ''}</div></div></div>
+  </div>
+  ${empDatabase(c)}`;
+};
+function empDatabase(c) {
+  const q = (UI.hrSearch || '').toLowerCase(), df = UI.hrDept || '', sf = UI.hrStatus || 'active';
+  const list = c.employees.filter(e => (sf === 'all' || (sf === 'active' ? empActive(e) : !empActive(e))) && (!df || (e.dept || '') === df) && (!q || [e.name, e.role, e.dept, e.staffNo, e.email, e.phone].some(v => (v || '').toLowerCase().includes(q))))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  return `<div class="card"><div class="card-h"><div><h3>Employee database</h3><div class="sub">Click a name to open the full profile</div></div></div>
+  <div class="toolbar"><div class="l"><div class="minisearch">${ic('search', 14)}<input class="in sm" data-in="hrSearch" id="hrSearch" placeholder="Search name, role, staff ID" value="${esc(UI.hrSearch || '')}"></div><select class="in sm" style="width:auto" data-ch="hrDept" aria-label="Department"><option value="">All departments</option>${deptsOf(c).map(d => `<option ${d.name === df ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select></div><div class="rt">${seg('hrStatus', sf, [['active', 'Active'], ['left', 'Left'], ['all', 'All']])}</div></div>
+  <div class="tbl-wrap"><table class="t"><thead><tr><th>Employee</th><th>Staff ID</th><th>Department</th><th>Line manager</th><th>Type</th><th>Joined</th><th>Status</th></tr></thead><tbody>
+  ${list.map(e => { const s = !empActive(e) ? 'left' : leaveOn(c, e.id, TODAY) ? 'leave' : 'active'; return `<tr class="click" data-act="emp-profile" data-id="${e.id}"><td>${partyCell(e.name, [e.role, e.email].filter(Boolean).join(' · '))}</td><td class="mono nowrap">${esc(e.staffNo || '—')}</td><td>${esc(e.dept || '—')}</td><td>${e.manager ? esc(empNm(c, e.manager)) : '<span class="muted">—</span>'}</td><td>${isContractor(e) ? '<span class="pill warn">Contract</span>' : '<span class="pill acc">Full-time</span>'}</td><td class="nowrap">${e.joined ? dLabel(e.joined) : '—'}</td><td>${s === 'left' ? `<span class="pill">Left ${e.left ? dLabel(e.left) : ''}</span>` : s === 'leave' ? pill('open', 'On leave') : pill('paid', 'Active')}</td></tr>`; }).join('') || `<tr><td colspan="7">${c.employees.length ? hrEmpty('No match', 'Try another search or filter.') : needStaff()}</td></tr>`}
+  </tbody></table></div></div>`;
+}
+CH.hrSearch = el => { UI.hrSearch = el.value; const p = el.selectionStart; render(); const n = $('#hrSearch'); if (n) { n.focus(); n.setSelectionRange(p, p); } };
+CH.hrDept = el => { UI.hrDept = el.value; render(); };
+ACT['export-staff'] = () => { const c = C(); const rows = [['Staff ID', 'Full name', 'Job title', 'Department', 'Line manager', 'Type', 'Email', 'Phone', 'Gender', 'Date of birth', 'Joined', 'Left', 'Basic', 'Allowances', 'Next of kin', 'Address']].concat(c.employees.map(e => [e.staffNo || '', e.name, e.role || '', e.dept || '', e.manager ? empNm(c, e.manager) : '', isContractor(e) ? 'Contract' : 'Full-time', e.email || '', e.phone || '', e.gender || '', e.dob || '', e.joined || '', e.left || '', e.gross || 0, e.allowance || 0, e.nok || '', e.address || ''])); saveXlsx(`${slug(c.name)}_Employees_${TODAY}.xlsx`, [{ name: 'Employees', rows }]); };
+ACT['emp-profile'] = el => {
+  const c = C(); const e = empById(c, el.dataset.id); if (!e) return; const h = hrOf(c); const y = TODAY.slice(0, 4), k = mKey(TODAY);
+  const a = attSummary(c, e, k); const m = h.mprs.filter(x => x.e === e.id).sort((p, q) => q.month.localeCompare(p.month))[0]; const ap = lastApp(c, e.id); const ks = kpiScore(c, e.id, y);
+  const docs = h.docs.filter(d => d.e === e.id); const reports = c.employees.filter(x => x.manager === e.id && empActive(x));
+  const row = (l, v) => `<div class="split-line"><span class="muted">${l}</span><span style="text-align:right">${v || '—'}</span></div>`;
+  modal({ title: esc(e.name), size: 'lg', body: `<div class="row" style="gap:14px;align-items:center">${partyCell(e.name, [e.role, e.dept].filter(Boolean).join(' · '))}<span style="margin-left:auto">${!empActive(e) ? '<span class="pill">Left</span>' : leaveOn(c, e.id, TODAY) ? pill('open', 'On leave') : pill('paid', 'Active')}</span></div>
+    <div class="g2e" style="gap:20px"><div>${row('Staff ID', esc(e.staffNo))}${row('Email', esc(e.email))}${row('Phone', esc(e.phone))}${row('Gender', esc(e.gender))}${row('Date of birth', e.dob ? dLabel(e.dob) : '')}${row('Address', esc(e.address))}${row('Next of kin', esc(e.nok))}</div>
+    <div>${row('Type', isContractor(e) ? 'Contract staff' : 'Full-time employee')}${row('Line manager', e.manager ? esc(empNm(c, e.manager)) : '')}${row('Direct reports', reports.length ? reports.map(x => esc(x.name)).join(', ') : '')}${row('Joined', e.joined ? dLabel(e.joined) : '')}${e.left ? row('Left', dLabel(e.left)) : ''}${row('Monthly pay', money0((e.gross || 0) + (e.allowance || 0)))}${row('Bank', esc(e.bank))}</div></div>
+    <div class="kpis">${kpi(`Attendance · ${mLabel(k)}`, a.days ? a.rate + '%' : '—', `<span>${a.present} present · ${a.late} late · ${a.absent} absent</span>`)}${kpi(`Annual leave left`, `${(h.policy.annual || 0) - leaveUsed(c, e.id, 'annual', y)}`, `<span>of ${h.policy.annual || 0} days in ${y}</span>`)}${kpi('Latest MPR', m ? stars(m.mgr || m.self) : '—', `<span>${m ? mLabel(m.month) + ' · ' + m.status : 'None yet'}</span>`)}${kpi(`KPIs ${y}`, ks == null ? '—' : ks + '%', `<span>${ap ? 'Appraisal ' + esc(ap.period) + ': ' + RATING[Math.round(ap.overall)] : 'No appraisal yet'}</span>`)}</div>
+    <div><b style="font-size:13px">Documents (${docs.length})</b><div class="list">${docs.map(d => `<div class="li"><span>${ic('doc', 16)}</span><div class="grow">${esc(d.name)}<small>${esc(d.cat)}${d.expiry ? ' · expires ' + dLabel(d.expiry) : ''}</small></div><button class="btn sm ghost" data-act="doc-open" data-id="${d.id}">Open</button></div>`).join('') || '<p class="muted" style="margin:6px 0 0;font-size:13px">No documents uploaded.</p>'}</div></div>`,
+    foot: `<button class="btn" data-act="doc-upload" data-e="${e.id}">${ic('upload', 14)} Upload document</button><button class="btn" data-act="leave-apply" data-e="${e.id}">Apply for leave</button><button class="btn pri" data-act="edit-emp" data-id="${e.id}">Edit details</button>` });
+};
+
+/* ================= 2. Attendance ================= */
+VIEWS.attendance = () => {
+  const c = C(); const h = hrOf(c); const t = UI.attTab || 'today'; const staff = staffNow(c);
+  const st = staff.map(e => ({ e, s: dayStatus(c, e, TODAY), r: attRec(c, e.id, TODAY) })); const cnt = s => st.filter(x => x.s === s).length;
+  const lateAt = (m => pad(Math.floor(m / 60)) + ':' + pad(m % 60))(hm2m(h.workStart) + (+h.grace || 0));
+  return `${ph('Attendance', `Work hours ${h.workStart}–${h.workEnd} · late after ${lateAt} · ${dLabel(TODAY)}`, `<button class="btn" data-act="att-manual">${ic('plus', 15, 2.2)} Add / correct entry</button><button class="btn" data-act="export-att">${ic('arrowdn', 15)} Excel</button>`)}
+  ${tabs('attTab', t, [['today', 'Clock-in / clock-out'], ['report', 'Attendance report'], ['set', 'Work hours']])}
+  ${!staff.length ? `<div class="card">${needStaff()}</div>` : t === 'report' ? attReport(c) : t === 'set' ? attSettings(c) : `
+  <div class="kpis">${kpi('Present', cnt('present') + cnt('late'), `<span>of ${staff.length} staff</span>`, 'check')}${kpi('Late', cnt('late'), `<span>after ${lateAt}</span>`, 'clock')}${kpi('On leave', cnt('leave'), '<span>approved leave</span>', 'briefcase')}${kpi(isWeekend(TODAY) ? 'Weekend' : hm2m(nowHM()) > hm2m(h.workEnd) ? 'Absent' : 'Not clocked in yet', isWeekend(TODAY) ? '—' : cnt('absent') + cnt('notin'), '<span>no clock-in today</span>', 'alert')}</div>
+  <div class="card"><div class="card-h"><div><h3>Clock in or out</h3><div class="sub">Pick a name and tap the button. The current time (<b id="clk">${nowHM()}</b>) is recorded.</div></div></div><div class="card-b"><div class="row" style="gap:10px;flex-wrap:wrap"><select class="in" id="attSel" style="max-width:320px" aria-label="Employee">${empOpts(c, UI.attSel, staff, 'Choose your name…')}</select><button class="btn pri" data-act="clock" data-k="in">${ic('arrowdn', 15)} Clock in</button><button class="btn" data-act="clock" data-k="out">${ic('arrowup', 15)} Clock out</button></div></div></div>
+  <div class="card"><div class="card-h"><h3>Today’s register</h3></div><div class="tbl-wrap"><table class="t"><thead><tr><th>Employee</th><th>Department</th><th>Status</th><th>Clock in</th><th>Clock out</th><th class="r">Hours</th><th></th></tr></thead><tbody>
+  ${st.sort((a, b) => a.e.name.localeCompare(b.e.name)).map(({ e, s, r }) => `<tr><td>${partyCell(e.name, e.role)}</td><td>${esc(e.dept || '—')}</td><td>${attPill(s)}</td><td class="mono">${r?.in || '—'}</td><td class="mono">${r?.out || '—'}</td><td class="r">${hrsFmt(workedMin(r))}</td><td class="r nowrap">${s === 'leave' ? '' : !r?.in ? `<button class="btn sm" data-act="clock" data-k="in" data-id="${e.id}">Clock in</button>` : !r.out ? `<button class="btn sm" data-act="clock" data-k="out" data-id="${e.id}">Clock out</button>` : `<button class="btn sm ghost" data-act="att-manual" data-id="${e.id}" data-d="${TODAY}">Edit</button>`}</td></tr>`).join('')}
+  </tbody></table></div></div>`}`;
+};
+function attReport(c) {
+  const k = UI.attMonth || mKey(TODAY); const rows = c.employees.filter(e => (!e.joined || e.joined <= mEnd(k)) && (!e.left || e.left >= mStart(k))).map(e => ({ e, ...attSummary(c, e, k) }));
+  const tot = rows.reduce((s, r) => ({ p: s.p + r.present, d: s.d + r.days - r.leave }), { p: 0, d: 0 });
+  return `<div class="card"><div class="toolbar"><div class="l"><label class="lbl" for="attMonth">Month</label><input type="month" class="in sm" style="width:auto" id="attMonth" data-ch="attMonth" value="${k}" max="${mKey(TODAY)}"></div><div class="rt"><span class="muted">Overall attendance <b>${tot.d ? Math.round(tot.p / tot.d * 100) : 0}%</b></span></div></div>
+  <div class="tbl-wrap"><table class="t"><thead><tr><th>Employee</th><th class="r">Work days</th><th class="r">Present</th><th class="r">Late</th><th class="r">Absent</th><th class="r">On leave</th><th class="r">Hours worked</th><th>Avg. clock-in</th><th style="width:140px">Attendance</th></tr></thead><tbody>
+  ${rows.map(r => `<tr><td>${partyCell(r.e.name, r.e.dept)}</td><td class="r">${r.days}</td><td class="r">${r.present}</td><td class="r ${r.late ? 'warn' : ''}">${r.late}</td><td class="r ${r.absent ? 'down' : ''}">${r.absent}</td><td class="r">${r.leave}</td><td class="r">${hrsFmt(r.mins)}</td><td class="mono">${r.avgIn}</td><td><div class="row" style="gap:8px;flex-wrap:nowrap">${progBar(r.rate)}<span style="font-size:12px">${r.rate}%</span></div></td></tr>`).join('') || '<tr><td colspan="9"><div class="empty">No staff in that month.</div></td></tr>'}
+  </tbody></table></div></div>`;
+}
+function attSettings(c) {
+  const h = hrOf(c);
+  return `<div class="card"><div class="card-b" style="display:flex;flex-direction:column;gap:12px;max-width:560px"><div class="grid3"><div class="field"><label for="hwS">Work starts</label><input type="time" class="in" id="hwS" value="${h.workStart}"></div><div class="field"><label for="hwE">Work ends</label><input type="time" class="in" id="hwE" value="${h.workEnd}"></div><div class="field"><label for="hwG">Late after (minutes)</label><input class="in tnum" id="hwG" value="${h.grace}" inputmode="numeric"></div></div><p class="muted" style="margin:0;font-size:12.5px">Anyone who clocks in after the start time plus these minutes is marked late. Weekends are not counted. Approved leave counts as leave, not absence.</p><div><button class="btn pri" data-act="att-save-set">Save work hours</button></div></div></div>`;
+}
+CH.attMonth = el => { UI.attMonth = el.value || mKey(TODAY); render(); };
+ACT['att-save-set'] = () => { if (!guard('hr', 'change work hours')) return; const h = hrOf(C()); h.workStart = $('#hwS').value || '09:00'; h.workEnd = $('#hwE').value || '17:00'; h.grace = Math.max(0, parseInt($('#hwG').value) || 0); audit('Changed work hours', 'HR', `${h.workStart}–${h.workEnd}, late after ${h.grace} min`); toast('Work hours saved'); render(); };
+ACT.clock = el => {
+  const c = C(); const h = hrOf(c); const id = el.dataset.id || $('#attSel')?.value; if (!id) return toast('Choose a name first', true); UI.attSel = id;
+  const e = empById(c, id); const t = nowHM(); let r = attRec(c, id, TODAY);
+  if (el.dataset.k === 'in') { if (r?.in) return toast(`${e.name} already clocked in at ${r.in}`, true); if (!r) { r = { id: uid('at'), e: id, date: TODAY }; h.att.push(r); } r.in = t; toast(`${e.name} clocked in at ${t}${hm2m(t) > hm2m(h.workStart) + (+h.grace || 0) ? ' (late)' : ''}`); }
+  else { if (!r?.in) return toast(`${e.name} hasn’t clocked in today`, true); if (r.out) return toast(`${e.name} already clocked out at ${r.out}`, true); r.out = t; toast(`${e.name} clocked out at ${t} · ${hrsFmt(workedMin(r))} today`); }
+  render();
+};
+ACT['att-manual'] = el => {
+  if (!guard('hr', 'correct attendance')) return; const c = C(); const h = hrOf(c); const id = el.dataset.id || ''; const d0 = el.dataset.d || TODAY; const r0 = id ? attRec(c, id, d0) : null;
+  modal({ title: 'Add or correct attendance', body: `<div class="grid2"><div class="field"><label for="amE">Employee</label><select class="in" id="amE">${empOpts(c, id, staffNow(c), 'Choose…')}</select></div><div class="field"><label for="amD">Date</label><input type="date" class="in" id="amD" value="${d0}" max="${TODAY}"></div></div>
+    <div class="grid2"><div class="field"><label for="amI">Clock in</label><input type="time" class="in" id="amI" value="${r0?.in || ''}"></div><div class="field"><label for="amO">Clock out</label><input type="time" class="in" id="amO" value="${r0?.out || ''}"></div></div>
+    <div class="field"><label for="amN">Reason for the correction</label><input class="in" id="amN" value="${esc(r0?.note || '')}" placeholder="e.g. forgot to clock out, field work"></div><p class="muted" style="margin:0;font-size:12.5px">Leave both times empty to remove the entry. Corrections are recorded in the audit trail.</p>`,
+    foot: `<button class="btn" data-act="close-modal">Cancel</button><button class="btn pri" id="amGo">Save</button>`,
+    onMount: () => {
+      const fill = () => { const r = attRec(c, $('#amE').value, $('#amD').value); $('#amI').value = r?.in || ''; $('#amO').value = r?.out || ''; $('#amN').value = r?.note || ''; };
+      $('#amE').onchange = fill; $('#amD').onchange = fill;
+      $('#amGo').onclick = () => { const e = $('#amE').value, d = $('#amD').value, i = $('#amI').value, o = $('#amO').value; if (!e || !d) return toast('Choose the employee and date', true); if (i && o && o < i) return toast('Clock out is before clock in', true); if (o && !i) return toast('Enter the clock-in time', true);
+        let r = attRec(c, e, d); if (!i && !o) { if (r) h.att = h.att.filter(x => x !== r); } else { if (!r) { r = { id: uid('at'), e, date: d }; h.att.push(r); } Object.assign(r, { in: i, out: o, note: $('#amN').value.trim(), manual: true }); }
+        audit('Corrected attendance', empNm(c, e), `${dLabel(d)} · ${i || '—'}–${o || '—'}${$('#amN').value.trim() ? ' · ' + $('#amN').value.trim() : ''}`); closeModal(); toast('Attendance saved'); render(); };
+    } });
+};
+ACT['export-att'] = () => { const c = C(); const k = UI.attMonth || mKey(TODAY); const h = hrOf(c);
+  const sum = [['Employee', 'Department', 'Work days', 'Present', 'Late', 'Absent', 'On leave', 'Hours worked', 'Avg clock-in', 'Attendance %']].concat(c.employees.filter(e => (!e.joined || e.joined <= mEnd(k)) && (!e.left || e.left >= mStart(k))).map(e => { const a = attSummary(c, e, k); return [e.name, e.dept || '', a.days, a.present, a.late, a.absent, a.leave, r2(a.mins / 60), a.avgIn, a.rate]; }));
+  const log = [['Date', 'Employee', 'Clock in', 'Clock out', 'Hours', 'Note']].concat(h.att.filter(a => mKey(a.date) === k).sort((a, b) => a.date.localeCompare(b.date)).map(a => [a.date, empNm(c, a.e), a.in || '', a.out || '', r2((workedMin(a) || 0) / 60), a.note || '']));
+  saveXlsx(`${slug(c.name)}_Attendance_${k}.xlsx`, [{ name: 'Summary', rows: sum }, { name: 'Clock log', rows: log }]); };
+
+/* ================= 3. Leave ================= */
+VIEWS.leave = () => {
+  const c = C(); const h = hrOf(c); const t = UI.leaveTab || 'requests'; const y = TODAY.slice(0, 4);
+  const pend = h.leaves.filter(l => l.status === 'pending'); const outT = h.leaves.filter(l => l.status === 'approved' && l.from <= TODAY && l.to >= TODAY);
+  const takenY = h.leaves.filter(l => l.status === 'approved' && l.from.startsWith(y)).reduce((s, l) => s + l.days, 0); const soon = h.leaves.filter(l => l.status === 'approved' && l.from > TODAY && daysBetween(TODAY, l.from) <= 30);
+  return `${ph('Leave', 'Apply, approve and track leave balances', `<button class="btn pri" data-act="leave-apply">${ic('plus', 15, 2.2)} Apply for leave</button>`)}
+  <div class="kpis">${kpi('Waiting for approval', pend.length, '<span>requests</span>', 'bell')}${kpi('On leave today', outT.length, `<span>${outT.map(l => esc(empNm(c, l.e).split(' ')[0])).join(', ') || 'nobody'}</span>`, 'briefcase')}${kpi('Starting in 30 days', soon.length, '<span>approved</span>', 'clock')}${kpi(`Days taken in ${y}`, takenY, '<span>all leave types</span>', 'check')}</div>
+  ${tabs('leaveTab', t, [['requests', 'Requests', pend.length ? ` <span class="badge">${pend.length}</span>` : ''], ['balances', 'Balances'], ['calendar', 'Who’s away'], ['policy', 'Leave policy']])}
+  ${!c.employees.length ? `<div class="card">${needStaff()}</div>` : t === 'balances' ? leaveBalances(c) : t === 'calendar' ? leaveCalendar(c) : t === 'policy' ? leavePolicy(c) : leaveRequests(c)}`;
+};
+function leaveRequests(c) {
+  const h = hrOf(c); const f = UI.leaveFilter || 'pending'; const list = h.leaves.filter(l => f === 'all' || l.status === f).sort((a, b) => f === 'pending' ? a.from.localeCompare(b.from) : b.from.localeCompare(a.from));
+  return `<div class="card"><div class="toolbar"><div class="l">${seg('leaveFilter', f, [['pending', 'Pending'], ['approved', 'Approved'], ['rejected', 'Declined'], ['all', 'All']])}</div></div><div class="tbl-wrap"><table class="t"><thead><tr><th>Employee</th><th>Type</th><th>Dates</th><th class="r">Days</th><th>Reason</th><th>Status</th><th></th></tr></thead><tbody>
+  ${list.map(l => `<tr><td>${partyCell(empNm(c, l.e), l.relief ? 'Relief: ' + empNm(c, l.relief) : '')}</td><td>${leaveName(l.type)}</td><td class="nowrap">${dLabel(l.from)}${l.to !== l.from ? ' – ' + dLabel(l.to) : ''}</td><td class="r">${l.days}</td><td style="max-width:260px">${esc(l.reason || '—')}${l.note ? `<small class="muted" style="display:block">${l.status === 'rejected' ? 'Declined' : 'Note'}: ${esc(l.note)}</small>` : ''}</td><td>${l.status === 'pending' ? pill('partial', 'Pending') : l.status === 'approved' ? pill('paid', 'Approved') : pill('overdue', 'Declined')}</td><td class="r nowrap">${l.status === 'pending' ? `<button class="btn sm" data-act="leave-dec" data-id="${l.id}" data-v="rejected">Decline</button> <button class="btn sm pri" data-act="leave-dec" data-id="${l.id}" data-v="approved">Approve</button>` : l.status === 'approved' && l.to >= TODAY ? `<button class="btn sm ghost" data-act="leave-cancel" data-id="${l.id}">Cancel</button>` : ''}</td></tr>`).join('') || `<tr><td colspan="7">${hrEmpty(f === 'pending' ? 'No requests waiting' : 'Nothing here', f === 'pending' ? 'New leave applications appear here for approval.' : '')}</td></tr>`}
+  </tbody></table></div></div>`;
+}
+function leaveBalances(c) {
+  const h = hrOf(c); const y = TODAY.slice(0, 4); const types = ['annual', 'sick', 'casual'];
+  return `<div class="card"><div class="card-h"><div><h3>Leave balances · ${y}</h3><div class="sub">Days left = yearly entitlement (Leave policy tab) minus approved days taken this year</div></div></div><div class="tbl-wrap"><table class="t"><thead><tr><th>Employee</th>${types.map(t => `<th class="r">${leaveName(t)}</th>`).join('')}<th class="r">Other leave taken</th></tr></thead><tbody>
+  ${staffNow(c).map(e => `<tr><td>${partyCell(e.name, e.dept)}</td>${types.map(t => { const u = leaveUsed(c, e.id, t, y), left = (h.policy[t] || 0) - u; return `<td class="r"><b class="${left < 0 ? 'down' : ''}">${left}</b> <span class="muted" style="font-size:12px">left · ${u} used</span></td>`; }).join('')}<td class="r">${LEAVE_TYPES.filter(([k]) => !types.includes(k)).reduce((s, [k]) => s + leaveUsed(c, e.id, k, y), 0)}</td></tr>`).join('')}
+  </tbody></table></div></div>`;
+}
+function leaveCalendar(c) {
+  const h = hrOf(c); const k = UI.leaveMonth || mKey(TODAY); const from = mStart(k), to = mEnd(k); const dim = s2d(to).getDate();
+  const ls = h.leaves.filter(l => l.status === 'approved' && l.from <= to && l.to >= from).sort((a, b) => a.from.localeCompare(b.from));
+  return `<div class="card"><div class="toolbar"><div class="l"><label class="lbl" for="lvM">Month</label><input type="month" class="in sm" style="width:auto" id="lvM" data-ch="leaveMonth" value="${k}"></div><div class="rt"><span class="muted">${ls.length} approved leave${ls.length === 1 ? '' : 's'}</span></div></div>
+  <div class="tbl-wrap"><table class="t"><thead><tr><th style="min-width:180px">Employee</th><th>Leave</th><th style="min-width:320px">${MONL[+k.slice(5) - 1]} (1–${dim})</th></tr></thead><tbody>
+  ${ls.map(l => { const a = [l.from, from].sort()[1], b = [l.to, to].sort()[0]; const s = +a.slice(8), e = +b.slice(8); return `<tr><td>${partyCell(empNm(c, l.e), '')}</td><td class="nowrap">${leaveName(l.type)}<small class="muted" style="display:block">${dLabel(l.from)} – ${dLabel(l.to)}</small></td><td><div style="position:relative;height:14px;background:var(--surface-3);border-radius:99px"><i style="position:absolute;top:0;bottom:0;left:${(s - 1) / dim * 100}%;width:${(e - s + 1) / dim * 100}%;background:var(--accent);border-radius:99px"></i></div></td></tr>`; }).join('') || `<tr><td colspan="3">${hrEmpty('Nobody away', 'No approved leave in this month.')}</td></tr>`}
+  </tbody></table></div></div>`;
+}
+function leavePolicy(c) {
+  const h = hrOf(c);
+  return `<div class="card"><div class="card-h"><div><h3>Days allowed per year</h3><div class="sub">Used for balances. Maternity is 12 weeks (84 days) under the Labour Act; adjust to your company policy.</div></div></div><div class="card-b"><div class="grid3">${LEAVE_TYPES.map(([k, l]) => `<div class="field"><label for="lp_${k}">${l}</label><input class="in tnum" id="lp_${k}" data-lp="${k}" value="${h.policy[k] ?? 0}" inputmode="numeric"></div>`).join('')}</div><div style="margin-top:12px"><button class="btn pri" data-act="leave-policy-save">Save policy</button></div></div></div>`;
+}
+CH.leaveMonth = el => { UI.leaveMonth = el.value || mKey(TODAY); render(); };
+ACT['leave-policy-save'] = () => { if (!guard('hr', 'change the leave policy')) return; const h = hrOf(C()); $$('[data-lp]').forEach(i => h.policy[i.dataset.lp] = Math.max(0, parseInt(i.value) || 0)); audit('Changed leave policy', 'HR', LEAVE_TYPES.map(([k]) => `${k} ${h.policy[k]}`).join(', ')); toast('Leave policy saved'); render(); };
+ACT['leave-apply'] = el => {
+  const c = C(); if (!c.employees.length) return toast('Add employees first', true); const h = hrOf(c);
+  modal({ title: 'Apply for leave', body: `<div class="grid2"><div class="field"><label for="lvE">Employee</label><select class="in" id="lvE">${empOpts(c, el?.dataset?.e || '', staffNow(c), 'Choose…')}</select></div><div class="field"><label for="lvT">Leave type</label><select class="in" id="lvT">${LEAVE_TYPES.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></div></div>
+    <div class="grid2"><div class="field"><label for="lvF">From</label><input type="date" class="in" id="lvF" value="${TODAY}"></div><div class="field"><label for="lvTo">To (last day of leave)</label><input type="date" class="in" id="lvTo" value="${TODAY}"></div></div>
+    <div class="field"><label for="lvR">Reason</label><textarea class="in" id="lvR" rows="2" style="font-family:var(--font)"></textarea></div>
+    <div class="field"><label for="lvRel">Relief officer (covers the work)</label><select class="in" id="lvRel">${empOpts(c, '', staffNow(c), 'None')}</select></div>
+    <div class="callout" id="lvInfo"></div>`,
+    foot: `<button class="btn" data-act="close-modal">Cancel</button><button class="btn pri" id="lvGo">Submit request</button>`,
+    onMount: () => {
+      const upd = () => { const e = $('#lvE').value, t = $('#lvT').value, f = $('#lvF').value, to = $('#lvTo').value; const d = f && to && to >= f ? workDays(f, to) : 0; const left = e ? (h.policy[t] || 0) - leaveUsed(c, e, t, (f || TODAY).slice(0, 4)) : null;
+        $('#lvInfo').innerHTML = `<span class="ic">${ic('info', 18)}</span><div><b>${d} working day${d === 1 ? '' : 's'}</b><p>${e ? `${leaveName(t)} left for ${esc(empNm(c, e))}: ${left} day${left === 1 ? '' : 's'}${d > left && t !== 'unpaid' ? ' — this request is more than the balance.' : '.'}` : 'Choose the employee to see the balance.'} Weekends are not counted.</p></div>`; };
+      $('.modal-b').addEventListener('change', upd); $('.modal-b').addEventListener('input', upd); upd();
+      $('#lvGo').onclick = () => { const e = $('#lvE').value, f = $('#lvF').value, to = $('#lvTo').value; if (!e) return toast('Choose the employee', true); if (!f || !to || to < f) return toast('Check the dates', true); const d = workDays(f, to); if (!d) return toast('Those dates are all weekend days', true);
+        if (h.leaves.some(l => l.e === e && l.status !== 'rejected' && l.from <= to && l.to >= f)) return toast('This overlaps another leave request for the same person', true);
+        h.leaves.push({ id: uid('lv'), e, type: $('#lvT').value, from: f, to, days: d, reason: $('#lvR').value.trim(), relief: $('#lvRel').value, status: 'pending', at: new Date().toISOString(), by: userName() });
+        audit('Leave requested', empNm(c, e), `${leaveName($('#lvT').value)} · ${dLabel(f)} – ${dLabel(to)} · ${d} days`); closeModal(); toast('Leave request submitted for approval'); UI.leaveTab = 'requests'; UI.leaveFilter = 'pending'; if (route !== 'leave') go('leave'); else render(); };
+    } });
+};
+ACT['leave-dec'] = el => {
+  if (!guard('hr', 'approve leave')) return; const c = C(); const l = hrOf(c).leaves.find(x => x.id === el.dataset.id); if (!l) return; const ok = el.dataset.v === 'approved';
+  modal({ title: `${ok ? 'Approve' : 'Decline'} leave · ${esc(empNm(c, l.e))}`, body: `<div class="split-line"><span>${leaveName(l.type)}</span><b>${dLabel(l.from)} – ${dLabel(l.to)} · ${l.days} day${l.days === 1 ? '' : 's'}</b></div>${l.reason ? `<p class="muted" style="margin:0">${esc(l.reason)}</p>` : ''}<div class="field"><label for="ldN">Note to the employee ${ok ? '(optional)' : ''}</label><input class="in" id="ldN" placeholder="${ok ? 'e.g. Enjoy your leave' : 'e.g. Project deadline that week, please pick other dates'}"></div>`,
+    foot: `<button class="btn" data-act="close-modal">Cancel</button><button class="btn pri" id="ldGo" ${ok ? '' : 'style="background:var(--bad);border-color:var(--bad);color:#fff"'}>${ok ? 'Approve' : 'Decline'}</button>`,
+    onMount: () => $('#ldGo').onclick = () => { l.status = el.dataset.v; l.note = $('#ldN').value.trim(); l.decBy = userName(); l.decAt = new Date().toISOString(); audit(ok ? 'Approved leave' : 'Declined leave', empNm(c, l.e), `${leaveName(l.type)} ${dLabel(l.from)} – ${dLabel(l.to)}${l.note ? ' · ' + l.note : ''}`); closeModal(); toast(ok ? 'Leave approved' : 'Leave declined'); render(); } });
+};
+ACT['leave-cancel'] = el => { if (!guard('hr', 'cancel leave')) return; const c = C(); const l = hrOf(c).leaves.find(x => x.id === el.dataset.id); if (!l) return; l.status = 'rejected'; l.note = 'Cancelled by ' + userName(); audit('Cancelled leave', empNm(c, l.e), `${dLabel(l.from)} – ${dLabel(l.to)}`); toast('Leave cancelled'); render(); };
+
+/* ================= 4. Salary management (tab on Payroll) ================= */
+function paySalaries(c) {
+  const h = hrOf(c); const staff = c.employees.filter(empActive).sort((a, b) => a.name.localeCompare(b.name)); const tot = staff.reduce((s, e) => s + (e.gross || 0) + (e.allowance || 0), 0);
+  const hist = h.salHist.slice().sort((a, b) => b.date.localeCompare(a.date));
+  return `<div class="card"><div class="card-h"><div><h3>Salary structure</h3><div class="sub">Current pay for everyone on the payroll · ${money0(tot)} a month · ${money0(tot * 12)} a year</div></div></div><div class="tbl-wrap"><table class="t"><thead><tr><th>Employee</th><th>Department</th><th class="r">Basic</th><th class="r">Allowances</th><th class="r">Monthly</th><th class="r">Annual</th><th>Last review</th><th></th></tr></thead><tbody>
+  ${staff.map(e => { const last = hist.find(x => x.e === e.id); const m = (e.gross || 0) + (e.allowance || 0); return `<tr><td>${partyCell(e.name, e.role)}</td><td>${esc(e.dept || '—')}</td><td class="r">${money(e.gross || 0)}</td><td class="r">${money(e.allowance || 0)}</td><td class="r"><b>${money(m)}</b></td><td class="r">${money0(m * 12)}</td><td class="nowrap">${last ? `${dLabel(last.date)} <span class="${last.new >= last.old ? 'up' : 'down'}" style="font-size:12px">${last.old ? (last.new >= last.old ? '+' : '') + ((last.new - last.old) / last.old * 100).toFixed(1) + '%' : ''}</span>` : '<span class="muted">—</span>'}</td><td class="r"><button class="btn sm" data-act="sal-review" data-id="${e.id}">Review salary</button></td></tr>`; }).join('') || `<tr><td colspan="8">${needStaff()}</td></tr>`}
+  </tbody></table></div></div>
+  <div class="card"><div class="card-h"><h3>Salary change history</h3></div><div class="tbl-wrap"><table class="t"><thead><tr><th>Effective</th><th>Employee</th><th class="r">Before</th><th class="r">After</th><th class="r">Change</th><th>Reason</th><th>By</th></tr></thead><tbody>
+  ${hist.map(x => `<tr><td class="nowrap">${dLabel(x.date)}</td><td>${esc(empNm(c, x.e))}</td><td class="r">${money(x.old)}</td><td class="r">${money(x.new)}</td><td class="r ${x.new >= x.old ? 'up' : 'down'}">${x.old ? ((x.new - x.old) / x.old * 100).toFixed(1) + '%' : '—'}</td><td>${esc(x.reason || '—')}</td><td>${esc(x.by || '')}</td></tr>`).join('') || '<tr><td colspan="7"><div class="empty">No salary changes recorded yet. Use “Review salary” to record increments, promotions or adjustments.</div></td></tr>'}
+  </tbody></table></div></div>`;
+}
+ACT['sal-review'] = el => {
+  if (!guard('payroll', 'change salaries')) return; const c = C(); const e = empById(c, el.dataset.id); const h = hrOf(c);
+  modal({ title: `Review salary · ${esc(e.name)}`, body: `<div class="split-line"><span>Current monthly pay</span><b>${money((e.gross || 0) + (e.allowance || 0))} (${money(e.gross || 0)} basic + ${money(e.allowance || 0)} allowances)</b></div>
+    <div class="grid3"><div class="field"><label for="srB">New basic (₦)</label><input class="in tnum" id="srB" value="${e.gross || ''}" inputmode="decimal"></div><div class="field"><label for="srA">New allowances (₦)</label><input class="in tnum" id="srA" value="${e.allowance || ''}" inputmode="decimal"></div><div class="field"><label for="srD">Effective date</label><input type="date" class="in" id="srD" value="${TODAY}"></div></div>
+    <div class="field"><label for="srR">Reason</label><select class="in" id="srR">${['Annual increment', 'Promotion', 'Appraisal outcome', 'Market adjustment', 'Confirmation after probation', 'Correction', 'Pay cut'].map(x => `<option>${x}</option>`).join('')}</select></div><div class="callout" id="srInfo"></div>`,
+    foot: `<button class="btn" data-act="close-modal">Cancel</button><button class="btn pri" id="srGo">Save new salary</button>`,
+    onMount: () => {
+      const old = (e.gross || 0) + (e.allowance || 0); const upd = () => { const n = r2(parseAmt($('#srB').value)) + r2(parseAmt($('#srA').value)); $('#srInfo').innerHTML = `<span class="ic">${ic('info', 18)}</span><div><b>${money(n)} a month · ${old ? ((n - old) / old * 100 >= 0 ? '+' : '') + ((n - old) / old * 100).toFixed(1) + '%' : ''}</b><p>${money0((n - old) * 12)} a year difference. The next pay run uses the new amount; past pay runs are not changed.</p></div>`; };
+      $('.modal-b').addEventListener('input', upd); upd();
+      $('#srGo').onclick = () => { const b = r2(parseAmt($('#srB').value)), a = r2(parseAmt($('#srA').value)); if (!b) return toast('Enter the basic pay', true); h.salHist.push({ id: uid('sh'), e: e.id, date: $('#srD').value || TODAY, old, new: r2(b + a), oldBasic: e.gross || 0, reason: $('#srR').value, by: userName() }); e.gross = b; e.allowance = a; audit('Salary reviewed', e.name, `${money(old)} → ${money(b + a)} · ${$('#srR').value}`); closeModal(); toast('Salary updated'); render(); };
+    } });
+};
+
+/* ================= 5. Monthly performance reviews (MPR) ================= */
+VIEWS.mpr = () => {
+  const c = C(); const h = hrOf(c); const k = UI.mprMonth || mPrev(mKey(TODAY)); const staff = c.employees.filter(e => (!e.joined || e.joined <= mEnd(k)) && (!e.left || e.left >= mStart(k)));
+  const rows = staff.map(e => ({ e, m: mprOf(c, e.id, k) })); const sub = rows.filter(r => r.m && r.m.status !== 'draft'), rev = rows.filter(r => r.m?.status === 'reviewed');
+  const avg = rev.length ? rev.reduce((s, r) => s + (+r.m.mgr || 0), 0) / rev.length : 0;
+  return `${ph('Monthly performance reviews', 'Each person reports on the month; their line manager scores and comments', `<label class="lbl" for="mprM">Month</label><input type="month" class="in" style="width:auto" id="mprM" data-ch="mprMonth" value="${k}" max="${mKey(TODAY)}">`)}
+  <div class="kpis">${kpi('Submitted', `${sub.length}<span class="muted" style="font-size:15px"> / ${staff.length}</span>`, progBar(staff.length ? sub.length / staff.length * 100 : 0), 'doc')}${kpi('Reviewed by manager', rev.length, `<span>${sub.length - rev.length} waiting for review</span>`, 'check')}${kpi('Average score', avg ? avg.toFixed(1) + ' / 5' : '—', `<span>${avg ? RATING[Math.round(avg)] : 'after reviews'}</span>`, 'target')}${kpi('Not started', staff.length - rows.filter(r => r.m).length, `<span>for ${mLabel(k, true)}</span>`, 'alert')}</div>
+  <div class="card"><div class="tbl-wrap"><table class="t"><thead><tr><th>Employee</th><th>Line manager</th><th>Status</th><th class="r">Self score</th><th class="r">Manager score</th><th>Highlights</th><th></th></tr></thead><tbody>
+  ${rows.sort((a, b) => a.e.name.localeCompare(b.e.name)).map(({ e, m }) => `<tr><td>${partyCell(e.name, e.role)}</td><td>${e.manager ? esc(empNm(c, e.manager)) : '<span class="muted">—</span>'}</td><td>${!m ? '<span class="pill">Not started</span>' : m.status === 'draft' ? pill('draft', 'Draft') : m.status === 'submitted' ? pill('partial', 'Awaiting review') : pill('paid', 'Reviewed')}</td><td class="r">${stars(m?.self)}</td><td class="r">${stars(m?.mgr)}</td><td style="max-width:280px;font-size:12.5px" class="muted">${esc((m?.ach || '').slice(0, 90))}${(m?.ach || '').length > 90 ? '…' : ''}</td><td class="r nowrap">${!m || m.status === 'draft' ? `<button class="btn sm" data-act="mpr-write" data-e="${e.id}" data-m="${k}">${m ? 'Continue' : 'Write MPR'}</button>` : m.status === 'submitted' ? `<button class="btn sm pri" data-act="mpr-review" data-id="${m.id}">Review</button>` : `<button class="btn sm ghost" data-act="mpr-review" data-id="${m.id}">View</button>`}</td></tr>`).join('') || `<tr><td colspan="7">${needStaff()}</td></tr>`}
+  </tbody></table></div></div>`;
+};
+CH.mprMonth = el => { UI.mprMonth = el.value || mPrev(mKey(TODAY)); render(); };
+ACT['mpr-write'] = el => {
+  const c = C(); const h = hrOf(c); const e = empById(c, el.dataset.e); const k = el.dataset.m; const m = mprOf(c, e.id, k) || {};
+  const ta = (id, l, v, ph) => `<div class="field"><label for="${id}">${l}</label><textarea class="in" id="${id}" rows="3" style="font-family:var(--font);font-size:13.5px" placeholder="${ph}">${esc(v || '')}</textarea></div>`;
+  modal({ title: `MPR · ${esc(e.name)} · ${mLabel(k, true)}`, size: 'lg', body: `${ta('mpA', 'Key achievements this month', m.ach, 'What you delivered: projects, targets met, clients served…')}${ta('mpC', 'Challenges', m.chal, 'What slowed you down or went wrong')}${ta('mpN', 'Plans for next month', m.next, 'Your top priorities and targets')}${ta('mpS', 'Support needed', m.support, 'Training, tools or help you need')}
+    <div class="field"><label for="mpR">Self score</label><select class="in" id="mpR">${[5, 4, 3, 2, 1].map(n => `<option value="${n}" ${+m.self === n ? 'selected' : ''}>${n} – ${RATING[n]}</option>`).join('')}</select></div>`,
+    foot: `<button class="btn" data-act="close-modal">Cancel</button><button class="btn" id="mpDraft">Save draft</button><button class="btn pri" id="mpGo">Submit to line manager</button>`,
+    onMount: () => { const save = st => { const d = { ach: $('#mpA').value.trim(), chal: $('#mpC').value.trim(), next: $('#mpN').value.trim(), support: $('#mpS').value.trim(), self: +$('#mpR').value, status: st }; if (st === 'submitted' && !d.ach) return toast('Write the key achievements first', true); let r = mprOf(c, e.id, k); if (!r) { r = { id: uid('mp'), e: e.id, month: k }; h.mprs.push(r); } Object.assign(r, d, st === 'submitted' ? { subAt: new Date().toISOString() } : {}); if (st === 'submitted') audit('Submitted MPR', e.name, mLabel(k, true)); closeModal(); toast(st === 'submitted' ? 'MPR submitted for review' : 'Draft saved'); render(); };
+      $('#mpDraft').onclick = () => save('draft'); $('#mpGo').onclick = () => save('submitted'); } });
+};
+ACT['mpr-review'] = el => {
+  const c = C(); const m = hrOf(c).mprs.find(x => x.id === el.dataset.id); const e = empById(c, m.e); const done = m.status === 'reviewed';
+  const blk = (l, v) => v ? `<div><b style="font-size:12.5px">${l}</b><p style="margin:4px 0 0;white-space:pre-line;font-size:13.5px">${esc(v)}</p></div>` : '';
+  modal({ title: `MPR · ${esc(e?.name || '')} · ${mLabel(m.month, true)}`, size: 'lg', body: `${blk('Key achievements', m.ach)}${blk('Challenges', m.chal)}${blk('Plans for next month', m.next)}${blk('Support needed', m.support)}<div class="split-line"><span>Self score</span><b>${m.self} – ${RATING[m.self]}</b></div>
+    ${done ? `<div class="split-line"><span>Manager score</span><b>${m.mgr} – ${RATING[m.mgr]}</b></div>${blk('Manager’s comment', m.mgrNote)}<p class="muted" style="font-size:12px;margin:0">Reviewed by ${esc(m.revBy || '')}${m.revAt ? ' on ' + dLabel(m.revAt.slice(0, 10)) : ''}</p>` : `<div class="grid2"><div class="field"><label for="mrS">Manager score</label><select class="in" id="mrS">${[5, 4, 3, 2, 1].map(n => `<option value="${n}" ${n === (m.self || 3) ? 'selected' : ''}>${n} – ${RATING[n]}</option>`).join('')}</select></div></div><div class="field"><label for="mrN">Comment and guidance</label><textarea class="in" id="mrN" rows="3" style="font-family:var(--font)"></textarea></div>`}`,
+    foot: done ? `<button class="btn" data-act="close-modal">Close</button>` : `<button class="btn" id="mrBack">Send back for changes</button><button class="btn pri" id="mrGo">Complete review</button>`,
+    onMount: () => { if (done) return; $('#mrGo').onclick = () => { if (!guard('hr', 'review MPRs')) return; Object.assign(m, { mgr: +$('#mrS').value, mgrNote: $('#mrN').value.trim(), status: 'reviewed', revBy: userName(), revAt: new Date().toISOString() }); audit('Reviewed MPR', e?.name || '', `${mLabel(m.month, true)} · ${m.mgr}/5`); closeModal(); toast('Review completed'); render(); };
+      $('#mrBack').onclick = () => { m.status = 'draft'; m.mgrNote = $('#mrN').value.trim(); closeModal(); toast('Sent back as a draft'); render(); }; } });
+};
+
+/* ================= 6. Appraisal & KPI tracking ================= */
+VIEWS.appraisal = () => {
+  const c = C(); const t = UI.apTab || 'kpis'; const y = String(UI.apYear || TODAY.slice(0, 4)); const h = hrOf(c);
+  const ks = h.kpis.filter(k => String(k.year) === y); const staff = staffNow(c); const scored = staff.map(e => kpiScore(c, e.id, y)).filter(x => x != null);
+  const apY = h.apps.filter(a => a.period.startsWith(y));
+  return `${ph('Appraisal & KPIs', 'Set yearly KPIs, track progress and run half-year appraisals', `<select class="in" style="width:auto" data-ch="apYear" aria-label="Year">${[+TODAY.slice(0, 4) + 1, +TODAY.slice(0, 4), +TODAY.slice(0, 4) - 1].map(v => `<option ${String(v) === y ? 'selected' : ''}>${v}</option>`).join('')}</select><button class="btn" data-act="kpi-new">${ic('plus', 15, 2.2)} Add KPI</button><button class="btn pri" data-act="ap-new">${ic('plus', 15, 2.2)} New appraisal</button>`)}
+  <div class="kpis">${kpi('KPIs set', ks.length, `<span>for ${new Set(ks.map(k => k.e)).size} of ${staff.length} staff</span>`, 'target')}${kpi('Average KPI score', scored.length ? Math.round(scored.reduce((a, b) => a + b, 0) / scored.length) + '%' : '—', '<span>weighted, target = 100%</span>', 'chart')}${kpi(`Appraisals ${y}`, apY.length, `<span>${apY.filter(a => a.status === 'final').length} finalised</span>`, 'check')}${kpi('Recommended for promotion', apY.filter(a => a.rec === 'Promote').length, `<span>${apY.filter(a => a.rec === 'Performance improvement plan').length} on improvement plans</span>`, 'arrowup')}</div>
+  ${tabs('apTab', t, [['kpis', 'KPI tracking'], ['apps', 'Appraisals']])}
+  ${!c.employees.length ? `<div class="card">${needStaff()}</div>` : t === 'apps' ? apList(c, y) : kpiList(c, y)}`;
+};
+CH.apYear = el => { UI.apYear = el.value; render(); };
+function kpiList(c, y) {
+  const h = hrOf(c); const by = {}; h.kpis.filter(k => String(k.year) === y).forEach(k => (by[k.e] = by[k.e] || []).push(k));
+  const ids = Object.keys(by).filter(id => empById(c, id)).sort((a, b) => empNm(c, a).localeCompare(empNm(c, b)));
+  return ids.map(id => { const sc = kpiScore(c, id, y); return `<div class="card"><div class="card-h"><div class="row" style="gap:12px">${partyCell(empNm(c, id), empById(c, id).role)}</div><div class="row" style="gap:10px"><span class="muted" style="font-size:12.5px">Score</span><b>${sc == null ? '—' : sc + '%'}</b><button class="btn sm" data-act="kpi-new" data-e="${id}">${ic('plus', 13)} KPI</button></div></div>
+    <div class="tbl-wrap"><table class="t"><thead><tr><th>KPI</th><th class="r">Target</th><th class="r">Actual</th><th class="r">Weight</th><th style="width:180px">Progress</th><th></th></tr></thead><tbody>${by[id].map(k => { const p = +k.target ? Math.round((+k.actual || 0) / +k.target * 100) : 0; return `<tr><td>${esc(k.title)}</td><td class="r">${NF0.format(+k.target || 0)} ${esc(k.unit || '')}</td><td class="r">${NF0.format(+k.actual || 0)} ${esc(k.unit || '')}</td><td class="r">${k.weight}%</td><td><div class="row" style="gap:8px;flex-wrap:nowrap">${progBar(p)}<span style="font-size:12px">${p}%</span></div></td><td class="r"><button class="btn sm ghost" data-act="kpi-edit" data-id="${k.id}">Update</button></td></tr>`; }).join('')}</tbody></table></div></div>`; }).join('')
+    || `<div class="card">${hrEmpty(`No KPIs for ${y} yet`, 'Give each person 3–5 measurable targets (e.g. projects delivered, revenue, client satisfaction) and a weight for each.', `<button class="btn pri" data-act="kpi-new">${ic('plus', 15, 2.2)} Add KPI</button>`)}</div>`;
+}
+function kpiModal(c, k = {}, eId) {
+  const h = hrOf(c);
+  modal({ title: k.id ? 'Update KPI' : 'Add KPI', body: `<div class="grid2"><div class="field"><label for="kpE">Employee</label><select class="in" id="kpE" ${k.id ? 'disabled' : ''}>${empOpts(c, k.e || eId || '', staffNow(c), 'Choose…')}</select></div><div class="field"><label for="kpY">Year</label><input class="in tnum" id="kpY" value="${k.year || UI.apYear || TODAY.slice(0, 4)}"></div></div>
+    <div class="field"><label for="kpT">KPI</label><input class="in" id="kpT" value="${esc(k.title || '')}" placeholder="e.g. Survey projects delivered on time"></div>
+    <div class="grid3"><div class="field"><label for="kpTg">Target</label><input class="in tnum" id="kpTg" value="${k.target ?? ''}" inputmode="decimal"></div><div class="field"><label for="kpA">Actual so far</label><input class="in tnum" id="kpA" value="${k.actual ?? 0}" inputmode="decimal"></div><div class="field"><label for="kpU">Unit</label><input class="in" id="kpU" value="${esc(k.unit || '')}" placeholder="projects, ₦, %"></div></div>
+    <div class="field"><label for="kpW">Weight (%)</label><input class="in tnum" id="kpW" value="${k.weight ?? 20}" inputmode="numeric"></div>`,
+    foot: `${k.id ? '<button class="btn danger" id="kpDel">Delete</button>' : ''}<button class="btn" data-act="close-modal">Cancel</button><button class="btn pri" id="kpGo">Save KPI</button>`,
+    onMount: () => { $('#kpGo').onclick = () => { if (!guard('hr', 'edit KPIs')) return; const d = { e: k.e || $('#kpE').value, year: String(parseInt($('#kpY').value) || TODAY.slice(0, 4)), title: $('#kpT').value.trim(), target: parseAmt($('#kpTg').value), actual: parseAmt($('#kpA').value), unit: $('#kpU').value.trim(), weight: Math.max(1, parseInt($('#kpW').value) || 0) };
+      if (!d.e || !d.title || !d.target) return toast('Enter the employee, KPI and target', true); if (k.id) Object.assign(h.kpis.find(x => x.id === k.id), d); else h.kpis.push({ id: uid('kp'), ...d }); audit(k.id ? 'Updated KPI' : 'Added KPI', empNm(c, d.e), `${d.title} · ${d.actual}/${d.target} ${d.unit}`); closeModal(); toast('KPI saved'); UI.apYear = d.year; render(); };
+      const del = $('#kpDel'); if (del) del.onclick = () => { h.kpis = h.kpis.filter(x => x.id !== k.id); closeModal(); toast('KPI deleted'); render(); }; } });
+}
+ACT['kpi-new'] = el => kpiModal(C(), {}, el.dataset.e);
+ACT['kpi-edit'] = el => { const c = C(); kpiModal(c, hrOf(c).kpis.find(x => x.id === el.dataset.id)); };
+function apList(c, y) {
+  const list = hrOf(c).apps.filter(a => a.period.startsWith(y)).sort((a, b) => b.period.localeCompare(a.period) || empNm(c, a.e).localeCompare(empNm(c, b.e)));
+  return `<div class="card"><div class="tbl-wrap"><table class="t"><thead><tr><th>Employee</th><th>Period</th><th class="r">Competencies</th><th class="r">KPI score</th><th>Overall rating</th><th>Recommendation</th><th>Status</th><th></th></tr></thead><tbody>
+  ${list.map(a => `<tr><td>${partyCell(empNm(c, a.e), empById(c, a.e)?.role)}</td><td class="nowrap">${esc(a.period)}</td><td class="r">${stars(a.comp)}</td><td class="r">${a.kpi == null ? '—' : a.kpi + '%'}</td><td><b>${(+a.overall).toFixed(1)}</b> · ${RATING[Math.round(a.overall)]}</td><td>${esc(a.rec)}</td><td>${a.status === 'final' ? pill('paid', 'Final') : pill('draft', 'Draft')}</td><td class="r"><button class="btn sm ghost" data-act="ap-edit" data-id="${a.id}">${a.status === 'final' ? 'View' : 'Edit'}</button></td></tr>`).join('') || `<tr><td colspan="8">${hrEmpty(`No appraisals for ${y}`, 'Run an appraisal at mid-year and year end. KPI scores are pulled in automatically.', `<button class="btn pri" data-act="ap-new">${ic('plus', 15, 2.2)} New appraisal</button>`)}</td></tr>`}
+  </tbody></table></div></div>`;
+}
+function apModal(c, a = {}) {
+  const h = hrOf(c); const y = String(UI.apYear || TODAY.slice(0, 4)); const fin = a.status === 'final';
+  const periods = [`${y} H1 (Jan–Jun)`, `${y} H2 (Jul–Dec)`, `${y} Annual`];
+  modal({ title: a.id ? `Appraisal · ${esc(empNm(c, a.e))}` : 'New appraisal', size: 'lg', body: `<div class="grid2"><div class="field"><label for="apE">Employee</label><select class="in" id="apE" ${a.id ? 'disabled' : ''}>${empOpts(c, a.e || '', staffNow(c), 'Choose…')}</select></div><div class="field"><label for="apP">Period</label><select class="in" id="apP" ${fin ? 'disabled' : ''}>${(a.period && !periods.includes(a.period) ? [a.period, ...periods] : periods).map(p => `<option ${p === a.period ? 'selected' : ''}>${p}</option>`).join('')}</select></div></div>
+    <div class="tbl-wrap"><table class="t"><thead><tr><th>Competency</th><th style="width:240px">Rating</th></tr></thead><tbody>${COMPETENCIES.map(([k, l]) => `<tr><td>${l}</td><td><select class="in sm" data-cmp="${k}" ${fin ? 'disabled' : ''}>${[5, 4, 3, 2, 1].map(n => `<option value="${n}" ${n === ((a.ratings || {})[k] || 3) ? 'selected' : ''}>${n} – ${RATING[n]}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>
+    <div class="callout" id="apInfo"></div>
+    <div class="grid2"><div class="field"><label for="apS">Strengths</label><textarea class="in" id="apS" rows="3" style="font-family:var(--font)" ${fin ? 'disabled' : ''}>${esc(a.strengths || '')}</textarea></div><div class="field"><label for="apI">Areas to improve</label><textarea class="in" id="apI" rows="3" style="font-family:var(--font)" ${fin ? 'disabled' : ''}>${esc(a.improve || '')}</textarea></div></div>
+    <div class="field"><label for="apR">Recommendation</label><select class="in" id="apR" ${fin ? 'disabled' : ''}>${RECS.map(r => `<option ${r === (a.rec || 'Maintain') ? 'selected' : ''}>${r}</option>`).join('')}</select></div>`,
+    foot: fin ? `<button class="btn" data-act="close-modal">Close</button>` : `<button class="btn" data-act="close-modal">Cancel</button><button class="btn" id="apDraft">Save draft</button><button class="btn pri" id="apGo">Finalise appraisal</button>`,
+    onMount: () => {
+      const calc = () => { const e = a.e || $('#apE').value; const r = {}; $$('[data-cmp]').forEach(s => r[s.dataset.cmp] = +s.value); const comp = Object.values(r).reduce((x, z) => x + z, 0) / COMPETENCIES.length; const ks = e ? kpiScore(c, e, ($('#apP').value || y).slice(0, 4)) : null; const overall = ks == null ? comp : comp * 0.6 + Math.min(5, ks / 20) * 0.4; return { e, r, comp: r2(comp), ks, overall: r2(overall) }; };
+      const upd = () => { const x = calc(); $('#apInfo').innerHTML = `<span class="ic">${ic('target', 18)}</span><div><b>Overall ${x.overall.toFixed(1)} / 5 · ${RATING[Math.round(x.overall)]}</b><p>Competencies ${x.comp.toFixed(1)} / 5${x.ks == null ? '. No KPIs set for this person and year, so the rating uses competencies only.' : ` (60%) · KPI score ${x.ks}% (40%)`}</p></div>`; };
+      $('.modal-b').addEventListener('change', upd); upd(); if (fin) return;
+      const save = st => { if (!guard('hr', 'save appraisals')) return; const x = calc(); if (!x.e) return toast('Choose the employee', true); const d = { e: x.e, period: $('#apP').value, ratings: x.r, comp: x.comp, kpi: x.ks, overall: x.overall, strengths: $('#apS').value.trim(), improve: $('#apI').value.trim(), rec: $('#apR').value, status: st, by: userName(), at: new Date().toISOString() };
+        if (a.id) Object.assign(h.apps.find(z => z.id === a.id), d); else h.apps.push({ id: uid('ap'), ...d }); if (st === 'final') audit('Finalised appraisal', empNm(c, x.e), `${d.period} · ${d.overall}/5 · ${d.rec}`); closeModal(); toast(st === 'final' ? 'Appraisal finalised' : 'Draft saved'); UI.apTab = 'apps'; render(); };
+      $('#apDraft').onclick = () => save('draft'); $('#apGo').onclick = () => save('final');
+    } });
+}
+ACT['ap-new'] = () => apModal(C());
+ACT['ap-edit'] = el => { const c = C(); apModal(c, hrOf(c).apps.find(x => x.id === el.dataset.id)); };
+
+/* ================= 7. Recruitment & onboarding ================= */
+VIEWS.recruit = () => {
+  const c = C(); const h = hrOf(c); const t = UI.rcTab || 'jobs'; const y = TODAY.slice(0, 4);
+  const open = h.jobs.filter(j => j.status === 'open'); const cands = h.jobs.flatMap(j => j.cands); const onb = Object.entries(h.onboard).filter(([id]) => empById(c, id));
+  return `${ph('Recruitment & onboarding', 'Open roles, candidates and new-hire checklists', `<button class="btn" data-act="onb-start">${ic('check', 15)} Start onboarding</button><button class="btn pri" data-act="job-new">${ic('plus', 15, 2.2)} New job opening</button>`)}
+  <div class="kpis">${kpi('Open roles', open.length, `<span>${open.reduce((s, j) => s + (+j.openings || 1), 0)} positions</span>`, 'briefcase')}${kpi('Candidates in process', cands.filter(x => !['hired', 'rejected'].includes(x.stage)).length, `<span>${cands.filter(x => x.stage === 'interview').length} at interview</span>`, 'users')}${kpi(`Hired in ${y}`, cands.filter(x => x.stage === 'hired' && (x.hiredAt || '').startsWith(y)).length, '<span>through recruitment</span>', 'check')}${kpi('Onboarding in progress', onb.filter(([, ts]) => ts.some(x => !x.done)).length, `<span>${onb.filter(([, ts]) => ts.every(x => x.done)).length} completed</span>`, 'target')}</div>
+  ${tabs('rcTab', t, [['jobs', 'Job openings'], ['onboarding', 'Onboarding']])}
+  ${t === 'onboarding' ? onbList(c) : jobList(c)}`;
+};
+function jobList(c) {
+  const h = hrOf(c); const jobs = h.jobs.slice().sort((a, b) => (a.status === 'open' ? 0 : 1) - (b.status === 'open' ? 0 : 1) || b.posted.localeCompare(a.posted));
+  return jobs.map(j => `<div class="card"><div class="card-h"><div><h3>${esc(j.title)} ${j.status === 'open' ? pill('open', 'Open') : '<span class="pill">Closed</span>'}</h3><div class="sub">${[j.dept, j.type, (+j.openings || 1) + ' position' + ((+j.openings || 1) > 1 ? 's' : ''), j.location, 'posted ' + dLabel(j.posted)].filter(Boolean).map(esc).join(' · ')}</div></div><div class="row" style="gap:8px"><button class="btn sm" data-act="cand-new" data-j="${j.id}">${ic('plus', 13)} Candidate</button><button class="btn sm" data-act="job-edit" data-j="${j.id}">Edit</button><button class="btn sm" data-act="job-toggle" data-j="${j.id}">${j.status === 'open' ? 'Close role' : 'Reopen'}</button></div></div>
+    <div class="card-b"><div class="chips" style="margin-bottom:12px">${STAGES.map(([k, l]) => `<span class="chipbtn" style="cursor:default">${l}<span class="ct">${j.cands.filter(x => x.stage === k).length}</span></span>`).join('')}</div>
+    ${j.cands.length ? `<div class="tbl-wrap"><table class="t"><thead><tr><th>Candidate</th><th>Applied</th><th>Stage</th><th>Notes</th><th></th></tr></thead><tbody>${j.cands.slice().sort((a, b) => STAGES.findIndex(s => s[0] === a.stage) - STAGES.findIndex(s => s[0] === b.stage)).map(x => `<tr><td>${partyCell(x.name, [x.email, x.phone].filter(Boolean).join(' · '))}</td><td class="nowrap">${dLabel(x.at)}</td><td><select class="in sm" style="width:auto" data-ch="cand-stage" data-j="${j.id}" data-id="${x.id}" ${x.stage === 'hired' ? 'disabled' : ''}>${STAGES.map(([k, l]) => `<option value="${k}" ${k === x.stage ? 'selected' : ''}>${l}</option>`).join('')}</select></td><td style="max-width:260px;font-size:12.5px">${esc(x.note || '')}${x.interview ? `<small class="muted" style="display:block">Interview ${dLabel(x.interview)}</small>` : ''}</td><td class="r nowrap">${x.stage === 'offer' ? `<button class="btn sm pri" data-act="cand-hire" data-j="${j.id}" data-id="${x.id}">Hire</button> ` : ''}<button class="btn sm ghost" data-act="cand-edit" data-j="${j.id}" data-id="${x.id}">Edit</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="muted" style="margin:0">No candidates yet. Add people as applications come in.</p>'}</div></div>`).join('')
+    || `<div class="card">${hrEmpty('No job openings', 'Create a job opening, add candidates as they apply, and move them through screening, interview and offer. Hiring someone adds them to the staff list and starts their onboarding checklist.', `<button class="btn pri" data-act="job-new">${ic('plus', 15, 2.2)} New job opening</button>`)}</div>`;
+}
+function jobModal(c, j = {}) {
+  const h = hrOf(c);
+  modal({ title: j.id ? 'Edit job opening' : 'New job opening', body: `<div class="field"><label for="jbT">Job title</label><input class="in" id="jbT" value="${esc(j.title || '')}"></div>
+    <div class="grid3"><div class="field"><label for="jbD">Department</label><input class="in" id="jbD" list="deptList" value="${esc(j.dept || '')}"><datalist id="deptList">${deptsOf(c).map(d => `<option value="${esc(d.name)}">`).join('')}</datalist></div><div class="field"><label for="jbTy">Type</label><select class="in" id="jbTy">${['Full-time', 'Contract', 'Internship / NYSC', 'Part-time'].map(x => `<option ${x === j.type ? 'selected' : ''}>${x}</option>`).join('')}</select></div><div class="field"><label for="jbO">Positions</label><input class="in tnum" id="jbO" value="${j.openings || 1}" inputmode="numeric"></div></div>
+    <div class="grid2"><div class="field"><label for="jbL">Location</label><input class="in" id="jbL" value="${esc(j.location || '')}" placeholder="e.g. Lagos · on-site"></div><div class="field"><label for="jbS">Salary range</label><input class="in" id="jbS" value="${esc(j.salary || '')}" placeholder="e.g. ₦350k – ₦450k a month"></div></div>
+    <div class="field"><label for="jbDs">Description and requirements</label><textarea class="in" id="jbDs" rows="4" style="font-family:var(--font)">${esc(j.desc || '')}</textarea></div>`,
+    foot: `<button class="btn" data-act="close-modal">Cancel</button><button class="btn pri" id="jbGo">Save</button>`,
+    onMount: () => $('#jbGo').onclick = () => { if (!guard('hr', 'manage recruitment')) return; const d = { title: $('#jbT').value.trim(), dept: $('#jbD').value.trim(), type: $('#jbTy').value, openings: Math.max(1, parseInt($('#jbO').value) || 1), location: $('#jbL').value.trim(), salary: $('#jbS').value.trim(), desc: $('#jbDs').value.trim() }; if (!d.title) return toast('Enter the job title', true);
+      if (j.id) Object.assign(j, d); else h.jobs.push({ id: uid('jb'), status: 'open', posted: TODAY, cands: [], ...d }); audit(j.id ? 'Edited job opening' : 'Opened job', d.title, d.dept); closeModal(); toast('Job opening saved'); UI.rcTab = 'jobs'; render(); } });
+}
+const jobOf = (c, id) => hrOf(c).jobs.find(j => j.id === id);
+ACT['job-new'] = () => jobModal(C());
+ACT['job-edit'] = el => { const c = C(); jobModal(c, jobOf(c, el.dataset.j)); };
+ACT['job-toggle'] = el => { if (!guard('hr', 'manage recruitment')) return; const j = jobOf(C(), el.dataset.j); j.status = j.status === 'open' ? 'closed' : 'open'; audit(j.status === 'open' ? 'Reopened job' : 'Closed job', j.title, ''); render(); };
+function candModal(c, j, x = {}) {
+  modal({ title: x.id ? 'Edit candidate' : `Add candidate · ${esc(j.title)}`, body: `<div class="grid2"><div class="field"><label for="cdN">Full name</label><input class="in" id="cdN" value="${esc(x.name || '')}"></div><div class="field"><label for="cdS">Stage</label><select class="in" id="cdS">${STAGES.filter(s => s[0] !== 'hired').map(([k, l]) => `<option value="${k}" ${k === (x.stage || 'applied') ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>
+    <div class="grid2"><div class="field"><label for="cdE">Email</label><input class="in" id="cdE" type="email" value="${esc(x.email || '')}"></div><div class="field"><label for="cdP">Phone</label><input class="in" id="cdP" value="${esc(x.phone || '')}" inputmode="tel"></div></div>
+    <div class="grid2"><div class="field"><label for="cdI">Interview date</label><input type="date" class="in" id="cdI" value="${x.interview || ''}"></div><div class="field"><label for="cdA">Applied on</label><input type="date" class="in" id="cdA" value="${x.at || TODAY}"></div></div>
+    <div class="field"><label for="cdNo">Notes</label><textarea class="in" id="cdNo" rows="3" style="font-family:var(--font)" placeholder="Experience, interview feedback, expected salary…">${esc(x.note || '')}</textarea></div>`,
+    foot: `${x.id ? '<button class="btn danger" id="cdDel">Remove</button>' : ''}<button class="btn" data-act="close-modal">Cancel</button><button class="btn pri" id="cdGo">Save</button>`,
+    onMount: () => { $('#cdGo').onclick = () => { if (!guard('hr', 'manage recruitment')) return; const d = { name: $('#cdN').value.trim(), stage: x.stage === 'hired' ? 'hired' : $('#cdS').value, email: $('#cdE').value.trim(), phone: $('#cdP').value.trim(), interview: $('#cdI').value, at: $('#cdA').value || TODAY, note: $('#cdNo').value.trim() }; if (!d.name) return toast('Enter the candidate’s name', true);
+      if (x.id) Object.assign(x, d); else j.cands.push({ id: uid('cd'), ...d }); closeModal(); toast('Candidate saved'); render(); };
+      const del = $('#cdDel'); if (del) del.onclick = () => { j.cands = j.cands.filter(z => z !== x); closeModal(); toast('Candidate removed'); render(); }; } });
+}
+ACT['cand-new'] = el => { const c = C(); candModal(c, jobOf(c, el.dataset.j)); };
+ACT['cand-edit'] = el => { const c = C(); const j = jobOf(c, el.dataset.j); candModal(c, j, j.cands.find(x => x.id === el.dataset.id)); };
+CH['cand-stage'] = el => { if (!guard('hr', 'manage recruitment')) return render(); const c = C(); const j = jobOf(c, el.dataset.j); const x = j.cands.find(z => z.id === el.dataset.id); if (el.value === 'hired') { el.value = x.stage; return ACT['cand-hire'](el); } x.stage = el.value; audit('Moved candidate', x.name, `${j.title} → ${STAGES.find(s => s[0] === x.stage)[1]}`); render(); };
+ACT['cand-hire'] = el => {
+  if (!guard('payroll', 'add employees')) return; const c = C(); const j = jobOf(c, el.dataset.j); const x = j.cands.find(z => z.id === el.dataset.id);
+  empModal({ name: x.name, email: x.email, phone: x.phone, role: j.title, dept: j.dept, joined: TODAY, type: j.type === 'Contract' ? 'contractor' : 'employee' }, emp => {
+    x.stage = 'hired'; x.hiredAt = TODAY; x.empId = emp.id; hrOf(c).onboard[emp.id] = ONBOARD_TASKS.map(t => ({ t, done: false }));
+    if (j.cands.filter(z => z.stage === 'hired').length >= (+j.openings || 1)) j.status = 'closed';
+    audit('Hired candidate', x.name, `${j.title} · onboarding started`); toast(`${x.name} added to staff · onboarding checklist started`);
+  });
+};
+function onbList(c) {
+  const h = hrOf(c); const ids = Object.keys(h.onboard).filter(id => empById(c, id)).sort((a, b) => (empById(c, b).joined || '').localeCompare(empById(c, a).joined || ''));
+  return `<div class="card"><div class="tbl-wrap"><table class="t"><thead><tr><th>New hire</th><th>Joined</th><th>Line manager</th><th style="width:220px">Checklist</th><th></th></tr></thead><tbody>
+  ${ids.map(id => { const e = empById(c, id), ts = h.onboard[id], d = ts.filter(x => x.done).length; return `<tr class="click" data-act="onb-open" data-id="${id}"><td>${partyCell(e.name, e.role)}</td><td class="nowrap">${e.joined ? dLabel(e.joined) : '—'}</td><td>${e.manager ? esc(empNm(c, e.manager)) : '<span class="muted">—</span>'}</td><td><div class="row" style="gap:8px;flex-wrap:nowrap">${progBar(d / ts.length * 100)}<span style="font-size:12px;white-space:nowrap">${d}/${ts.length}</span></div></td><td class="r">${d === ts.length ? pill('paid', 'Done') : `<button class="btn sm">Open</button>`}</td></tr>`; }).join('') || `<tr><td colspan="5">${hrEmpty('No onboarding in progress', 'Hiring a candidate starts a checklist automatically. You can also start one for anyone already on the staff list.', `<button class="btn pri" data-act="onb-start">Start onboarding</button>`)}</td></tr>`}
+  </tbody></table></div></div>`;
+}
+ACT['onb-start'] = () => {
+  const c = C(); const h = hrOf(c); const list = staffNow(c).filter(e => !h.onboard[e.id]); if (!list.length) return toast(c.employees.length ? 'Everyone already has a checklist' : 'Add employees first', true);
+  modal({ title: 'Start onboarding', body: `<div class="field"><label for="obE">Employee</label><select class="in" id="obE">${empOpts(c, '', list, 'Choose…')}</select></div><p class="muted" style="margin:0;font-size:13px">A ${ONBOARD_TASKS.length}-step checklist is created: contract, documents, accounts, introductions and probation review.</p>`,
+    foot: `<button class="btn" data-act="close-modal">Cancel</button><button class="btn pri" id="obGo">Start</button>`,
+    onMount: () => $('#obGo').onclick = () => { const id = $('#obE').value; if (!id) return toast('Choose the employee', true); h.onboard[id] = ONBOARD_TASKS.map(t => ({ t, done: false })); audit('Started onboarding', empNm(c, id), ''); closeModal(); UI.rcTab = 'onboarding'; if (route !== 'recruit') go('recruit'); else render(); } });
+};
+ACT['onb-open'] = el => {
+  const c = C(); const h = hrOf(c); const id = el.dataset.id; const ts = h.onboard[id];
+  const body = () => `<div class="list">${ts.map((x, i) => `<label class="li" style="cursor:pointer"><input type="checkbox" data-onb="${i}" ${x.done ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--accent)"><div class="grow" style="${x.done ? 'text-decoration:line-through;color:var(--ink-3)' : ''}">${esc(x.t)}${x.at ? `<small>Done ${dLabel(x.at)}</small>` : ''}</div></label>`).join('')}</div>`;
+  modal({ title: `Onboarding · ${esc(empNm(c, id))}`, body: body(), foot: `<button class="btn danger" id="obDel">Remove checklist</button><button class="btn pri" data-act="close-modal">Done</button>`, onClose: () => render(),
+    onMount: r => { r.addEventListener('change', e => { const i = e.target.dataset.onb; if (i == null) return; ts[i].done = e.target.checked; ts[i].at = e.target.checked ? TODAY : null; e.target.nextElementSibling.style.cssText = e.target.checked ? 'text-decoration:line-through;color:var(--ink-3)' : ''; if (ts.every(x => x.done)) { audit('Completed onboarding', empNm(c, id), ''); toast('Onboarding complete'); } save(); });
+      $('#obDel').onclick = () => { delete h.onboard[id]; closeModal(); }; } });
+};
+
+/* ================= 8. Employee documents ================= */
+VIEWS.hrdocs = () => {
+  const c = C(); const h = hrOf(c); const ef = UI.docEmp || '', cf = UI.docCat || '';
+  const list = h.docs.filter(d => (!ef || (ef === 'company' ? !d.e : d.e === ef)) && (!cf || d.cat === cf)).sort((a, b) => b.at.localeCompare(a.at));
+  const expd = h.docs.filter(d => d.expiry && d.expiry < TODAY), soon = h.docs.filter(d => d.expiry && d.expiry >= TODAY && daysBetween(TODAY, d.expiry) <= 60);
+  const noCon = staffNow(c).filter(e => !h.docs.some(d => d.e === e.id && d.cat === 'Employment contract'));
+  return `${ph('Employee documents', 'Contracts, IDs, certificates and company policies in one place', `<button class="btn pri" data-act="doc-upload">${ic('upload', 15)} Upload document</button>`)}
+  <div class="kpis">${kpi('Documents', h.docs.length, `<span>${(h.docs.reduce((s, d) => s + (d.size || 0), 0) / 1048576).toFixed(1)} MB stored</span>`, 'doc')}${kpi('Staff without a contract', noCon.length, `<span>${noCon.slice(0, 3).map(e => esc(e.name.split(' ')[0])).join(', ')}${noCon.length > 3 ? '…' : ''}</span>`, 'alert')}${kpi('Expiring in 60 days', soon.length, '<span>IDs, permits, certificates</span>', 'clock')}${kpi('Expired', `<span class="${expd.length ? 'down' : ''}">${expd.length}</span>`, '<span>need renewal</span>', 'x')}</div>
+  <div class="card"><div class="toolbar"><div class="l"><select class="in sm" style="width:auto" data-ch="docEmp" aria-label="Employee"><option value="">Everyone</option><option value="company" ${ef === 'company' ? 'selected' : ''}>Company-wide</option>${empOpts(c, ef)}</select><select class="in sm" style="width:auto" data-ch="docCat" aria-label="Category"><option value="">All categories</option>${DOC_CATS.map(x => `<option ${x === cf ? 'selected' : ''}>${x}</option>`).join('')}</select></div><div class="rt"><span class="muted">${list.length} document${list.length === 1 ? '' : 's'}</span></div></div>
+  <div class="tbl-wrap"><table class="t"><thead><tr><th>Document</th><th>Employee</th><th>Category</th><th>Expiry</th><th>Uploaded</th><th class="r">Size</th><th></th></tr></thead><tbody>
+  ${list.map(d => `<tr><td><div class="row" style="gap:8px;flex-wrap:nowrap">${ic('doc', 16)}<b style="font-weight:500">${esc(d.name)}</b></div></td><td>${d.e ? esc(empNm(c, d.e)) : '<span class="pill">Company-wide</span>'}</td><td>${esc(d.cat)}</td><td class="nowrap">${d.expiry ? `<span class="${d.expiry < TODAY ? 'down' : daysBetween(TODAY, d.expiry) <= 60 ? 'warn' : ''}">${dLabel(d.expiry)}</span>` : '<span class="muted">—</span>'}</td><td class="nowrap">${dLabel(d.at.slice(0, 10))}<small class="muted" style="display:block">${esc(d.by || '')}</small></td><td class="r">${d.size ? (d.size / 1024).toFixed(0) + ' KB' : ''}</td><td class="r nowrap"><button class="btn sm" data-act="doc-open" data-id="${d.id}">Open</button> <button class="btn sm ghost danger" data-act="doc-del" data-id="${d.id}" aria-label="Delete">${ic('trash', 14)}</button></td></tr>`).join('') || `<tr><td colspan="7">${hrEmpty('No documents', 'Upload offer letters, contracts, IDs, certificates and guarantor forms for each person, or company policies everyone should see.', `<button class="btn pri" data-act="doc-upload">${ic('upload', 15)} Upload document</button>`)}</td></tr>`}
+  </tbody></table></div></div>`;
+};
+CH.docEmp = el => { UI.docEmp = el.value; render(); };
+CH.docCat = el => { UI.docCat = el.value; render(); };
+ACT['doc-upload'] = el => {
+  const c = C(); const h = hrOf(c); let file = null;
+  modal({ title: 'Upload document', body: `<div class="grid2"><div class="field"><label for="dcE">Employee</label><select class="in" id="dcE"><option value="">Company-wide (everyone)</option>${empOpts(c, el?.dataset?.e || '')}</select></div><div class="field"><label for="dcC">Category</label><select class="in" id="dcC">${DOC_CATS.map(x => `<option>${x}</option>`).join('')}</select></div></div>
+    <div class="field"><label for="dcF">File (PDF, image or Word · up to 2 MB)</label><input type="file" class="in" id="dcF" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx" style="padding:8px"></div>
+    <div class="grid2"><div class="field"><label for="dcN">Document name</label><input class="in" id="dcN" placeholder="e.g. Employment contract 2026"></div><div class="field"><label for="dcX">Expiry date (if any)</label><input type="date" class="in" id="dcX"></div></div>`,
+    foot: `<button class="btn" data-act="close-modal">Cancel</button><button class="btn pri" id="dcGo">Upload</button>`,
+    onMount: () => {
+      $('#dcF').onchange = ev => { const f = ev.target.files[0]; if (!f) return; if (f.size > 2 * 1048576) { ev.target.value = ''; return toast('That file is over 2 MB. Please compress it or upload a smaller scan.', true); } const r = new FileReader(); r.onload = () => { file = { data: r.result, mime: f.type, size: f.size, fname: f.name }; if (!$('#dcN').value) $('#dcN').value = f.name.replace(/\.[^.]+$/, ''); }; r.readAsDataURL(f); };
+      $('#dcGo').onclick = () => { if (!guard('hr', 'upload documents')) return; if (!file) return toast('Choose a file first', true); const d = { id: uid('dc'), e: $('#dcE').value, cat: $('#dcC').value, name: $('#dcN').value.trim() || file.fname, expiry: $('#dcX').value, at: new Date().toISOString(), by: userName(), ...file };
+        h.docs.push(d); audit('Uploaded document', d.e ? empNm(c, d.e) : 'Company', `${d.cat} · ${d.name}`); closeModal(); toast('Document uploaded'); render(); };
+    } });
+};
+ACT['doc-open'] = el => { const d = hrOf(C()).docs.find(x => x.id === el.dataset.id); if (!d?.data) return; try { const [m, b] = d.data.split(','); const bin = atob(b); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); const url = URL.createObjectURL(new Blob([u8], { type: d.mime || m.slice(5).split(';')[0] })); const a = document.createElement('a'); a.href = url; if (/pdf|image/.test(d.mime || '')) a.target = '_blank'; else a.download = d.fname || d.name; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); } catch (e) { toast('Could not open this file', true); } };
+ACT['doc-del'] = el => { if (!guard('hr', 'delete documents')) return; const c = C(); const h = hrOf(c); const d = h.docs.find(x => x.id === el.dataset.id); if (!d) return;
+  modal({ title: 'Delete document?', body: `<p style="margin:0">“${esc(d.name)}”${d.e ? ' for ' + esc(empNm(c, d.e)) : ''} will be removed. This can’t be undone.</p>`, foot: `<button class="btn" data-act="close-modal">Cancel</button><button class="btn pri" id="ddGo" style="background:var(--bad);border-color:var(--bad);color:#fff">Delete</button>`, onMount: () => $('#ddGo').onclick = () => { h.docs = h.docs.filter(x => x !== d); audit('Deleted document', d.e ? empNm(c, d.e) : 'Company', `${d.cat} · ${d.name}`); closeModal(); toast('Document deleted'); render(); } }); };
+
+/* ================= 9. Departments & line managers ================= */
+VIEWS.depts = () => {
+  const c = C(); const ds = deptsOf(c); const staff = staffNow(c); const noDept = staff.filter(e => !e.dept), noMgr = staff.filter(e => !e.manager);
+  return `${ph('Departments & line managers', `${ds.length} departments · ${staff.length} staff`, `<button class="btn pri" data-act="dept-new">${ic('plus', 15, 2.2)} Add department</button>`)}
+  ${noDept.length || noMgr.length ? `<div class="callout warn"><span class="ic">${ic('info', 18)}</span><div><b>${[noDept.length && `${noDept.length} without a department`, noMgr.length && `${noMgr.length} without a line manager`].filter(Boolean).join(' · ')}</b><p>Set them in the table below so MPRs, leave and appraisals go to the right manager.</p></div></div>` : ''}
+  <div class="g3">${ds.map(d => { const mem = staff.filter(e => (e.dept || '').toLowerCase() === d.name.toLowerCase()); const cost = mem.reduce((s, e) => s + (e.gross || 0) + (e.allowance || 0), 0); return `<div class="card"><div class="card-h"><div><h3>${esc(d.name)}</h3><div class="sub">Head: ${d.head && empById(c, d.head) ? esc(empNm(c, d.head)) : 'not set'}</div></div><button class="btn sm ghost" data-act="dept-edit" data-id="${d.id}">Edit</button></div><div class="card-b"><div class="split-line"><span>Staff</span><b>${mem.length}</b></div><div class="split-line"><span>Monthly pay</span><b>${money0(cost)}</b></div><div class="row" style="gap:4px;margin-top:10px;flex-wrap:wrap">${mem.slice(0, 10).map(e => `<span class="party" title="${esc(e.name)}"><span class="av" style="${avStyle(e.name)}">${initials(e.name)}</span></span>`).join('')}${mem.length > 10 ? `<span class="muted" style="font-size:12px">+${mem.length - 10}</span>` : ''}</div></div></div>`; }).join('') || `<div class="card" style="grid-column:1/-1">${hrEmpty('No departments yet', 'Add departments such as Management, Operations, Finance or Sales, then assign staff and a head for each.', `<button class="btn pri" data-act="dept-new">Add department</button>`)}</div>`}</div>
+  ${staff.length ? `<div class="card"><div class="card-h"><div><h3>Reporting lines</h3><div class="sub">Changes save as soon as you pick</div></div></div><div class="tbl-wrap"><table class="t"><thead><tr><th>Employee</th><th>Department</th><th>Line manager</th><th class="r">Direct reports</th></tr></thead><tbody>
+  ${staff.slice().sort((a, b) => (a.dept || '~').localeCompare(b.dept || '~') || a.name.localeCompare(b.name)).map(e => `<tr><td>${partyCell(e.name, e.role)}</td><td><select class="in sm" style="width:auto;min-width:150px" data-ch="emp-dept" data-id="${e.id}"><option value="">—</option>${ds.map(d => `<option ${d.name.toLowerCase() === (e.dept || '').toLowerCase() ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select></td><td><select class="in sm" style="width:auto;min-width:180px" data-ch="emp-mgr" data-id="${e.id}">${empOpts(c, e.manager || '', staff.filter(x => x.id !== e.id), '—')}</select></td><td class="r">${staff.filter(x => x.manager === e.id).length || ''}</td></tr>`).join('')}
+  </tbody></table></div></div>` : ''}`;
+};
+CH['emp-dept'] = el => { if (!guard('hr', 'change departments')) return render(); const c = C(); const e = empById(c, el.dataset.id); e.dept = el.value; audit('Changed department', e.name, el.value || 'none'); toast('Department updated'); render(); };
+CH['emp-mgr'] = el => { if (!guard('hr', 'change line managers')) return render(); const c = C(); const e = empById(c, el.dataset.id); e.manager = el.value; audit('Changed line manager', e.name, el.value ? empNm(c, el.value) : 'none'); toast('Line manager updated'); render(); };
+function deptModal(c, d = {}) {
+  const h = hrOf(c); const staff = staffNow(c);
+  modal({ title: d.id ? 'Edit department' : 'Add department', body: `<div class="field"><label for="dpN">Department name</label><input class="in" id="dpN" value="${esc(d.name || '')}"></div><div class="field"><label for="dpH">Head of department</label><select class="in" id="dpH">${empOpts(c, d.head || '', staff, 'Not set')}</select></div>${d.id ? '<label class="chk"><input type="checkbox" id="dpM" checked> Make the head the line manager for everyone in this department who has none</label>' : ''}`,
+    foot: `${d.id ? '<button class="btn danger" id="dpDel">Delete</button>' : ''}<button class="btn" data-act="close-modal">Cancel</button><button class="btn pri" id="dpGo">Save</button>`,
+    onMount: () => { $('#dpGo').onclick = () => { if (!guard('hr', 'change departments')) return; const name = $('#dpN').value.trim(); if (!name) return toast('Enter the department name', true); if (h.depts.some(x => x !== d && x.name.toLowerCase() === name.toLowerCase())) return toast('That department already exists', true);
+      if (d.id) { const old = d.name; c.employees.forEach(e => { if ((e.dept || '').toLowerCase() === old.toLowerCase()) e.dept = name; }); d.name = name; d.head = $('#dpH').value; if ($('#dpM')?.checked && d.head) c.employees.forEach(e => { if (e.dept === name && !e.manager && e.id !== d.head) e.manager = d.head; }); } else h.depts.push({ id: uid('d'), name, head: $('#dpH').value });
+      audit(d.id ? 'Edited department' : 'Added department', name, ''); closeModal(); toast('Department saved'); render(); };
+      const del = $('#dpDel'); if (del) del.onclick = () => { const n = c.employees.filter(e => (e.dept || '').toLowerCase() === d.name.toLowerCase()).length; if (n) return toast(`Move the ${n} staff in ${d.name} to another department first`, true); h.depts = h.depts.filter(x => x !== d); closeModal(); toast('Department deleted'); render(); }; } });
+}
+ACT['dept-new'] = () => deptModal(C());
+ACT['dept-edit'] = el => { const c = C(); deptModal(c, hrOf(c).depts.find(d => d.id === el.dataset.id)); };
+
+/* ================= 10. HR reports & analytics ================= */
+VIEWS.hrreports = () => {
+  const c = C(); const h = hrOf(c); const y = TODAY.slice(0, 4), k = mKey(TODAY); const staff = staffNow(c);
+  const leftY = c.employees.filter(e => e.left && e.left.startsWith(y) && e.left <= TODAY).length; const startHc = c.employees.filter(e => (!e.joined || e.joined < y + '-01-01') && (!e.left || e.left >= y + '-01-01')).length;
+  const turnover = (startHc + staff.length) ? Math.round(leftY / ((startHc + staff.length) / 2) * 100) : 0;
+  const att = staff.map(e => attSummary(c, e, k)); const aD = att.reduce((s, a) => s + a.days - a.leave, 0), aP = att.reduce((s, a) => s + a.present, 0);
+  const lvT = {}; h.leaves.filter(l => l.status === 'approved' && l.from.startsWith(y)).forEach(l => lvT[l.type] = (lvT[l.type] || 0) + l.days); const lvMax = Math.max(1, ...Object.values(lvT));
+  const byDept = {}; staff.forEach(e => byDept[e.dept || 'No department'] = (byDept[e.dept || 'No department'] || 0) + 1); const dMax = Math.max(1, ...Object.values(byDept));
+  const gen = {}; staff.forEach(e => gen[e.gender || 'Not recorded'] = (gen[e.gender || 'Not recorded'] || 0) + 1);
+  const ten = { 'Under 1 year': 0, '1–3 years': 0, '3–5 years': 0, 'Over 5 years': 0 }; staff.forEach(e => { const yrs = e.joined ? daysBetween(e.joined, TODAY) / 365 : 0; ten[yrs < 1 ? 'Under 1 year' : yrs < 3 ? '1–3 years' : yrs < 5 ? '3–5 years' : 'Over 5 years']++; });
+  const apY = h.apps.filter(a => a.period.startsWith(y) && a.status === 'final'); const apD = [5, 4, 3, 2, 1].map(n => [RATING[n], apY.filter(a => Math.round(a.overall) === n).length]);
+  const mpK = mPrev(k); const mp = h.mprs.filter(m => m.month === mpK && m.status === 'reviewed'); const mpAvg = mp.length ? (mp.reduce((s, m) => s + m.mgr, 0) / mp.length).toFixed(1) : '—';
+  const runs = c.payruns.slice().sort((a, b) => a.month.localeCompare(b.month)).slice(-12);
+  after(() => { if (runs.length) mkChart('hrPayChart', { type: 'bar', data: { labels: runs.map(r => mLabel(r.month)), datasets: [{ label: 'Gross pay', data: runs.map(r => r.totals.gross), backgroundColor: cssv('--c-3'), borderRadius: 4 }, { label: 'Headcount', data: runs.map(r => r.rows.length), type: 'line', yAxisID: 'y1', borderColor: cssv('--c-5'), backgroundColor: 'transparent', pointRadius: 3, borderWidth: 2 }] }, options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10 } } }, scales: { x: { grid: { display: false } }, y: { ticks: { callback: v => short(v) }, grid: { color: cssv('--line-2') }, border: { display: false } }, y1: { position: 'right', grid: { display: false }, ticks: { precision: 0 }, border: { display: false } } } } }); });
+  const bars = (o, max, col) => `<div class="bars">${Object.entries(o).map(([n, v]) => barRow(n, v, max, null, col)).join('') || '<p class="muted" style="margin:0">No data yet.</p>'}</div>`;
+  return `${ph('HR reports & analytics', `As at ${dLabel(TODAY)}`, `<button class="btn" data-act="export-hrrep">${ic('arrowdn', 15)} Excel</button>`)}
+  <div class="kpis">${kpi('Headcount', staff.length, `<span>${staff.filter(e => !isContractor(e)).length} full-time · ${staff.filter(isContractor).length} contract</span>`, 'users')}${kpi(`Staff turnover ${y}`, turnover + '%', `<span>${leftY} left this year</span>`, 'flow')}${kpi(`Attendance · ${mLabel(k)}`, aD ? Math.round(aP / aD * 100) + '%' : '—', `<span>${att.reduce((s, a) => s + a.late, 0)} late arrivals</span>`, 'clock')}${kpi(`MPR average · ${mLabel(mpK)}`, mpAvg === '—' ? '—' : mpAvg + ' / 5', `<span>${mp.length} reviewed</span>`, 'target')}</div>
+  <div class="g2e"><div class="card"><div class="card-h"><h3>Payroll cost & headcount</h3><div class="sub">Last ${runs.length || 0} pay runs</div></div><div class="card-b"><div class="chartbox" style="height:260px">${runs.length ? '<canvas id="hrPayChart"></canvas>' : '<div class="empty">Run payroll to see the trend.</div>'}</div></div></div>
+  <div class="card"><div class="card-h"><h3>Headcount by department</h3></div><div class="card-b">${bars(byDept, dMax)}</div></div></div>
+  <div class="g3"><div class="card"><div class="card-h"><h3>Leave taken in ${y} (days)</h3></div><div class="card-b">${bars(Object.fromEntries(Object.entries(lvT).map(([t, v]) => [leaveName(t), v])), lvMax, '--c-5')}</div></div>
+  <div class="card"><div class="card-h"><h3>Length of service</h3></div><div class="card-b">${bars(ten, Math.max(1, ...Object.values(ten)), '--c-4')}</div></div>
+  <div class="card"><div class="card-h"><h3>Gender</h3></div><div class="card-b">${bars(gen, Math.max(1, ...Object.values(gen)), '--c-6')}</div></div></div>
+  <div class="g2e"><div class="card"><div class="card-h"><h3>Appraisal ratings ${y}</h3><div class="sub">${apY.length} finalised</div></div><div class="card-b">${apY.length ? bars(Object.fromEntries(apD), Math.max(1, ...apD.map(x => x[1])), '--c-in') : '<p class="muted" style="margin:0">No finalised appraisals yet.</p>'}</div></div>
+  <div class="card"><div class="card-h"><h3>Attendance by person · ${mLabel(k)}</h3></div><div class="card-b"><div class="bars">${staff.map((e, i) => [e, att[i]]).sort((a, b) => a[1].rate - b[1].rate).slice(0, 8).map(([e, a]) => barRow(e.name, a.rate, 100, a.rate + '%', a.rate >= 90 ? '--good' : a.rate >= 75 ? '--warn' : '--bad')).join('') || '<p class="muted" style="margin:0">No staff yet.</p>'}</div><p class="muted" style="font-size:12px;margin:10px 0 0">Lowest attendance first.</p></div></div></div>`;
+};
+ACT['export-hrrep'] = () => { const c = C(); const h = hrOf(c); const y = TODAY.slice(0, 4), k = mKey(TODAY);
+  const staff = [['Name', 'Department', 'Job title', 'Type', 'Joined', 'Gender', `Attendance % ${k}`, `Annual leave used ${y}`, `KPI score ${y}`, 'Last appraisal', 'Rating']].concat(staffNow(c).map(e => { const a = lastApp(c, e.id); return [e.name, e.dept || '', e.role || '', isContractor(e) ? 'Contract' : 'Full-time', e.joined || '', e.gender || '', attSummary(c, e, k).rate, leaveUsed(c, e.id, 'annual', y), kpiScore(c, e.id, y) ?? '', a?.period || '', a ? r2(a.overall) : '']; }));
+  const leave = [['Employee', 'Type', 'From', 'To', 'Days', 'Status', 'Reason']].concat(h.leaves.map(l => [empNm(c, l.e), leaveName(l.type), l.from, l.to, l.days, l.status, l.reason || '']));
+  const mpr = [['Month', 'Employee', 'Status', 'Self score', 'Manager score', 'Achievements', 'Manager comment']].concat(h.mprs.map(m => [m.month, empNm(c, m.e), m.status, m.self || '', m.mgr || '', m.ach || '', m.mgrNote || '']));
+  saveXlsx(`${slug(c.name)}_HR_report_${TODAY}.xlsx`, [{ name: 'Staff', rows: staff }, { name: 'Leave', rows: leave }, { name: 'MPR', rows: mpr }]); };
 
 /* ================= Tax centre ================= */
 VIEWS.tax = () => {
@@ -2871,6 +3395,68 @@ ACT['file-tax'] = el => {
     foot: `<button class="btn" data-act="close-modal">Cancel</button><button class="btn pri" id="txGo">Mark as filed</button>`,
     onMount: () => $('#txGo').onclick = () => attempt(() => { fileTax(c, o, { date: $('#txDate').value, ref: $('#txRef').value.trim(), pay: $('#txPay')?.checked }); closeModal(); toast(`${o.type} ${o.periodLabel} marked as filed`); render(); }) });
 };
+
+/* ================= Tax audit (written summary of the Tax centre) ================= */
+function taxAuditData(c) {
+  const obs = obligations(c); const y = TODAY.slice(0, 4); const curK = mKey(TODAY);
+  const filed = obs.filter(o => o.state === 'filed' && !o.filing.cleared), cleared = obs.filter(o => o.filing?.cleared), open = obs.filter(o => o.state !== 'filed');
+  const od = open.filter(o => o.state === 'overdue'), soon = open.filter(o => o.days >= 0 && o.days <= 30);
+  const months = []; for (let k = [c.startMonth || y + '-01', y + '-01'].sort()[1]; k <= curK; k = mPrev(k, -1)) months.push(k);
+  const mts = months.map(k => ({ k, ...monthTax(c, k) })); const S = f => r2(mts.reduce((s, m) => s + (f(m) || 0), 0));
+  const byType = t => obs.filter(o => o.type === t); const est = citEstimate(c, +y);
+  const noRef = filed.filter(o => !o.filing.ref && o.amount > 0);
+  const late = filed.filter(o => o.filing.date > o.due);
+  return { obs, y, filed, cleared, open, od, soon, mts, S, byType, est, noRef, late, wht1160: bal(c, '1160'), months };
+}
+function taxAuditText(c) {
+  const D = taxAuditData(c); const { y, od, soon, filed, cleared, open, est } = D; const amt = l => money0(l.reduce((s, o) => s + o.amount, 0));
+  const list = l => l.map(o => `${o.type} for ${o.periodLabel} (${money0(o.amount)}, ${o.state === 'overdue' ? `due ${dLabel(o.due)}, ${-o.days} days late` : `due ${dLabel(o.due)}`})`).join('; ');
+  const status = od.length ? (od.some(o => o.days < -30) ? ['bad', 'At risk'] : ['warn', 'Needs attention']) : D.cleared.length || D.noRef.length ? ['warn', 'Compliant, with notes'] : ['good', 'Compliant'];
+  const S = [];
+  // overall
+  S.push(['Overall position', [`As at ${dLabel(TODAY)}, ${c.name} has ${D.obs.length} tax obligations tracked in the Tax centre from ${mLabel(D.months[0] || mKey(TODAY), true)}. ${filed.length} ${filed.length === 1 ? 'has' : 'have'} been filed, ${cleared.length ? `${cleared.length} ${cleared.length === 1 ? 'was' : 'were'} cleared without a filing record, ` : ''}and ${open.length} ${open.length === 1 ? 'is' : 'are'} still open.`,
+    od.length ? `${od.length} ${od.length === 1 ? 'item is' : 'items are'} overdue, totalling ${amt(od)}. Late remittances attract penalties and interest under the Nigeria Tax Administration Act 2025, so these should be settled first.` : 'Nothing is overdue. Every obligation whose deadline has passed has been filed or cleared.',
+    `Overall assessment: <b>${status[1]}</b>.`]]);
+  if (od.length) S.push(['Overdue items', [list(od) + '.']]);
+  S.push(['Coming up in the next 30 days', [soon.length ? `${soon.length} ${soon.length === 1 ? 'remittance is' : 'remittances are'} due soon, about ${amt(soon)} in total: ${list(soon)}.` : 'No remittances fall due in the next 30 days.']]);
+  // per tax
+  const vOut = D.S(m => m.vatOut), vIn = D.S(m => m.vatIn); const vat = D.byType('VAT');
+  S.push(['Value Added Tax (VAT)', [`From ${mLabel(D.months[0] || mKey(TODAY), true)} to date, output VAT charged on sales invoices is ${money0(vOut)} and input VAT on supplier bills is ${money0(vIn)}, leaving net VAT of ${money0(vOut - vIn)}.`,
+    `${vat.filter(o => o.state === 'filed' && !o.filing.cleared).length} of ${vat.length} monthly VAT returns are filed${vat.filter(o => o.state === 'overdue').length ? `; ${vat.filter(o => o.state === 'overdue').length} overdue` : ''}. Returns are due by the ${c.tax.vatDay}st of the following month on Rev360.`]]);
+  const wht = D.byType('WHT');
+  S.push(['Withholding tax (WHT)', [`WHT deducted from suppliers and contract staff this period comes to ${money0(D.S(m => m.wht))}. ${wht.filter(o => o.state === 'filed' && !o.filing.cleared).length} of ${wht.length} monthly WHT remittances are filed.`, D.wht1160 > 0 ? `The company also holds ${money0(D.wht1160)} in WHT credit notes deducted by customers. These can be set against company income tax, so keep the credit notes on file.` : 'No WHT credit notes from customers are recorded.']]);
+  if (c.employees.length) { const paye = D.byType('PAYE'), pen = D.byType('PEN'); const runs = c.payruns.filter(r => r.month.startsWith(y));
+    S.push(['PAYE and pension', [`${runs.length} payroll run${runs.length === 1 ? '' : 's'} ${runs.length === 1 ? 'was' : 'were'} posted in ${y}, with PAYE of ${money0(D.S(m => m.paye))} and pension contributions (employee and employer) of ${money0(D.S(m => m.pen))}.`, `${paye.filter(o => o.state === 'filed' && !o.filing.cleared).length} of ${paye.length} PAYE remittances to the State IRS and ${pen.filter(o => o.state === 'filed' && !o.filing.cleared).length} of ${pen.length} pension remittances to the PFAs are filed. Pension is due within 7 working days of paying salaries.`]]); }
+  S.push(['Company income tax and development levy', [`Turnover for ${y} to date is ${money0(est.turnover)}, so the company is treated as a ${est.small ? `small company (turnover up to ₦${short(c.tax.smallThreshold).slice(1)}): company income tax is 0% and the development levy does not apply, but a nil return is still due` : `medium or large company: company income tax is ${est.rate}% and the development levy is ${c.tax.devLevy}% of assessable profit`}.`,
+    `On profit before tax of ${money0(est.profit)}, the estimated CIT is ${money0(est.cit)}${est.small ? '' : ` and the development levy ${money0(est.devl)}`}. The return for FY ${y} is due by 30 June ${+y + 1}. This is an estimate from the ledger; final figures depend on tax adjustments and capital allowances.`]]);
+  // records quality
+  const notes = [];
+  if (filed.length) notes.push(`${filed.length} filing${filed.length === 1 ? ' is' : 's are'} recorded, totalling ${money0(filed.reduce((s, o) => s + (o.filing.amount || 0), 0))}.`);
+  if (D.late.length) notes.push(`${D.late.length} ${D.late.length === 1 ? 'was' : 'were'} filed after the due date: ${D.late.slice(0, 6).map(o => `${o.type} ${o.periodLabel}`).join(', ')}${D.late.length > 6 ? '…' : ''}.`);
+  if (D.noRef.length) notes.push(`${D.noRef.length} filed item${D.noRef.length === 1 ? ' has' : 's have'} no Rev360, State IRS or PFA receipt number. Add the references so the records stand up to a tax audit.`);
+  if (cleared.length) notes.push(`${cleared.length} item${cleared.length === 1 ? ' was' : 's were'} cleared from the Tax centre without being marked as filed (${cleared.slice(0, 6).map(o => `${o.type} ${o.periodLabel}`).join(', ')}${cleared.length > 6 ? '…' : ''}). Confirm these were actually remitted, or restore them.`);
+  S.push(['Filing records', notes.length ? notes : ['No filings recorded yet.']]);
+  // recommendations
+  const rec = [];
+  if (od.length) rec.push(`Settle the ${od.length} overdue item${od.length === 1 ? '' : 's'} (${amt(od)}) now and mark ${od.length === 1 ? 'it' : 'them'} as filed with the receipt number.`);
+  if (soon.length) rec.push(`Plan cash for ${amt(soon)} due in the next 30 days.`);
+  if (D.noRef.length) rec.push('Add the missing receipt numbers to filed items.');
+  if (cleared.length) rec.push('Review the cleared items and restore any that were not actually paid.');
+  if (D.wht1160 > 0) rec.push(`Keep the ${money0(D.wht1160)} of customer WHT credit notes for the CIT return.`);
+  if (!est.small) rec.push(`Set aside about ${money0(est.cit + est.devl)} for company income tax and development levy for ${y}.`);
+  rec.push('Upload every month’s bank statement and post payroll on time so these figures stay complete.');
+  return { status, sections: S, rec, D };
+}
+VIEWS.taxaudit = () => {
+  const c = C(); const A = taxAuditText(c); const prof = c.profiles[0] || {};
+  return `${ph('Tax audit', 'A written summary of the Tax centre', `<button class="btn" data-act="taxaudit-copy">${ic('copy', 15)} Copy text</button><button class="btn" data-act="nav" data-r="tax">Open tax centre</button><button class="btn pri" data-act="taxaudit-pdf">${ic('arrowdn', 15)} Download PDF</button>`)}
+  <div class="paper" style="max-width:900px;width:100%;margin:0 auto"><div class="rep-head"><div>${prof.logo ? `<img src="${prof.logo}" alt="" style="height:38px;width:auto;display:block;margin-bottom:8px">` : ''}<div class="co">${esc(c.name)}</div><div class="muted" style="font-size:12px">${[c.tin || prof.tin ? 'TIN ' + (c.tin || prof.tin) : '', c.address || prof.address].filter(Boolean).map(esc).join(' · ')}</div></div><div style="text-align:right"><b>TAX AUDIT SUMMARY</b><div class="muted" style="font-size:12px">As at ${dLabel(TODAY)}</div><div style="margin-top:6px"><span class="pill ${A.status[0]}"><span class="dt"></span>${A.status[1]}</span></div></div></div>
+  ${A.sections.map(([h, ps], i) => `<h3 style="font-size:14.5px;margin:22px 0 6px">${i + 1}. ${h}</h3>${ps.map(p => `<p style="margin:0 0 8px;line-height:1.65;font-size:13.5px">${p}</p>`).join('')}`).join('')}
+  <h3 style="font-size:14.5px;margin:22px 0 6px">${A.sections.length + 1}. Recommendations</h3><ol style="margin:0;padding-left:20px;line-height:1.7;font-size:13.5px">${A.rec.map(r => `<li>${r}</li>`).join('')}</ol>
+  <p class="muted" style="font-size:11.5px;margin:22px 0 0;border-top:1px solid #e3e5e8;padding-top:10px">Prepared by Akanta Books from the company’s ledger and Tax centre records. It is a management summary, not a tax opinion; confirm filings with NRS (Rev360), the State IRS and PFAs.</p></div>`;
+};
+ACT['taxaudit-pdf'] = () => { const el = $('#view .paper'); if (el) elementToPdf(el, `${slug(C().name)}_Tax_audit_${TODAY}.pdf`); };
+ACT['taxaudit-copy'] = () => { const c = C(); const A = taxAuditText(c); const strip = s => s.replace(/<[^>]+>/g, ''); copyText(`${c.name} – Tax audit summary (as at ${dLabel(TODAY)})\nAssessment: ${A.status[1]}\n\n` + A.sections.map(([h, ps], i) => `${i + 1}. ${h}\n${ps.map(strip).join('\n')}`).join('\n\n') + `\n\n${A.sections.length + 1}. Recommendations\n` + A.rec.map((r, i) => `${i + 1}) ${strip(r)}`).join('\n'), 'Tax audit'); };
 
 /* ================= Clients (practice dashboard) ================= */
 VIEWS.clients = () => {
@@ -2970,7 +3556,7 @@ ACT['start-fresh'] = () => {
 function prepareDB() {
   if (!DB || !DB.clients?.length || DB.clients.some(c => c.sample)) DB = freshDB(); DB.v = 3;
   DB.clients.forEach(c => (c.profiles || []).forEach(p => { if (!p.logo && /geoinfotech/i.test(p.name)) p.logo = GEO_MARK; }));
-  DB.clients.forEach(c => { if (c.name === 'Geoinfotech Holdings') c.name = 'Geoinfotech Resources Limited'; (c.profiles || []).forEach(p => { if (p.name === 'Geoinfotech Holdings') { p.name = 'Geoinfotech Resources Limited'; if (/Geospatial/.test(p.tagline || '')) p.tagline = 'Geoservices · GeoInfo Academy · Geo Store'; } }); DEFAULT_COA.forEach(([code, name, type, sub]) => { if (!c.accounts.some(a => a.code === code)) c.accounts.push({ code, name, type, sub }); }); c.accounts.sort((a, b) => a.code.localeCompare(b.code)); if (c.tax && c.tax.whtPay == null) c.tax.whtPay = 10; c.receipts = c.receipts || []; if (!c.autoOutV1) { c.autoOutV1 = true; const wait = c.bank.filter(t => t.status === 'review'); if (wait.length && typeof runAutomation === 'function') runAutomation(c, wait); } if (!c.autoOutV3) { c.autoOutV2 = true; c.autoOutV3 = true; const wait = c.bank.filter(t => t.status === 'review' && !lockedMsg(c, t.date)); if (wait.length && typeof runAutomation === 'function') { const r = runAutomation(c, wait); audit('Posted waiting bank lines', 'Bank lines', `${r.inc + r.inv} to income · ${r.exp} to expenses (${r.dflt || 0} with no clear remark)`); } } });
+  DB.clients.forEach(c => { if (c.name === 'Geoinfotech Holdings') c.name = 'Geoinfotech Resources Limited'; (c.profiles || []).forEach(p => { if (p.name === 'Geoinfotech Holdings') { p.name = 'Geoinfotech Resources Limited'; if (/Geospatial/.test(p.tagline || '')) p.tagline = 'Geoservices · GeoInfo Academy · Geo Store'; } }); DEFAULT_COA.forEach(([code, name, type, sub]) => { if (!c.accounts.some(a => a.code === code)) c.accounts.push({ code, name, type, sub }); }); c.accounts.sort((a, b) => a.code.localeCompare(b.code)); if (c.tax && c.tax.whtPay == null) c.tax.whtPay = 10; c.receipts = c.receipts || []; hrOf(c); if (!c.autoOutV1) { c.autoOutV1 = true; const wait = c.bank.filter(t => t.status === 'review'); if (wait.length && typeof runAutomation === 'function') runAutomation(c, wait); } if (!c.autoOutV3) { c.autoOutV2 = true; c.autoOutV3 = true; const wait = c.bank.filter(t => t.status === 'review' && !lockedMsg(c, t.date)); if (wait.length && typeof runAutomation === 'function') { const r = runAutomation(c, wait); audit('Posted waiting bank lines', 'Bank lines', `${r.inc + r.inv} to income · ${r.exp} to expenses (${r.dflt || 0} with no clear remark)`); } } });
 }
 let booted = false;
 function bootApp() {
