@@ -1260,8 +1260,8 @@ function bsHero(c) {
 function renderShell() {
   const c = C(); const b = navBadges(c);
   $('#wsBtn').innerHTML = `<span class="grow"><img class="ak-logo ak-l" src="${AK_LIGHT}" alt="Akanta Books"><img class="ak-logo ak-d" src="${AK_DARK}" alt="Akanta Books"><span class="s">Financial year ${TODAY.slice(0, 4)}</span></span>`;
-  $('#nav').innerHTML = bsFeature(c) + NAV.map(([g, items]) => {
-    const vis = items.filter(([k]) => k !== 'bank' && (DB.role !== 'client' || CLIENT_ROUTES.includes(k))); if (!vis.length) return '';
+  $('#nav').innerHTML = NAV.map(([g, items]) => {
+    const vis = items.filter(([k]) => DB.role !== 'client' || CLIENT_ROUTES.includes(k)); if (!vis.length) return '';
     return `<h6>${g}</h6>` + vis.map(([k, l, icn]) => `<button class="${route === k || (route === 'invoice-edit' && k === 'invoices') ? 'on' : ''}" data-act="nav" data-r="${k}">${ic(icn, 17)}<span>${l}</span>${b[k] || ''}</button>`).join('');
   }).join('');
   const au = window.AUTH && AUTH.user, photo = au && au.photoURL;
