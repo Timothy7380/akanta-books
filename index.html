@@ -1782,11 +1782,18 @@ ACT['run-recurring'] = () => { const c = C(); const due = recurringDue(c); due.f
 ACT['export-inv'] = () => { const c = C(); const rows = [['Invoice', 'Customer', 'Issued', 'Due', 'Status', 'Net', 'VAT', 'Total', 'WHT', 'Paid']].concat(c.invoices.map(i => { const t = invTotals(i); return [i.no, custOf(c, i.customerId)?.name, i.date, i.due, STATUS_PILL[invStatus(i)][1], t.net, t.vat, t.total, t.wht, invPaid(i)]; })); copyText(rows.map(r => r.map(x => /[,"]/.test(String(x)) ? `"${String(x).replace(/"/g, '""')}"` : x).join(',')).join('\n'), 'Invoice CSV'); };
 
 /* invoice document (preview) */
+function docContact(c, prof) {
+  const ph = prof.phone || c.phone, em = prof.email || c.email, web = prof.website || c.website;
+  const items = [ph && ['Phone', ph], em && ['Email', em], web && ['Website', web]].filter(Boolean);
+  if (!items.length) return '';
+  const col = esc(prof.color || '#15171c');
+  return `<div style="margin-top:26px;border-top:2px solid ${col};padding-top:12px;display:flex;justify-content:center;flex-wrap:wrap;gap:4px 20px;font-size:11.5px;line-height:1.5;text-align:center">${items.map(([k, v]) => `<span><span style="color:#6b707b">${k}:</span> <b style="font-weight:600;color:#15171c">${esc(v)}</b></span>`).join('')}</div>`;
+}
 function invoiceDoc(c, inv) {
   const prof = c.profiles.find(p => p.id === inv.profileId) || c.profiles[0] || { name: c.name, address: c.address, email: c.email, phone: c.phone, tin: c.tin, bank: c.bankName, prefix: 'INV' };
   const cu = custOf(c, inv.customerId) || { name: 'Choose a customer', email: '' }; const t = invTotals(inv);
   return `<div class="paper"><div class="pv-top"><div class="row" style="align-items:flex-start;flex-wrap:nowrap">${prof.logo ? `<img class="pv-logo" src="${prof.logo}" alt="">` : `<span class="pv-logo" style="background:${esc(prof.color || '#15171c')}">${initials(prof.name)}</span>`}<div><h2>${esc(prof.name)}</h2><div class="muted" style="font-size:11.5px">${esc(prof.tagline || '')}</div></div></div>
-    <div style="text-align:right;font-size:11.5px;line-height:1.6">${[prof.address, prof.phone ? 'Tel: ' + prof.phone : '', prof.email, prof.website].filter(Boolean).map(esc).join('<br>')}<br><b>TIN</b> ${esc(prof.tin || '—')}</div></div>
+    <div style="text-align:right;font-size:11.5px;line-height:1.6">${[prof.address].filter(Boolean).map(esc).join('<br>')}${prof.address ? '<br>' : ''}<b>TIN</b> ${esc(prof.tin || '—')}</div></div>
     <div class="pv-top" style="margin-top:22px"><div class="pv-meta" style="margin:0"><span class="muted">Bill to</span><span><b>${esc(cu.name)}</b>${[cu.address, cu.phone ? 'Tel: ' + cu.phone : '', cu.email, cu.tin ? 'TIN ' + cu.tin : ''].filter(Boolean).map(x => '<br>' + esc(x)).join('')}</span></div>
     <div class="pv-meta" style="margin:0"><span class="muted">Invoice</span><b>${esc(inv.no)}</b><span class="muted">Issued</span><span>${dLabel(inv.date)}</span><span class="muted">Due</span><span>${dLabel(inv.due)}</span><span class="muted">Currency</span><span>NGN (₦)</span></div></div>
     <table class="pv-items"><thead><tr><th>Description</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr></thead><tbody>
@@ -1795,7 +1802,7 @@ function invoiceDoc(c, inv) {
     <div class="pv-tot"><div><span>Subtotal</span><span>${NF.format(t.sub)}</span></div>${t.disc ? `<div><span>Discount</span><span>−${NF.format(t.disc)}</span></div>` : ''}${inv.vat ? `<div><span>VAT @ ${inv.vatRate ?? 7.5}%</span><span>${NF.format(t.vat)}</span></div>` : '<div><span>VAT</span><span>Exempt / not charged</span></div>'}<div class="gt"><span>Total</span><span>₦${NF.format(t.total)}</span></div>
     ${t.wht ? `<div style="font-size:11.5px" class="muted"><span>Less WHT ${inv.wht}% (customer deducts)</span><span>−${NF.format(t.wht)}</span></div><div style="font-weight:600"><span>Amount payable</span><span>₦${NF.format(t.total - t.wht)}</span></div>` : ''}</div>
     <p style="font-size:11px;text-align:right;margin:6px 0 0" class="muted">${numberToWords(t.total)}</p>
-    <div style="border-top:1px dashed #d8dbe0;margin-top:22px;padding-top:12px;font-size:11.5px;line-height:1.6">${inv.notes ? `<div>${esc(inv.notes)}</div>` : ''}<div><b>Pay to:</b> ${esc(prof.bank || '')}</div>${t.wht ? `<div class="muted">Please send the WHT credit note for ${money(t.wht)} when you remit to NRS.</div>` : ''}${inv.terms ? `<div style="margin-top:10px"><b>Terms &amp; conditions</b><div class="muted" style="white-space:pre-line">${esc(inv.terms)}</div></div>` : ''}</div></div>`;
+    <div style="border-top:1px dashed #d8dbe0;margin-top:22px;padding-top:12px;font-size:11.5px;line-height:1.6">${inv.notes ? `<div>${esc(inv.notes)}</div>` : ''}<div><b>Pay to:</b> ${esc(prof.bank || '')}</div>${t.wht ? `<div class="muted">Please send the WHT credit note for ${money(t.wht)} when you remit to NRS.</div>` : ''}${inv.terms ? `<div style="margin-top:10px"><b>Terms &amp; conditions</b><div class="muted" style="white-space:pre-line">${esc(inv.terms)}</div></div>` : ''}</div>${docContact(c, prof)}</div>`;
 }
 ACT['view-invoice'] = el => {
   const c = C(); const inv = c.invoices.find(i => i.id === el.dataset.id); if (!inv) return; $('#searchDD').hidden = true; const s = invStatus(inv);
@@ -1862,7 +1869,7 @@ VIEWS['invoice-edit'] = () => {
       <div class="field"><label for="ivTerms">Terms &amp; conditions</label><textarea class="in" id="ivTerms" data-in="inv-f" data-k="terms" rows="4" style="font-family:var(--font);font-size:13px">${esc(d.terms || '')}</textarea></div>
       <label class="chk"><input type="checkbox" data-ch="inv-rec" ${d.recurring ? 'checked' : ''}> Repeat this invoice every month (creates a draft for review)</label>
     </div>
-    <div class="inv-prev"><div class="row" style="justify-content:space-between;margin-bottom:12px"><span class="lbl">Live preview</span><span class="muted" style="font-size:12px">${esc(prof?.name || '')}</span></div><div id="invPreview">${invoiceDoc(c, d)}</div></div>
+    <div class="inv-prev"><div class="row" style="justify-content:space-between;margin-bottom:12px"><span class="lbl">Live preview</span><span class="muted" style="font-size:12px">${esc(prof?.name || '')}</span></div><div id="invPreview">${invoiceDoc(c, d)}</div>${prof && !((prof.phone || c.phone) && (prof.email || c.email) && (prof.website || c.website)) ? `<div class="callout" style="margin-top:12px"><span class="ic">${ic('info', 18)}</span><div style="flex:1;min-width:0"><b>Contact details at the bottom</b><p>Phone, email and website print along the bottom of every invoice and receipt. ${(() => { const m = [!(prof.phone || c.phone) && 'Phone', !(prof.email || c.email) && 'Email', !(prof.website || c.website) && 'Website'].filter(Boolean); return m.join(', ').replace(/, ([^,]*)$/, ' and $1') + (m.length > 1 ? ' are' : ' is'); })()} missing for ${esc(prof.name)}.</p></div><button class="btn sm" data-act="edit-profile" data-id="${prof.id}">Add details</button></div>` : ''}</div>
   </div>`;
 };
 const refreshInvPreview = () => { const el = $('#invPreview'); if (el) el.innerHTML = invoiceDoc(C(), UI.draft); };
@@ -2025,14 +2032,14 @@ function receiptDoc(c, r) {
   const cu = custOf(c, r.customerId) || { name: r.payer || '—' }; const inv = r.invoiceId ? c.invoices.find(i => i.id === r.invoiceId) : null;
   const bal = inv ? Math.max(0, r2(invExpected(inv) - invPaid(inv))) : null;
   return `<div class="paper"><div class="pv-top"><div class="row" style="align-items:flex-start;flex-wrap:nowrap">${prof.logo ? `<img class="pv-logo" src="${prof.logo}" alt="">` : `<span class="pv-logo">${initials(prof.name)}</span>`}<div><h2>${esc(prof.name)}</h2><div class="muted" style="font-size:11.5px">${esc(prof.tagline || '')}</div></div></div>
-    <div style="text-align:right;font-size:11.5px;line-height:1.6">${[prof.address, prof.phone ? 'Tel: ' + prof.phone : '', prof.email, prof.website].filter(Boolean).map(esc).join('<br>')}<br><b>TIN</b> ${esc(prof.tin || '—')}</div></div>
+    <div style="text-align:right;font-size:11.5px;line-height:1.6">${[prof.address].filter(Boolean).map(esc).join('<br>')}${prof.address ? '<br>' : ''}<b>TIN</b> ${esc(prof.tin || '—')}</div></div>
     <div style="text-align:center;margin:22px 0 4px"><div style="font-size:18px;font-weight:700;letter-spacing:.12em">OFFICIAL RECEIPT</div><div class="muted" style="font-size:12px">No. <b style="color:#15171c">${esc(r.no)}</b> · ${dLabel(r.date)}</div></div>
     <table class="rep" style="margin-top:14px;font-size:13px"><tr class="ln"><td style="width:42%" class="muted">Received from</td><td><b>${esc(cu.name)}</b>${cu.address ? `<div class="muted" style="font-size:11.5px">${esc(cu.address)}</div>` : ''}</td></tr>
     <tr class="ln"><td class="muted">The sum of</td><td><b>₦${NF.format(r.amount)}</b><div style="font-size:11.5px" class="muted">${numberToWords(r.amount)}</div></td></tr>
     <tr class="ln"><td class="muted">Being payment for</td><td>${esc(r.desc || (inv ? 'Invoice ' + inv.no : ''))}</td></tr>
     ${inv ? `<tr class="ln"><td class="muted">Invoice</td><td>${esc(inv.no)} · total ₦${NF.format(invTotals(inv).total)}${inv.wht ? ` (less WHT ${inv.wht}%)` : ''}</td></tr><tr class="ln"><td class="muted">Balance outstanding</td><td>${bal ? '₦' + NF.format(bal) : 'Nil – fully paid'}</td></tr>` : ''}
     <tr class="ln"><td class="muted">Payment method</td><td>${esc(r.method || '—')}${r.ref ? ` · ref ${esc(r.ref)}` : ''}</td></tr></table>
-    <div class="pv-top" style="margin-top:34px;font-size:11.5px"><div class="muted">Thank you for your payment.</div><div style="text-align:center;min-width:200px"><div style="border-top:1px solid #15171c;padding-top:6px">Authorised signature</div><div class="muted">${esc(r.by || '')}</div></div></div></div>`;
+    <div class="pv-top" style="margin-top:34px;font-size:11.5px"><div class="muted">Thank you for your payment.</div><div style="text-align:center;min-width:200px"><div style="border-top:1px solid #15171c;padding-top:6px">Authorised signature</div><div class="muted">${esc(r.by || '')}</div></div></div>${docContact(c, prof)}</div>`;
 }
 function viewReceipt(id) {
   const c = C(); const r = (c.receipts || []).find(x => x.id === id); if (!r) return;
