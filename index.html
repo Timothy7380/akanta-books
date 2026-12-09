@@ -387,8 +387,8 @@ function renderLanding() {
   L.innerHTML = `<div class="lp">
   <header class="lp-nav" id="lpNav"><div class="lp-wrap lp-nav-in"><a href="#top" class="lp-logo" aria-label="Akanta Books home"><img class="ak-logo" src="${AK_LIGHT}" alt="Akanta Books"></a>
     <nav class="lp-links" aria-label="Main"><a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>${LP_CONTACT.email || LP_CONTACT.phone || wa ? '<a href="#contact">Contact</a>' : ''}</nav>
-    <div class="lp-nav-cta"><button class="lp-btn lp-ghost" data-lp="login">${SIGNED ? 'Open my books' : 'Login'}</button><button class="lp-btn lp-line lp-hide-sm" data-lp="demo">Book a demo</button><button class="lp-btn lp-pri" data-lp="signup">Get started free</button><button class="lp-burger" data-lp="menu" aria-label="Menu">${ic('menu', 20)}</button></div></div>
-    <div class="lp-mobile" id="lpMob"><a href="#features" data-lp="close">Features</a><a href="#how" data-lp="close">How it works</a><a href="#pricing" data-lp="close">Pricing</a><a href="#faq" data-lp="close">FAQ</a><button class="lp-btn lp-line" data-lp="demo">Book a demo</button><button class="lp-btn lp-ghost" data-lp="login">${SIGNED ? 'Open my books' : 'Login'}</button></div></header>
+    <div class="lp-nav-cta">${SIGNED ? '' : '<button class="lp-btn lp-ghost" data-lp="login">Login</button>'}<button class="lp-btn lp-line lp-hide-sm" data-lp="demo">Book a demo</button><button class="lp-btn lp-pri" data-lp="signup">Get started free</button><button class="lp-burger" data-lp="menu" aria-label="Menu">${ic('menu', 20)}</button></div></div>
+    <div class="lp-mobile" id="lpMob"><a href="#features" data-lp="close">Features</a><a href="#how" data-lp="close">How it works</a><a href="#pricing" data-lp="close">Pricing</a><a href="#faq" data-lp="close">FAQ</a><button class="lp-btn lp-line" data-lp="demo">Book a demo</button>${SIGNED ? '' : '<button class="lp-btn lp-ghost" data-lp="login">Login</button>'}</div></header>
   <main id="top">
   <section class="lp-hero"><div class="lp-wrap lp-hero-in">
     <div class="lp-hero-txt lp-rise">
