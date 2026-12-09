@@ -572,6 +572,7 @@ const IC = {
   pay: 'M2 7h20v12H2zM2 11h20M6 15h3',
   doc: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6',
   calendar: 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4',
+  mail: 'M3 5h18v14H3zM3 6l9 7 9-7',
   folder: 'M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z',
   userplus: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM20 8v6M23 11h-6',
   award: 'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.2 13.9 7 22l5-3 5 3-1.2-8.1',
@@ -2806,7 +2807,7 @@ function empModal(e = {}, onSaved) {
   const c = C(); const v = k => esc(e[k] ?? '');
   modal({ title: e.id ? 'Edit employee' : 'Add employee', size: 'lg', body: `<div class="grid2"><div class="field"><label for="emName">Full name</label><input class="in" id="emName" value="${v('name')}"></div><div class="field"><label for="emType">Type</label><select class="in" id="emType"><option value="employee" ${!isContractor(e) ? 'selected' : ''}>Employee – PAYE & pension</option><option value="contractor" ${isContractor(e) ? 'selected' : ''}>Contract staff / consultant – WHT ${c.tax.whtPay ?? 10}%</option></select></div></div>
   <div class="grid3"><div class="field"><label for="emRole">Job title</label><input class="in" id="emRole" value="${v('role')}"></div><div class="field"><label for="emDept">Department</label><input class="in" id="emDept" list="empDeptList" value="${v('dept')}" placeholder="e.g. Geoservices"><datalist id="empDeptList">${deptsOf(c).map(d => `<option value="${esc(d.name)}">`).join('')}</datalist></div><div class="field"><label for="emCo">Company name (contract staff)</label><input class="in" id="emCo" value="${v('company')}"></div></div>
-  <div class="grid3"><div class="field"><label for="emNo">Staff ID</label><input class="in" id="emNo" value="${v('staffNo')}" placeholder="e.g. STF-014"></div><div class="field"><label for="emEmail">Work email</label><input class="in" id="emEmail" type="email" value="${v('email')}"></div><div class="field"><label for="emMgr">Line manager</label><select class="in" id="emMgr">${empOpts(c, e.manager || '', c.employees.filter(x => x.id !== e.id && empActive(x)), 'None')}</select></div></div>
+  <div class="grid3"><div class="field"><label for="emNo">Staff ID</label><input class="in" id="emNo" value="${v('staffNo')}" placeholder="e.g. STF-014"></div><div class="field"><label for="emEmail">Work email (used for their attendance login)</label><input class="in" id="emEmail" type="email" value="${v('email')}"></div><div class="field"><label for="emMgr">Line manager</label><select class="in" id="emMgr">${empOpts(c, e.manager || '', c.employees.filter(x => x.id !== e.id && empActive(x)), 'None')}</select></div></div>
   <div class="grid3"><div class="field"><label for="emGen">Gender</label><select class="in" id="emGen">${['', 'Female', 'Male'].map(g => `<option value="${g}" ${g === (e.gender || '') ? 'selected' : ''}>${g || 'Not recorded'}</option>`).join('')}</select></div><div class="field"><label for="emDob">Date of birth</label><input type="date" class="in" id="emDob" value="${v('dob')}"></div><div class="field"><label for="emNok">Next of kin (name & phone)</label><input class="in" id="emNok" value="${v('nok')}"></div></div>
   <div class="grid3"><div class="field"><label for="emProb">Probation ends</label><input type="date" class="in" id="emProb" value="${v('probationEnd')}"></div><div class="field"><label for="emPin">Self-service PIN (4–6 digits)</label><input class="in" id="emPin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="${e.pinHash ? 'PIN set · type to change' : 'Not set'}"></div><div class="field"><label>&nbsp;</label><p class="muted" style="margin:6px 0 0;font-size:12px">The PIN unlocks their Staff self-service page for clock-in, leave and payslips.</p></div></div>
   <div class="grid2"><div class="field"><label for="emPhone">Phone number</label><input class="in" id="emPhone" value="${v('phone')}" inputmode="tel"></div><div class="field"><label for="emBank">Bank & account</label><input class="in" id="emBank" value="${v('bank')}"></div></div>
@@ -3348,7 +3349,7 @@ ACT['export-hrrep'] = () => { const c = C(); const h = hrOf(c); const y = TODAY.
 const pinHash = (id, pin) => { let h = 5381; const s = id + ':' + pin + ':akanta'; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; let g = 52711; for (let i = s.length - 1; i >= 0; i--) g = ((g << 5) + g + s.charCodeAt(i)) >>> 0; return h.toString(36) + g.toString(36); };
 const geoDist = (a, b) => { const R = 6371000, r = x => x * Math.PI / 180; const dLat = r(b.lat - a.lat), dLng = r(b.lng - a.lng); const q = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng / 2) ** 2; return Math.round(2 * R * Math.asin(Math.sqrt(q))); };
 const distTxt = m => m >= 1000 ? (m / 1000).toFixed(1) + ' km' : m + ' m';
-function getPos() { return new Promise(res => { if (!navigator.geolocation) return res(null); navigator.geolocation.getCurrentPosition(p => res({ lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6), acc: Math.round(p.coords.accuracy) }), () => res(null), { enableHighAccuracy: true, timeout: 9000, maximumAge: 30000 }); }); }
+function getPos() { return new Promise(res => { if (!navigator.geolocation) return res(null); navigator.geolocation.getCurrentPosition(p => res({ lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6), acc: Math.round(p.coords.accuracy) }), () => res(null), { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }); }); }
 const locBadge = r => !r?.loc ? '' : r.loc.ok === false ? `<span class="pill bad" title="${r.loc.lat}, ${r.loc.lng}" style="margin-left:6px">Off-site ${distTxt(r.loc.dist)}</span>` : r.loc.ok ? `<span class="pill good" style="margin-left:6px" title="${distTxt(r.loc.dist)} from office">On-site</span>` : `<span class="pill" style="margin-left:6px" title="${r.loc.lat}, ${r.loc.lng}">Location saved</span>`;
 const otMin = (c, r) => r && r.out ? Math.max(0, hm2m(r.out) - hm2m(hrOf(c).workEnd)) : 0;
 const EXIT_TYPES = ['Resignation', 'Termination', 'End of contract', 'Retirement', 'Redundancy', 'Death'];
@@ -3379,7 +3380,7 @@ VIEWS.portal = () => {
   return `${ph(`Hello, ${esc(e.name.split(' ')[0])}`, [e.role, e.dept, e.staffNo].filter(Boolean).map(esc).join(' · '), `<button class="btn" data-act="portal-lock">${ic('lock', 15)} Lock</button>`)}
   <div class="card"><div class="card-b" style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
     <div style="flex:1;min-width:220px"><div class="muted" style="font-size:12.5px">${dLabel(TODAY)} · <b id="clk">${nowHM()}</b></div><div style="font-size:20px;font-weight:600;margin-top:4px">${s === 'leave' ? 'You’re on leave today' : !r?.in ? 'You haven’t clocked in yet' : !r.out ? `Clocked in at ${r.in}` : `Done for today · ${hrsFmt(workedMin(r))}`}</div><div style="margin-top:6px">${attPill(s)}${locBadge(r)}</div></div>
-    ${s === 'leave' ? '' : `<div class="callout" style="max-width:340px"><span class="ic">${ic('grid', 18)}</span><div><b>Clock in with the office QR code</b><p>Scan the code at the office with your phone camera. It records automatically.</p></div></div>`}
+    ${s === 'leave' ? '' : `<div class="callout" style="max-width:340px"><span class="ic">${ic('grid', 18)}</span><div><b>Sign in with the office QR code</b><p>Scan the code at the office, log in with your work email, and tap Sign in or Sign out.</p></div></div>`}
   </div></div>
   <div class="kpis">${kpi(`Attendance · ${mLabel(k)}`, a.days ? a.rate + '%' : '—', `<span>${a.present} present · ${a.late} late</span>`, 'clock')}${kpi('Annual leave left', (h.policy.annual || 0) - leaveUsed(c, e.id, 'annual', y), `<span>of ${h.policy.annual || 0} days</span>`, 'calendar')}${kpi('Requests open', myReq.filter(x => x.status === 'pending').length + myLeave.filter(l => l.status === 'pending').length, '<span>leave and requests</span>', 'bell')}${kpi('Last net pay', last ? money0(last.net) : '—', `<span>${slips[0] ? mLabel(slips[0].month, true) : 'no payslip yet'}</span>`, 'wallet')}</div>
   <div class="g2e">
@@ -3513,21 +3514,30 @@ LIB.qr = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
 const newQrToken = () => (Math.random().toString(36).slice(2) + Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/[^a-z0-9]/g, '').slice(0, 22);
 const scanUrl = c => `${location.origin}${location.pathname}?scan=${AUTH.user.uid}.${c.id}.${hrOf2(c).qr.token}${/[?&]emu\b/.test(location.search) ? '&emu' : ''}`;
 const _qrPub = {}; let _scanUnsub = null;
-function publishQR(c) {
+const emKey = e => String(e || '').trim().toLowerCase();
+async function sha256hex(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join(''); }
+async function publishQR(c) {
   const h = hrOf2(c); if (!h.qr || !AUTH.user || !AUTH.db) return;
-  const payload = { token: h.qr.token, co: c.id, company: c.name, office: h.office.lat != null ? { lat: h.office.lat, lng: h.office.lng, radius: +h.office.radius || 200, name: h.office.name || '' } : null, staff: staffNow(c).map(e => ({ id: e.id, name: e.name, pin: e.pinHash || '' })) };
-  const j = JSON.stringify(payload); if (_qrPub[c.id] === j) return; _qrPub[c.id] = j;
-  userDoc().collection('qr').doc(c.id).set({ ...payload, updated: firebase.firestore.FieldValue.serverTimestamp() }).then(() => { h.qr.pubOk = true; }).catch(e => { _qrPub[c.id] = ''; h.qr.pubOk = false; console.warn('QR publish failed', e); });
+  const staff = staffNow(c); const withEm = staff.filter(e => emKey(e.email));
+  const payload = { token: h.qr.token, co: c.id, company: c.name, office: h.office.lat != null ? { lat: h.office.lat, lng: h.office.lng, radius: +h.office.radius || 200, name: h.office.name || '' } : null, workStart: h.workStart, staff: await Promise.all(withEm.map(async e => ({ id: e.id, name: e.name, eh: await sha256hex(emKey(e.email)) }))) };
+  const j = JSON.stringify(payload);
+  if (_qrPub[c.id] !== j) { _qrPub[c.id] = j; userDoc().collection('qr').doc(c.id).set({ ...payload, updated: firebase.firestore.FieldValue.serverTimestamp() }).then(() => { h.qr.pubOk = true; }).catch(e => { _qrPub[c.id] = ''; h.qr.pubOk = false; console.warn('QR publish failed', e); }); }
+  // each person's own recent attendance, readable only by them
+  const y = TODAY.slice(0, 4);
+  withEm.forEach(e => { const days = []; for (let i = 34; i >= 0; i--) { const d = addDays(TODAY, -i); if (e.joined && d < e.joined) continue; const s = dayStatus(c, e, d); if (s === 'off') continue; const r = attRec(c, e.id, d); days.push({ d, s, in: r?.in || '', out: r?.out || '' }); }
+    const doc = { em: emKey(e.email), name: e.name, role: e.role || '', days, leaveLeft: (h.policy.annual || 0) - leaveUsed(c, e.id, 'annual', y) };
+    const k = c.id + '/' + e.id, js = JSON.stringify(doc); if (_qrPub[k] === js) return; _qrPub[k] = js;
+    userDoc().collection('qr').doc(c.id).collection('att').doc(e.id).set(doc).catch(err => { _qrPub[k] = ''; console.warn('Att publish failed', err); }); });
 }
 function mergeScan(c, s) {
   const h = hrOf2(c); const e = empById(c, s.e); if (!e || !s.at) return false;
   const dt = s.at.toDate ? s.at.toDate() : new Date(s.at); const d = d2s(dt), t = pad(dt.getHours()) + ':' + pad(dt.getMinutes());
+  if (!s.em || emKey(s.em) !== emKey(e.email)) { audit('Rejected sign-in', e.name, `${dLabel(d)} ${t} · login email ${s.em || '—'} doesn’t match the employee record`); return true; }
   const loc = { lat: s.lat, lng: s.lng, acc: s.acc }; if (h.office.lat != null) { loc.dist = geoDist(loc, h.office); loc.ok = loc.dist <= (+h.office.radius || 200) + Math.min(+s.acc || 0, 100); }
-  if (loc.ok === false) { audit('Rejected QR scan', e.name, `${dLabel(d)} ${t} · ${distTxt(loc.dist)} from the office`); return true; }
+  if (loc.ok === false) { audit('Rejected sign-in', e.name, `${dLabel(d)} ${t} · ${distTxt(loc.dist)} from the office`); return true; }
   let r = attRec(c, e.id, d); if (!r) { r = { id: uid('at'), e: e.id, date: d }; h.att.push(r); }
-  if (!r.in) Object.assign(r, { in: t, loc, via: 'qr' });
-  else if (t < r.in) { if (!r.out) { r.out = r.in; r.locOut = r.loc; } Object.assign(r, { in: t, loc }); }
-  else if (hm2m(t) - hm2m(r.in) >= 2 && (!r.out || t > r.out)) Object.assign(r, { out: t, locOut: loc, via: 'qr' });
+  if (s.k === 'out') { if (!r.in) Object.assign(r, { in: t, loc, via: 'app' }); else if (!r.out || t > r.out) Object.assign(r, { out: t, locOut: loc, via: 'app' }); }
+  else if (!r.in || t < r.in) Object.assign(r, { in: t, loc, via: 'app' });
   return true;
 }
 function startScanListener() {
@@ -3541,16 +3551,16 @@ function qrTick() { if (!AUTH.user || !AUTH.db || !DB) return; startScanListener
 async function drawQR(el, text, size) { await loadScript(LIB.qr); el.innerHTML = ''; new QRCode(el, { text, width: size, height: size, colorDark: '#111318', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); }
 
 function attSettings(c) {
-  const h = hrOf2(c); const staff = staffNow(c); const pins = staff.filter(e => e.pinHash).length; const loc = h.office.lat != null;
+  const h = hrOf2(c); const staff = staffNow(c); const pins = staff.filter(e => emKey(e.email)).length; const loc = h.office.lat != null;
   if (h.qr && AUTH.user) after(() => { const b = $('#qrBox'); if (b) drawQR(b, scanUrl(c), 220).catch(() => { b.innerHTML = '<p class="muted">The QR code could not load. Check the internet connection.</p>'; }); });
   const tick = (ok, t) => `<div class="li"><span style="color:var(${ok ? '--good' : '--warn'})">${ic(ok ? 'check' : 'alert', 16)}</span><div class="grow">${t}</div></div>`;
   return `<div class="g2e">
-  <div class="card"><div class="card-h"><div><h3>Office QR code</h3><div class="sub">Staff scan it with their phone camera to clock in and out</div></div></div><div class="card-b">
+  <div class="card"><div class="card-h"><div><h3>Office QR code</h3><div class="sub">Staff scan it, log in, and sign in or out for the day</div></div></div><div class="card-b">
   ${!AUTH.user ? `<div class="callout warn"><span class="ic">${ic('info', 18)}</span><div><b>Sign in to use QR clock-in</b><p>Scans from staff phones go to your account, so QR attendance needs you to be signed in.</p></div></div>`
-    : !h.qr ? `<p style="margin:0 0 12px;font-size:13.5px">Print the code and put it at the entrance, or show it on a screen. Each scan checks the phone’s location, so it only works inside the office.</p><button class="btn pri" data-act="qr-create" ${loc ? '' : 'disabled'}>${ic('grid', 15)} Create the office QR code</button>${loc ? '' : '<p class="muted" style="font-size:12.5px;margin:8px 0 0">Set the office location first (on the right).</p>'}`
+    : !h.qr ? `<p style="margin:0 0 12px;font-size:13.5px">Print the code and put it at the entrance. Staff scan it, log in with their own email and password, and tap Sign in or Sign out. Their phone’s location is checked, so it only works inside the office.</p><button class="btn pri" data-act="qr-create" ${loc ? '' : 'disabled'}>${ic('grid', 15)} Create the office QR code</button>${loc ? '' : '<p class="muted" style="font-size:12.5px;margin:8px 0 0">Set the office location first (on the right).</p>'}`
     : `<div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap"><div id="qrBox" style="width:236px;height:236px;padding:8px;background:#fff;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center"></div>
       <div style="flex:1;min-width:200px;display:flex;flex-direction:column;gap:8px"><button class="btn pri" data-act="qr-print">${ic('doc', 15)} Print QR poster</button><button class="btn" data-act="qr-copy">${ic('copy', 15)} Copy scan link</button><button class="btn" data-act="qr-reset">${ic('refresh', 15)} Make a new code</button><p class="muted" style="font-size:12px;margin:0">A new code stops the old printout from working.</p></div></div>
-      <div class="list" style="margin-top:12px">${tick(loc, loc ? `Office location set${h.office.name ? ': ' + esc(h.office.name) : ''} · ${distTxt(+h.office.radius || 200)} allowed` : 'Office location not set. Scans are refused until it is.')}${tick(pins === staff.length && staff.length, staff.length ? `${pins} of ${staff.length} staff have a PIN${pins < staff.length ? '. Staff without one can’t register their phone.' : ''}` : 'No staff added yet. Add employees (HR dashboard → Add employee) and give each a PIN so they can scan.')}${tick(h.qr.pubOk !== false, h.qr.pubOk === false ? 'The code couldn’t be published to your account. Check the internet connection.' : 'Live: scans appear in Today’s register within seconds')}</div>`}
+      <div class="list" style="margin-top:12px">${tick(loc, loc ? `Office location set${h.office.name ? ': ' + esc(h.office.name) : ''} · ${distTxt(+h.office.radius || 200)} allowed` : 'Office location not set. Scans are refused until it is.')}${tick(pins === staff.length && staff.length, staff.length ? `${pins} of ${staff.length} staff have an email on their employee record${pins < staff.length ? `. Staff without one can’t create their login: ${staff.filter(e => !emKey(e.email)).slice(0, 4).map(e => esc(e.name.split(' ')[0])).join(', ')}${staff.filter(e => !emKey(e.email)).length > 4 ? '…' : ''}` : ''}` : 'No staff added yet. Add employees (HR dashboard → Add employee) with their work email so they can create a login.')}${tick(h.qr.pubOk !== false, h.qr.pubOk === false ? 'The code couldn’t be published to your account. Check the internet connection.' : 'Live: scans appear in Today’s register within seconds')}</div>`}
   </div></div>
   <div class="card"><div class="card-h"><div><h3>Office location</h3><div class="sub">Scans are only accepted within this distance</div></div></div><div class="card-b" style="display:flex;flex-direction:column;gap:12px">
     <p class="muted" style="margin:0;font-size:12.5px">Stand inside the office and tap “Use my current location”, then save.</p>
@@ -3579,51 +3589,94 @@ ACT['qr-print'] = async () => {
   const c = C(); const h = hrOf2(c); const div = document.createElement('div'); try { await drawQR(div, scanUrl(c), 640); } catch (e) { return toast(e.message, true); }
   const cv = div.querySelector('canvas'); const src = cv ? cv.toDataURL('image/png') : div.querySelector('img')?.src; const prof = c.profiles[0] || {};
   const w = window.open('', '_blank'); if (!w) return toast('Allow pop-ups for this site to print the poster', true);
-  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Clock-in QR · ${esc(c.name)}</title><style>body{font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;margin:0;color:#111318}.p{max-width:640px;margin:0 auto;padding:48px 32px;text-align:center}h1{font-size:40px;margin:16px 0 6px}h2{font-size:20px;font-weight:500;color:#555;margin:0 0 28px}img.q{width:440px;height:440px;border:10px solid #fff;outline:2px solid #111318;border-radius:12px}ol{text-align:left;font-size:18px;line-height:1.7;margin:28px auto 0;max-width:470px}small{display:block;margin-top:26px;color:#777}@media print{.np{display:none}}</style></head><body><div class="p">${prof.logo ? `<img src="${prof.logo}" style="height:56px">` : ''}<h1>Clock in & out here</h1><h2>${esc(c.name)}${h.office.name ? ' · ' + esc(h.office.name) : ''}</h2><img class="q" src="${src}" alt="QR code"><ol><li>Open your phone camera and point it at the code.</li><li>Tap the link that appears. Allow location when asked.</li><li>First time only: choose your name and enter your PIN.</li><li>Scan when you arrive and when you leave. It records automatically.</li></ol><small>Works only inside the office. Ask HR if you don’t have a PIN.</small><p class="np"><button onclick="print()" style="font-size:16px;padding:10px 20px;margin-top:20px">Print</button></p></div></body></html>`);
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Clock-in QR · ${esc(c.name)}</title><style>body{font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;margin:0;color:#111318}.p{max-width:640px;margin:0 auto;padding:48px 32px;text-align:center}h1{font-size:40px;margin:16px 0 6px}h2{font-size:20px;font-weight:500;color:#555;margin:0 0 28px}img.q{width:440px;height:440px;border:10px solid #fff;outline:2px solid #111318;border-radius:12px}ol{text-align:left;font-size:18px;line-height:1.7;margin:28px auto 0;max-width:470px}small{display:block;margin-top:26px;color:#777}@media print{.np{display:none}}</style></head><body><div class="p">${prof.logo ? `<img src="${prof.logo}" style="height:56px">` : ''}<h1>Sign in & sign out here</h1><h2>${esc(c.name)}${h.office.name ? ' · ' + esc(h.office.name) : ''}</h2><img class="q" src="${src}" alt="QR code"><ol><li>Open your phone camera and point it at the code.</li><li>Tap the link that appears.</li><li>First time only: tap Sign up and use the email HR has for you, then confirm your email.</li><li>Log in and tap Sign in when you arrive, Sign out when you leave. Allow location when asked.</li></ol><small>Works only inside the office. Forgot your password? Use “Forgot your password?” on the login page or contact HR.</small><p class="np"><button onclick="print()" style="font-size:16px;padding:10px 20px;margin-top:20px">Print</button></p></div></body></html>`);
   w.document.close(); setTimeout(() => { try { w.focus(); w.print(); } catch (e) { } }, 500);
 };
 
-/* ---------- the page a staff phone opens after scanning ---------- */
+/* ---------- the staff page opened from the office QR code: login, sign in / sign out ---------- */
 async function scanPage() {
   const [ownerUid, co, token] = (new URLSearchParams(location.search).get('scan') || '').split('.');
-  const box = A$('auth');
-  const card = inner => { box.innerHTML = `<div style="min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:20px 16px;background:var(--bg)"><div style="width:min(420px,100%);background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:28px 22px;display:flex;flex-direction:column;gap:14px;text-align:center;box-shadow:var(--shadow)"><img class="ak-logo ak-l" src="${AK_LIGHT}" alt="Akanta Books" style="height:22px;margin:0 auto"><img class="ak-logo ak-d" src="${AK_DARK}" alt="Akanta Books" style="height:22px;margin:0 auto">${inner}</div></div>`; };
+  const box = A$('auth'); const db = AUTH.db, auth = AUTH.auth;
+  const shell = inner => { box.innerHTML = `<div style="min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:20px 16px;background:var(--bg)"><div style="width:min(440px,100%);background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:28px 22px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow)"><div style="text-align:center"><img class="ak-logo ak-l" src="${AK_LIGHT}" alt="Akanta Books" style="height:22px;margin:0 auto"><img class="ak-logo ak-d" src="${AK_DARK}" alt="Akanta Books" style="height:22px;margin:0 auto"></div>${inner}</div></div>`; };
   const big = (icon, col) => `<div style="width:84px;height:84px;border-radius:50%;margin:4px auto 0;display:grid;place-items:center;background:color-mix(in srgb,var(${col}) 14%,transparent);color:var(${col})">${ic(icon, 40, 2.2)}</div>`;
-  const btn = (id, t, pri = true) => `<button id="${id}" class="btn ${pri ? 'pri' : ''}" style="height:48px;justify-content:center;font-size:15px">${t}</button>`;
-  card(`<p class="muted" style="margin:10px 0">Checking the code…</p>`);
-  let q = null; try { const s = await withTimeout(AUTH.db.collection('users').doc(ownerUid).collection('qr').doc(co).get(), 15000); q = s.exists ? s.data() : null; } catch (e) { console.warn(e); q = e && e.code === 'permission-denied' ? 'off' : 'err'; }
-  if (q === 'off') return card(`${big('alert', '--warn')}<h2 style="margin:0;font-size:21px">Not switched on yet</h2><p class="muted" style="margin:0">QR clock-in hasn’t been switched on for this company. Let HR know.</p>`);
-  if (q === 'err') return card(`${big('cloud', '--warn')}<h2 style="margin:0;font-size:21px">Can’t connect</h2><p class="muted" style="margin:0">Check your internet connection and scan again.</p>${btn('scR', 'Try again')}`), (A$('scR').onclick = () => location.reload());
-  if (!q || q.token !== token) return card(`${big('x', '--bad')}<h2 style="margin:0;font-size:21px">This code isn’t valid</h2><p class="muted" style="margin:0">It may have been replaced. Scan the QR code currently displayed at the office.</p>`);
-  const key = 'akanta.scan.' + co; let me = null; try { me = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { }
-  if (me && !q.staff.some(s => s.id === me.e)) me = null;
-  let dev = ''; try { dev = localStorage.getItem('akanta.dev') || ''; if (!dev) { dev = newQrToken(); localStorage.setItem('akanta.dev', dev); } } catch (e) { }
-  const who = () => {
-    card(`<h2 style="margin:6px 0 0;font-size:21px">${esc(q.company)}</h2><p class="muted" style="margin:0">First time on this phone. Choose your name and enter your PIN.</p>
-      <div class="field" style="text-align:left"><label for="scE">Your name</label><select class="in" id="scE"><option value="">Choose…</option>${q.staff.slice().sort((a, b) => a.name.localeCompare(b.name)).map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></div>
-      <div class="field" style="text-align:left"><label for="scP">PIN</label><input class="in" id="scP" type="password" inputmode="numeric" maxlength="6" autocomplete="off" style="font-size:22px;letter-spacing:.3em;text-align:center"></div><p id="scErr" style="margin:0;color:var(--bad);font-size:13px;min-height:1em"></p>${btn('scGo', 'Continue')}`);
-    A$('scGo').onclick = () => { const id = A$('scE').value, pin = A$('scP').value.trim(); const s = q.staff.find(x => x.id === id); const err = t => A$('scErr').textContent = t;
-      if (!s) return err('Choose your name'); if (!s.pin) return err('No PIN has been set for you yet. Ask HR to set one.'); if (pinHash(s.id, pin) !== s.pin) { A$('scP').value = ''; return err('Wrong PIN. Try again.'); }
-      me = { e: s.id, name: s.name }; try { localStorage.setItem(key, JSON.stringify(me)); } catch (e) { } record(); };
+  const msg = (icon, col, title, text, btns = '') => shell(`<div style="text-align:center;display:flex;flex-direction:column;gap:12px">${big(icon, col)}<h2 style="margin:0;font-size:21px">${title}</h2><p class="muted" style="margin:0">${text}</p>${btns}</div>`);
+  const btn = (id, t, kind = 'pri') => `<button id="${id}" class="btn ${kind}" style="height:48px;justify-content:center;font-size:15px;width:100%">${t}</button>`;
+  const eye = id => `<button type="button" class="iconbtn" data-eye="${id}" aria-label="Show password" style="position:absolute;right:6px;top:6px;width:32px;height:32px">${ic('eye', 16)}</button>`;
+  const bindEyes = () => box.querySelectorAll('[data-eye]').forEach(b => b.onclick = () => { const i = A$(b.dataset.eye); const show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.innerHTML = ic(show ? 'eyeoff' : 'eye', 16); });
+  const authMsg = e => ({ 'auth/invalid-email': 'That email address doesn’t look right.', 'auth/invalid-credential': 'Email or password is incorrect.', 'auth/invalid-login-credentials': 'Email or password is incorrect.', 'auth/wrong-password': 'Email or password is incorrect.', 'auth/user-not-found': 'Email or password is incorrect.', 'auth/email-already-in-use': 'An account with this email already exists. Log in instead.', 'auth/weak-password': 'Use at least 8 characters with a letter and a number.', 'auth/too-many-requests': 'Too many attempts. Wait a few minutes and try again.', 'auth/network-request-failed': 'Can’t reach the server. Check your internet connection.' }[e && e.code] || 'Something went wrong. Try again.');
+  msg('grid', '--accent', 'Opening…', 'Checking the office code.');
+  let q = null; try { const s = await withTimeout(db.collection('users').doc(ownerUid).collection('qr').doc(co).get(), 15000); q = s.exists ? s.data() : null; } catch (e) { console.warn(e); q = e && e.code === 'permission-denied' ? 'off' : 'err'; }
+  if (q === 'off') return msg('alert', '--warn', 'Not switched on yet', 'Staff sign-in hasn’t been switched on for this company. Let HR know.');
+  if (q === 'err') { msg('cloud', '--warn', 'Can’t connect', 'Check your internet connection and try again.', btn('scR', 'Try again')); return A$('scR').onclick = () => location.reload(); }
+  if (!q || q.token !== token) return msg('x', '--bad', 'This code isn’t valid', 'It may have been replaced. Scan the QR code currently displayed at the office.');
+  const head = sub => `<div style="text-align:center"><h2 style="margin:6px 0 2px;font-size:20px">${esc(q.company)}</h2><p class="muted" style="margin:0;font-size:13.5px">${sub}</p></div>`;
+  const field = (id, label, type, ph, icn, extra = '') => `<div class="field"><label for="${id}">${label}</label><div style="position:relative"><input class="in" id="${id}" type="${type}" placeholder="${ph}" ${extra} style="height:46px;padding-right:44px">${type === 'password' ? eye(id) : `<span style="position:absolute;right:14px;top:14px;color:var(--ink-3)">${ic(icn, 16)}</span>`}</div></div>`;
+  const err = t => { const n = A$('scErr'); if (n) n.textContent = t; };
+  const busy = (id, on, t) => { const b = A$(id); if (b) { b.disabled = on; if (t) b.textContent = t; } };
+
+  const loginView = () => {
+    shell(`${head('Log in to sign in or out for the day')}${field('lgE', 'Email address', 'email', 'you@company.com', 'mail', 'autocomplete="email"')}${field('lgP', 'Password', 'password', 'Enter your password', '', 'autocomplete="current-password"')}
+      <p id="scErr" style="margin:0;color:var(--bad);font-size:13px;min-height:1em"></p>${btn('lgGo', 'Login')}
+      <button id="lgF" class="btn ghost" style="justify-content:center;font-size:13px">Forgot your password?</button>
+      <div style="text-align:center;font-size:13.5px;border-top:1px solid var(--line-2);padding-top:12px">Don’t have an account? <a href="#" id="lgS" style="font-weight:600">Sign up</a></div>`);
+    bindEyes(); A$('lgS').onclick = ev => { ev.preventDefault(); signupView(); };
+    const go = async () => { const em = A$('lgE').value.trim(), pw = A$('lgP').value; if (!em || !pw) return err('Enter your email and password.'); busy('lgGo', true, 'Logging in…'); try { await auth.signInWithEmailAndPassword(em, pw); } catch (e) { busy('lgGo', false, 'Login'); err(authMsg(e)); } };
+    A$('lgGo').onclick = go; A$('lgP').onkeydown = ev => { if (ev.key === 'Enter') go(); };
+    A$('lgF').onclick = async () => { const em = A$('lgE').value.trim(); if (!em) return err('Type your email above, then tap “Forgot your password?” again.'); try { await auth.sendPasswordResetEmail(em); err(''); A$('lgF').textContent = 'Reset link sent. Check your email.'; } catch (e) { err(authMsg(e)); } };
   };
-  const record = async () => {
-    card(`${big('target', '--accent')}<h2 style="margin:0;font-size:21px">Checking your location…</h2><p class="muted" style="margin:0">Allow location if your phone asks.</p>`);
-    if (!q.office) return card(`${big('alert', '--warn')}<h2 style="margin:0;font-size:21px">Not set up yet</h2><p class="muted" style="margin:0">HR hasn’t set the office location, so clock-in is off. Let HR know.</p>`);
-    const pos = await getPos();
-    if (!pos) return card(`${big('alert', '--warn')}<h2 style="margin:0;font-size:21px">Location is off</h2><p class="muted" style="margin:0">Turn on location for your browser (Settings → Privacy → Location), then try again. Clock-in only works at the office.</p>${btn('scR', 'Try again')}`), (A$('scR').onclick = record);
-    const dist = geoDist(pos, q.office); const okD = q.office.radius + Math.min(pos.acc || 0, 100);
-    if (dist > okD) return card(`${big('x', '--bad')}<h2 style="margin:0;font-size:21px">You’re not at the office</h2><p class="muted" style="margin:0">You are about ${distTxt(dist)} from ${esc(q.office.name || 'the office')}. Scan again when you get there.</p>${btn('scR', 'Try again', false)}`), (A$('scR').onclick = record);
-    const now = new Date(); const t = pad(now.getHours()) + ':' + pad(now.getMinutes()); const today = d2s(now);
-    const lk = 'akanta.scanlog.' + co + '.' + me.e; let log = null; try { log = JSON.parse(localStorage.getItem(lk) || 'null'); } catch (e) { } if (!log || log.date !== today) log = { date: today };
-    if (log.in && !log.out && hm2m(t) - hm2m(log.in) < 2) return card(`${big('check', '--good')}<h2 style="margin:0;font-size:21px">Already clocked in</h2><p style="margin:0;font-size:15px">${esc(me.name)} · ${log.in}</p><p class="muted" style="margin:0">Scan again when you leave to clock out.</p>`);
-    const kind = !log.in ? 'in' : 'out';
-    try { await withTimeout(AUTH.db.collection('users').doc(ownerUid).collection('scans').add({ co, e: me.e, token, lat: pos.lat, lng: pos.lng, acc: pos.acc, at: firebase.firestore.FieldValue.serverTimestamp(), dev }), 15000); }
-    catch (e) { console.warn(e); return card(`${big('alert', '--bad')}<h2 style="margin:0;font-size:21px">Not recorded</h2><p class="muted" style="margin:0">${e && e.code === 'permission-denied' ? 'QR clock-in isn’t switched on for this company yet. Let HR know.' : 'Check your internet connection and scan again.'}</p>${btn('scR', 'Try again')}`), (A$('scR').onclick = record); }
-    const upd = kind === 'out' && log.out; log[kind] = t; try { localStorage.setItem(lk, JSON.stringify(log)); } catch (e) { }
-    card(`${big('check', '--good')}<h2 style="margin:0;font-size:24px">${kind === 'in' ? 'Clocked in' : upd ? 'Clock-out updated' : 'Clocked out'}</h2><p style="margin:0;font-size:34px;font-weight:600;letter-spacing:-.02em">${t}</p><p style="margin:0;font-size:15px">${esc(me.name)}</p><p class="muted" style="margin:0;font-size:13px">${esc(q.company)} · ${dLabel(today)}${kind === 'in' ? ' · Scan again when you leave.' : ' · Have a good evening.'}</p><button id="scX" class="btn ghost" style="justify-content:center;font-size:12.5px">Not ${esc(me.name.split(' ')[0])}? Switch person</button>`);
-    A$('scX').onclick = () => { try { localStorage.removeItem(key); } catch (e) { } me = null; who(); };
+  const signupView = () => {
+    shell(`${head('Create your staff account. Use the email HR has on your employee record.')}${field('suN', 'Name', 'text', 'Enter your full name', 'users', 'autocomplete="name"')}${field('suE', 'Email address', 'email', 'you@company.com', 'mail', 'autocomplete="email"')}${field('suP', 'Password', 'password', 'At least 8 characters', '', 'autocomplete="new-password"')}${field('suP2', 'Confirm password', 'password', 'Type it again', '', 'autocomplete="new-password"')}
+      <p id="scErr" style="margin:0;color:var(--bad);font-size:13px;min-height:1em"></p>${btn('suGo', 'Create account')}
+      <div style="text-align:center;font-size:13.5px;border-top:1px solid var(--line-2);padding-top:12px">Already have an account? <a href="#" id="suL" style="font-weight:600">Login</a></div>`);
+    bindEyes(); A$('suL').onclick = ev => { ev.preventDefault(); loginView(); };
+    A$('suGo').onclick = async () => { const n = A$('suN').value.trim(), em = A$('suE').value.trim(), pw = A$('suP').value, pw2 = A$('suP2').value;
+      if (!n) return err('Enter your name.'); if (!em) return err('Enter your email address.'); if (pw.length < 8 || !/[A-Za-z]/.test(pw) || !/\d/.test(pw)) return err('Use at least 8 characters with a letter and a number.'); if (pw !== pw2) return err('The passwords don’t match.');
+      if (!q.staff.some(s => s.eh) || !(await matchStaff(em))) return err(`${em} isn’t on ${q.company}’s staff list. Ask HR to add this email to your employee record, then sign up.`);
+      busy('suGo', true, 'Creating account…'); try { const r = await auth.createUserWithEmailAndPassword(em, pw); await r.user.updateProfile({ displayName: n }); try { localStorage.setItem('akanta.staffAccount', '1'); } catch (e) { } await r.user.sendEmailVerification(); } catch (e) { busy('suGo', false, 'Create account'); err(authMsg(e)); } };
   };
-  me ? record() : who();
+  const matchStaff = async em => { const h = await sha256hex(emKey(em)); return q.staff.find(s => s.eh === h) || null; };
+  const verifyView = user => {
+    shell(`<div style="text-align:center;display:flex;flex-direction:column;gap:12px">${big('memo', '--accent')}<h2 style="margin:0;font-size:21px">Confirm your email</h2><p class="muted" style="margin:0">We sent a link to <b>${esc(user.email)}</b>. Open it, then come back and tap “I’ve confirmed”. You only do this once.</p><p id="scErr" style="margin:0;color:var(--bad);font-size:13px;min-height:1em"></p>${btn('vfOk', 'I’ve confirmed')}${btn('vfRe', 'Send the link again', '')}<button id="vfOut" class="btn ghost" style="justify-content:center">Log out</button></div>`);
+    A$('vfOk').onclick = async () => { await user.reload(); if (auth.currentUser.emailVerified) { await auth.currentUser.getIdToken(true); home(auth.currentUser); } else err('Not confirmed yet. Open the link in your email first.'); };
+    A$('vfRe').onclick = async () => { try { await user.sendEmailVerification(); err(''); A$('vfRe').textContent = 'Sent. Check your inbox and spam folder.'; } catch (e) { err(authMsg(e)); } };
+    A$('vfOut').onclick = () => auth.signOut();
+  };
+  const home = async user => {
+    const me = await matchStaff(user.email); if (!me) return msg('x', '--bad', 'Not on the staff list', `${esc(user.email)} isn’t on ${esc(q.company)}’s staff list. Ask HR to add this email to your employee record.`, `<button id="hmOut" class="btn" style="justify-content:center;height:46px">Log out</button>`), (A$('hmOut').onclick = () => auth.signOut());
+    shell(`${head('Loading your attendance…')}`);
+    let att = null, pend = []; try { const s = await db.collection('users').doc(ownerUid).collection('qr').doc(co).collection('att').doc(me.id).get(); att = s.exists ? s.data() : null; } catch (e) { console.warn(e); }
+    try { const s = await db.collection('users').doc(ownerUid).collection('scans').where('by', '==', user.uid).get(); pend = s.docs.map(d => d.data()).filter(x => x.co === co && x.at); } catch (e) { console.warn(e); }
+    const now = new Date(); const today = d2s(now); const tdy = (att?.days || []).find(x => x.d === today) || { d: today };
+    let tin = tdy.in || '', tout = tdy.out || ''; pend.forEach(p => { const dt = p.at.toDate(); if (d2s(dt) !== today) return; const t = pad(dt.getHours()) + ':' + pad(dt.getMinutes()); if (p.k === 'out') { if (!tout || t > tout) tout = t; } else if (!tin || t < tin) tin = t; });
+    const state = !tin ? 'in' : 'out';
+    const pill2 = s => ({ present: '<span class="pill good">Present</span>', late: '<span class="pill warn">Late</span>', leave: '<span class="pill acc">On leave</span>', absent: '<span class="pill bad">Absent</span>', notin: '<span class="pill">—</span>' }[s] || '<span class="pill">—</span>');
+    const hist = (att?.days || []).filter(x => x.d !== today).slice(-10).reverse();
+    const cnt = k => (att?.days || []).filter(x => x.s === k).length;
+    shell(`<div style="display:flex;align-items:center;gap:12px"><span class="av" style="${avStyle(me.name)};width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:600">${initials(me.name)}</span><div style="flex:1;min-width:0"><b style="display:block">${esc(me.name)}</b><small class="muted">${esc(att?.role || '')}${att?.role ? ' · ' : ''}${esc(q.company)}</small></div><button id="hmOut" class="btn sm">${ic('logout', 14)} Log out</button></div>
+      <div style="text-align:center;padding:14px 0 4px;border-top:1px solid var(--line-2)"><div class="muted" style="font-size:13px">${dLabel(today)}</div><div id="hmClk" style="font-size:40px;font-weight:600;letter-spacing:-.02em">${pad(now.getHours())}:${pad(now.getMinutes())}</div>
+      <div style="display:flex;justify-content:center;gap:22px;font-size:13.5px;margin-top:4px"><span>Signed in: <b>${tin || '—'}</b></span><span>Signed out: <b>${tout || '—'}</b></span></div></div>
+      <p id="scErr" style="margin:0;color:var(--bad);font-size:13.5px;text-align:center;min-height:1em"></p>
+      <button id="hmGo" class="btn pri" style="height:60px;justify-content:center;font-size:18px;border-radius:999px">${state === 'in' ? `${ic('arrowdn', 18)} Sign in` : `${ic('arrowup', 18)} Sign out${tout ? ' again' : ''}`}</button>
+      <p class="muted" style="margin:0;font-size:12px;text-align:center">${q.office ? `Works only at ${esc(q.office.name || 'the office')}. Your location is checked when you tap.` : 'HR hasn’t set the office location yet.'}</p>
+      ${att ? `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center"><div class="card" style="padding:10px"><b style="font-size:18px">${cnt('present') + cnt('late')}</b><small class="muted" style="display:block">days present</small></div><div class="card" style="padding:10px"><b style="font-size:18px">${cnt('late')}</b><small class="muted" style="display:block">late</small></div><div class="card" style="padding:10px"><b style="font-size:18px">${att.leaveLeft ?? '—'}</b><small class="muted" style="display:block">leave days left</small></div></div>
+      <div><b style="font-size:13px">Recent days</b><div class="list">${hist.map(x => `<div class="li" style="padding:8px 0"><div class="grow" style="font-size:13px">${dLabel(x.d)}<small>${x.in ? `In ${x.in}` : ''}${x.out ? ` · Out ${x.out}` : ''}</small></div>${pill2(x.s)}</div>`).join('') || '<p class="muted" style="font-size:13px;margin:6px 0 0">No history yet.</p>'}</div></div>` : ''}`);
+    A$('hmOut').onclick = () => auth.signOut();
+    const tick = setInterval(() => { const n = A$('hmClk'); if (!n) return clearInterval(tick); const d = new Date(); n.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()); }, 15000);
+    A$('hmGo').onclick = async () => {
+      if (!q.office) return err('HR hasn’t set the office location yet.');
+      busy('hmGo', true, 'Checking your location…'); err('');
+      const pos = await getPos(); const reset = () => { const b = A$('hmGo'); if (b) { b.disabled = false; b.innerHTML = state === 'in' ? `${ic('arrowdn', 18)} Sign in` : `${ic('arrowup', 18)} Sign out${tout ? ' again' : ''}`; } };
+      if (!pos) { reset(); return err('Turn on location for your browser (Settings → Privacy → Location), then try again.'); }
+      const dist = geoDist(pos, q.office); if (dist > q.office.radius + Math.min(pos.acc || 0, 100)) { reset(); return err(`You’re about ${distTxt(dist)} from ${q.office.name || 'the office'}. You can only sign ${state} at the office.`); }
+      let dev = ''; try { dev = localStorage.getItem('akanta.dev') || ''; if (!dev) { dev = newQrToken(); localStorage.setItem('akanta.dev', dev); } } catch (e) { }
+      try { await withTimeout(db.collection('users').doc(ownerUid).collection('scans').add({ co, e: me.id, em: emKey(user.email), by: user.uid, k: state, token, lat: pos.lat, lng: pos.lng, acc: pos.acc, at: firebase.firestore.FieldValue.serverTimestamp(), dev }), 15000); }
+      catch (e) { console.warn(e); reset(); return err(e && e.code === 'permission-denied' ? 'Not allowed. Confirm your email first, or ask HR to check your employee record.' : 'Check your internet connection and try again.'); }
+      const d = new Date(); const t = pad(d.getHours()) + ':' + pad(d.getMinutes());
+      msg('check', '--good', state === 'in' ? `Signed in at ${t}` : `Signed out at ${t}`, `${esc(me.name)} · ${esc(q.company)}<br>${state === 'in' ? 'Tap Sign out here before you leave.' : 'Have a good evening.'}`, `<button id="hmBack" class="btn" style="justify-content:center;height:46px">Done</button>`);
+      A$('hmBack').onclick = () => home(auth.currentUser);
+    };
+  };
+  auth.onAuthStateChanged(user => { if (!user) loginView(); else if (!user.emailVerified) verifyView(user); else home(user); });
 }
 
 /* ================= Tax centre ================= */
