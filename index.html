@@ -81,6 +81,19 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .nav button.on{background:var(--surface-3);color:var(--ink);font-weight:600}
 .nav button svg{flex:none;opacity:.85}
 .nav .badge{margin-left:auto}
+.bs-feat{margin:8px 0 4px;padding:12px;border-radius:12px;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+.nav .bs-feat button.bs-open{padding:0;background:none;color:var(--accent-ink);font-weight:600;font-size:14px;gap:9px}
+.nav .bs-feat button.bs-open:hover{background:none;color:var(--accent-ink)}
+.bs-feat.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.bs-feat small{display:block;margin:4px 0 10px 27px;color:var(--ink-2);font-size:11.5px;line-height:1.35}
+.nav .bs-feat button.bs-up{justify-content:center;background:var(--primary);color:var(--primary-ink);font-weight:600;font-size:13px;padding:8px 10px}
+.nav .bs-feat button.bs-up:hover{filter:brightness(1.08);background:var(--primary);color:var(--primary-ink)}
+.bs-hero{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 20px;margin-bottom:16px;border-radius:14px;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+.bs-hero .bs-ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--primary);color:var(--primary-ink);flex:none}
+.bs-hero .grow{flex:1;min-width:200px}
+.bs-hero h3{margin:0;font-size:16px;color:var(--ink)}
+.bs-hero p{margin:3px 0 0;font-size:13px;color:var(--ink-2)}
+.bs-hero .acts{display:flex;gap:8px;flex-wrap:wrap}
 .side-foot{border-top:1px solid var(--line);padding:12px;display:flex;align-items:center;gap:10px}
 .avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:12px;flex:none;background:var(--accent-soft);color:var(--accent-ink)}
 .side-foot .who{min-width:0;flex:1}
@@ -337,6 +350,8 @@ img.pv-logo{object-fit:contain;background:none;border-radius:0}
   .minisearch input.in{width:100%}
   .minisearch{flex:1}
   .top .btn .lbl-new{display:none}
+  .top .btn .lbl-up{display:none}
+  .bs-hero .acts{width:100%}.bs-hero .acts .btn{flex:1;justify-content:center}
   .chartbox{height:240px}
 }
 @media (max-width:420px){ .kpis{grid-template-columns:minmax(0,1fr)} }
@@ -452,6 +467,7 @@ html.signed #auth{display:none}
         <kbd>/</kbd>
         <div class="dd" id="searchDD" hidden></div>
       </div>
+      <button class="btn" data-act="upload" id="upTopBtn" title="Upload bank statement"></button>
       <div class="rel"><button class="btn pri" data-act="new-menu" id="newBtn"></button><div class="dd" id="newDD" hidden></div></div>
       <button class="iconbtn" data-act="theme" id="themeBtn" aria-label="Toggle theme"></button>
       <div class="rel"><button class="iconbtn" data-act="bell" id="bellBtn" aria-label="Reminders"></button><div class="dd" id="bellDD" hidden></div></div>
@@ -1226,11 +1242,26 @@ function navBadges(c) {
   const oi = c.invoices.filter(i => invStatus(i) === 'overdue').length;
   return { bank: rv ? `<span class="badge">${rv}</span>` : '', tax: od ? `<span class="badge bad">${od}</span>` : soon ? `<span class="badge warn">${soon}</span>` : '', invoices: oi ? `<span class="badge mute">${oi}</span>` : '' };
 }
+function bsInfo(c) {
+  const ims = c.imports.slice().sort((a, b) => String(a.at).localeCompare(String(b.at))); const last = ims[ims.length - 1];
+  const rv = c.bank.filter(t => t.status === 'review').length; const lastLine = c.bank.map(t => t.date).sort().pop();
+  return { n: ims.length, last, rv, lastLine };
+}
+function bsFeature(c) {
+  const i = bsInfo(c);
+  const sub = i.n ? `${i.n} statement${i.n === 1 ? '' : 's'}${i.lastLine ? ` · up to ${dLabel(i.lastLine)}` : ''}${i.rv ? ` · ${i.rv} to review` : ''}` : 'No statement uploaded yet';
+  return `<div class="bs-feat${route === 'bank' ? ' on' : ''}"><button class="bs-open" data-act="nav" data-r="bank">${ic('bank', 18)}<span>Bank statements</span>${i.rv ? `<span class="badge">${i.rv}</span>` : ''}</button><small>${sub}</small><button class="bs-up" data-act="upload">${ic('upload', 15)}<span>Upload statement</span></button></div>`;
+}
+function bsHero(c) {
+  const i = bsInfo(c);
+  const p = i.n ? `${i.n} statement${i.n === 1 ? '' : 's'} uploaded${i.last ? ` · latest: ${esc(i.last.name)}` : ''}${i.lastLine ? ` · transactions up to ${dLabel(i.lastLine)}` : ''}. Upload each new month’s statement and money in and out is posted for you.` : 'Upload your bank statement (PDF, Excel or CSV). Money in becomes income and money out becomes expenses automatically.';
+  return `<div class="bs-hero"><span class="bs-ic">${ic('bank', 22)}</span><div class="grow"><h3>Bank statements</h3><p>${p}</p></div><div class="acts"><button class="btn pri" data-act="upload">${ic('upload', 15)} Upload statement</button>${i.n ? `<button class="btn" data-act="nav" data-r="bank">View statements${i.rv ? ` · ${i.rv} to review` : ''}</button>` : ''}</div></div>`;
+}
 function renderShell() {
   const c = C(); const b = navBadges(c);
   $('#wsBtn').innerHTML = `<span class="grow"><img class="ak-logo ak-l" src="${AK_LIGHT}" alt="Akanta Books"><img class="ak-logo ak-d" src="${AK_DARK}" alt="Akanta Books"><span class="s">Financial year ${TODAY.slice(0, 4)}</span></span>`;
-  $('#nav').innerHTML = NAV.map(([g, items]) => {
-    const vis = items.filter(([k]) => DB.role !== 'client' || CLIENT_ROUTES.includes(k)); if (!vis.length) return '';
+  $('#nav').innerHTML = bsFeature(c) + NAV.map(([g, items]) => {
+    const vis = items.filter(([k]) => k !== 'bank' && (DB.role !== 'client' || CLIENT_ROUTES.includes(k))); if (!vis.length) return '';
     return `<h6>${g}</h6>` + vis.map(([k, l, icn]) => `<button class="${route === k || (route === 'invoice-edit' && k === 'invoices') ? 'on' : ''}" data-act="nav" data-r="${k}">${ic(icn, 17)}<span>${l}</span>${b[k] || ''}</button>`).join('');
   }).join('');
   const au = window.AUTH && AUTH.user, photo = au && au.photoURL;
@@ -1240,6 +1271,7 @@ function renderShell() {
   $('.menu-btn').innerHTML = ic('menu', 18);
   $('#searchIc').innerHTML = ic('search', 15);
   $('#newBtn').innerHTML = `${ic('plus', 15, 2.2)}<span class="lbl-new">New</span>`;
+  $('#upTopBtn').innerHTML = `${ic('upload', 15)}<span class="lbl-up">Upload bank statement</span>`;
   const dark = isDark(); $('#themeBtn').innerHTML = ic(dark ? 'sun' : 'moon', 17);
   const obs = obligations(c).filter(o => o.state === 'overdue' || o.state === 'soon');
   $('#bellBtn').innerHTML = ic('bell', 17) + (obs.length ? '<span class="dot"></span>' : '');
@@ -1383,7 +1415,8 @@ VIEWS.overview = () => {
         scales: { x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkipPadding: 14 } }, y: { grid: { color: cssv('--line-2') }, border: { display: false }, ticks: { callback: v => short(v) } } } } });
   });
   return `
-  ${ph(`Overview`, `${esc(c.name)} · ${P.label}`, `${seg('ovPeriod', UI.ovPeriod, [['month', 'This month'], ['lastmonth', 'Last month'], ['quarter', 'Quarter'], ['ytd', 'Year to date']])}<button class="btn pri" data-act="upload">${ic('upload', 15)} Upload statement</button>`)}
+  ${ph(`Overview`, `${esc(c.name)} · ${P.label}`, `${seg('ovPeriod', UI.ovPeriod, [['month', 'This month'], ['lastmonth', 'Last month'], ['quarter', 'Quarter'], ['ytd', 'Year to date']])}`)}
+  ${bsHero(c)}
   ${!c.journals.some(j => j.source !== 'opening') ? `<div class="card"><div class="card-h"><div><h3>Welcome to the ${esc(c.name)} books</h3><div class="sub">The books are empty. Four steps to get real figures on this page:</div></div></div><div class="card-b"><div class="list">${[['upload', 'Upload bank statements', 'PDF, Excel or CSV from internet banking. Start with the earliest month you want to track.', 'upload'], ['settings', 'Add company details', 'TIN, address and bank account, so they appear on invoices and reports.', 'nav" data-r="settings'], ['users', 'Add staff', 'Enter each employee once; payroll and PAYE are then worked out every month.', 'nav" data-r="payroll'], ['invoice', 'Create an invoice', 'Bill a customer. VAT and WHT are calculated for you.', 'new-invoice']].map(([icn, t, d, act], i) => `<div class="li"><span class="tag">${i + 1}</span><div class="grow"><b style="font-weight:500">${t}</b><small>${d}</small></div><button class="btn sm ${i ? '' : 'pri'}" data-act="${act}">${ic(icn, 14)} ${t.split(' ')[0]}</button></div>`).join('')}</div></div></div>` : ''}
   ${c.sample ? `<div class="callout"><span class="ic">${ic('info', 18)}</span><div style="flex:1;min-width:0"><b>You're looking at example figures</b><p>These numbers show how the app works. They are not the real accounts of ${esc(c.name)}. When you're ready, clear them and upload your real bank statements.</p></div><button class="btn sm" data-act="start-fresh">Start with real books</button></div>` : ''}
   ${hot.length && !isClient ? `<div class="callout ${hot.some(o => o.state === 'overdue') ? 'bad' : 'warn'}"><span class="ic">${ic('alert', 18)}</span><div style="flex:1;min-width:0"><b>${hot.filter(o => o.state === 'overdue').length ? `${hot.filter(o => o.state === 'overdue').length} remittance overdue` : 'Remittances due soon'}</b><p>${hot.slice(0, 3).map(o => `${o.type} ${o.periodLabel} – ${o.state === 'overdue' ? `overdue since ${dLabel(o.due)}` : `due ${dLabel(o.due)} (${o.days === 0 ? 'today' : o.days + ' day' + (o.days > 1 ? 's' : '')})`}, ${money0(o.amount)}`).join(' · ')}</p></div><button class="btn sm" data-act="nav" data-r="tax">Open tax centre</button></div>` : ''}
