@@ -322,6 +322,33 @@ img{max-width:100%}[hidden]{display:none!important}
   .lp-foot-g>div:first-child{grid-column:1/-1}
   .lp-foot-b{margin-top:32px}
 }
+
+/* ---------- Mobile menu ---------- */
+.lp-burger{position:relative;padding:0;gap:0}
+.lp-burger span{position:absolute;left:50%;width:18px;height:2px;margin-left:-9px;border-radius:2px;background:var(--ink);transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .2s,top .25s}
+.lp-burger span:nth-child(1){top:calc(50% - 6px)}.lp-burger span:nth-child(2){top:calc(50% - 1px)}.lp-burger span:nth-child(3){top:calc(50% + 4px)}
+.lp-menu-open .lp-burger{background:var(--gd);border-color:var(--gd)}
+.lp-menu-open .lp-burger span{background:#fff}
+.lp-menu-open .lp-burger span:nth-child(1){top:calc(50% - 1px);transform:rotate(45deg)}
+.lp-menu-open .lp-burger span:nth-child(2){opacity:0}
+.lp-menu-open .lp-burger span:nth-child(3){top:calc(50% - 1px);transform:rotate(-45deg)}
+@media (max-width:900px){
+  .lp-nav-cta>.lp-btn{display:none}
+  .lp-burger{display:block;width:44px;height:44px;border-radius:14px}
+  .lp-nav-in{grid-template-columns:auto 1fr auto}
+  .lp-mobile{display:none;flex-direction:column;gap:18px;padding:12px 20px 24px;border-top:1px solid var(--line);background:#fff;box-shadow:0 24px 40px -24px rgba(15,26,23,.35);max-height:calc(100dvh - 72px);overflow:auto}
+  .lp-mobile.open{display:flex;animation:lpDrop .22s cubic-bezier(.2,.8,.2,1)}
+  .lp-mlinks{display:flex;flex-direction:column}
+  .lp-mobile .lp-mlinks a{display:flex;align-items:center;justify-content:space-between;padding:15px 2px;font-size:17px;font-weight:600;color:var(--ink);border-bottom:1px solid var(--line)}
+  .lp-mobile .lp-mlinks a svg{color:var(--ink3)}
+  .lp-mbtns{display:flex;flex-direction:column;gap:10px}
+  .lp-mobile .lp-mbtns .lp-btn{width:100%;justify-content:center;margin:0}
+}
+@keyframes lpDrop{from{opacity:0;transform:translateY(-8px)}}
+@media (max-width:600px){
+  .lp-band-art{display:none}
+  .lp-band-in{gap:0}
+}
 </style>
 </head>
 <body>
@@ -463,12 +490,12 @@ function renderLanding() {
   L.innerHTML = `<div class="lp">
   <header class="lp-nav" id="lpNav"><div class="lp-wrap lp-nav-in"><a href="#top" class="lp-logo" aria-label="Akanta Books home"><img class="ak-logo" src="${AK_NAV}" alt="Akanta Books"></a>
     <nav class="lp-links" aria-label="Main"><a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>${LP_CONTACT.email || LP_CONTACT.phone || wa ? '<a href="#contact">Contact</a>' : ''}</nav>
-    <div class="lp-nav-cta">${SIGNED ? '' : '<button class="lp-btn lp-ghost" data-lp="login">Login</button>'}<button class="lp-btn lp-line lp-hide-sm" data-lp="demo">Book a demo</button><button class="lp-btn lp-pri" data-lp="signup">Get started<span class="lp-free"> free</span></button><button class="lp-burger" data-lp="menu" aria-label="Menu">${ic('menu', 20)}</button></div></div>
-    <div class="lp-mobile" id="lpMob"><a href="#features" data-lp="close">Features</a><a href="#how" data-lp="close">How it works</a><a href="#pricing" data-lp="close">Pricing</a><a href="#faq" data-lp="close">FAQ</a><button class="lp-btn lp-line" data-lp="demo">Book a demo</button>${SIGNED ? '' : '<button class="lp-btn lp-ghost" data-lp="login">Login</button>'}</div></header>
+    <div class="lp-nav-cta">${SIGNED ? '' : '<button class="lp-btn lp-ghost" data-lp="login">Login</button>'}<button class="lp-btn lp-line lp-hide-sm" data-lp="demo">Book a demo</button><button class="lp-btn lp-pri" data-lp="signup">Get started free</button><button class="lp-burger" data-lp="menu" aria-label="Open menu" aria-expanded="false" aria-controls="lpMob"><span></span><span></span><span></span></button></div></div>
+    <div class="lp-mobile" id="lpMob"><nav class="lp-mlinks" aria-label="Mobile">${[['#features', 'Features'], ['#how', 'How it works'], ['#pricing', 'Pricing'], ['#faq', 'FAQ']].map(([hr, t]) => `<a href="${hr}" data-lp="close">${t}${ic('chevr', 16)}</a>`).join('')}</nav><div class="lp-mbtns"><button class="lp-btn lp-pri lp-lg" data-lp="signup">Get started free</button><button class="lp-btn lp-line lp-lg" data-lp="demo">Book a demo</button>${SIGNED ? '' : '<button class="lp-btn lp-ghost lp-lg" data-lp="login">Login</button>'}</div></div></header>
   <main id="top">
   <section class="lp-hero"><div class="lp-wrap lp-hero-in">
     <div class="lp-hero-txt lp-rise">
-      <h1>Your books, tax, payroll and HR. <span>In one place.</span></h1>
+      <h1>Your books, tax,<br> payroll and HR. <span>In one place.</span></h1>
       <p>Upload your bank statement and Akanta Books does the bookkeeping, keeps you ahead of NRS deadlines, runs payroll with PAYE and pension, and manages your team, right down to QR sign-in at the office.</p>
       <div class="lp-cta"><button class="lp-btn lp-pri lp-lg" data-lp="signup">Get started free ${ic('chevr', 16)}</button><button class="lp-btn lp-line lp-lg" data-lp="demo">Book a demo</button></div>
       <ul class="lp-ticks"><li>${ic('check', 15)} Free during early access</li><li>${ic('check', 15)} No card needed</li><li>${ic('check', 15)} Works on phone and laptop</li></ul></div>
@@ -511,11 +538,12 @@ function renderLanding() {
   lpBind(); window.scrollTo(0, 0);
 }
 function lpPanel([k, l, h, d, bl]) { return `<div class="lp-panel-txt"><h3>${h}</h3><p>${d}</p><ul class="lp-ticks">${bl.map(b => `<li>${ic('check', 15)} ${b}</li>`).join('')}</ul><button class="lp-btn lp-pri" data-lp="signup">Try ${l.toLowerCase()} free ${ic('chevr', 15)}</button></div><div class="lp-panel-art" aria-hidden="true">${lpMock(k)}</div>`; }
+function lpMenu(on) { const m = A$('lpMob'), n = A$('lpNav'), b = n && n.querySelector('.lp-burger'); if (!m) return; m.classList.toggle('open', on); n.classList.toggle('lp-menu-open', on); if (b) { b.setAttribute('aria-expanded', on); b.setAttribute('aria-label', on ? 'Close menu' : 'Open menu'); } }
 function lpBind() {
   const L = A$('landing');
   L.querySelectorAll('[data-lp]').forEach(b => b.onclick = ev => { const a = b.dataset.lp;
-    if (a === 'login') { ev.preventDefault(); lpLeave(SIGNED ? 'open' : 'signin'); } else if (a === 'signup') { ev.preventDefault(); lpLeave('signup'); } else if (a === 'demo') { ev.preventDefault(); A$('lpMob').classList.remove('open'); lpDemo(); }
-    else if (a === 'menu') A$('lpMob').classList.toggle('open'); else if (a === 'close') A$('lpMob').classList.remove('open'); });
+    if (a === 'login') { ev.preventDefault(); lpLeave(SIGNED ? 'open' : 'signin'); } else if (a === 'signup') { ev.preventDefault(); lpLeave('signup'); } else if (a === 'demo') { ev.preventDefault(); lpMenu(false); lpDemo(); }
+    else if (a === 'menu') lpMenu(!A$('lpMob').classList.contains('open')); else if (a === 'close') lpMenu(false); });
   L.querySelectorAll('[data-lptab]').forEach(b => b.onclick = () => { L.querySelectorAll('[data-lptab]').forEach(x => x.classList.toggle('on', x === b)); const p = A$('lpPanel'); p.classList.remove('lp-in'); p.innerHTML = lpPanel(LP_TABS.find(t => t[0] === b.dataset.lptab)); void p.offsetWidth; p.classList.add('lp-in'); p.querySelectorAll('[data-lp]').forEach(x => x.onclick = () => lpLeave('signup')); });
   const nav = A$('lpNav'); const onS = () => nav.classList.toggle('lp-scrolled', window.scrollY > 8); window.addEventListener('scroll', onS, { passive: true }); onS();
   const els = L.querySelectorAll('.lp-rise'); if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('lp-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }); els.forEach(e => io.observe(e)); } else els.forEach(e => e.classList.add('lp-in'));
