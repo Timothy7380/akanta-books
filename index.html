@@ -349,6 +349,18 @@ img{max-width:100%}[hidden]{display:none!important}
   .lp-band-art{display:none}
   .lp-band-in{gap:0}
 }
+
+/* ---------- Calmer, more professional finish ---------- */
+.lp-hero{background:#fbfcfb}
+.lp-panel{background:#f6f8f7;border-color:var(--line)}
+.lp-final-in{background:var(--gd)}
+.lp-float,.lp-cols i{animation:none}
+.lp-rise,.lp-rise.lp-in{opacity:1;transform:none;transition:none}
+.lp-feat:hover,.lp-who-c:hover{transform:none;box-shadow:none;border-color:var(--line)}
+.lp-btn:active{transform:none}
+.lp-burger,.lp-menu-open .lp-burger{border:0;background:transparent;border-radius:0;box-shadow:none}
+.lp-menu-open .lp-burger span{background:var(--ink)}
+@media (max-width:900px){.lp-burger{width:40px;height:40px;margin-right:-8px}}
 </style>
 </head>
 <body>
@@ -515,10 +527,7 @@ function renderLanding() {
     <div class="lp-grid">${LP_FEATURES.map(([i, t, d]) => `<div class="lp-feat lp-rise"><span class="lp-ico">${ic(i, 20)}</span><h3>${t}</h3><p>${d}</p></div>`).join('')}</div></div></section>
   <section class="lp-sec" id="how"><div class="lp-wrap"><div class="lp-head lp-rise"><h2>How it works</h2></div>
     <div class="lp-steps">${[['Create your free account', 'Sign up with your email or Google and add your company name. Add your logo and business details when you’re ready.'], ['Upload your bank statement', 'Drop in your statement from internet banking. Akanta posts every line and builds your income statement, cash flow and tax figures.'], ['Run your business from one place', 'Send invoices, run payroll, track tax deadlines and manage your team. Your accountant can join to review.']].map(([t, d], i) => `<div class="lp-step lp-rise"><span>${i + 1}</span><h3>${t}</h3><p>${d}</p></div>`).join('')}</div></div></section>
-  <section class="lp-band"><div class="lp-wrap lp-band-in"><div class="lp-rise"><h2>Sign in at the office. Not from home.</h2><p>Print your office QR code and put it at the entrance. Staff scan it, log in with their work email, and tap Sign in when they arrive and Sign out when they leave. Their phone’s location is checked every time, and lateness, overtime and absences flow straight into payroll.</p>
-      <ul class="lp-ticks lp-ticks-d"><li>${ic('check', 15)} Works only within your office’s distance</li><li>${ic('check', 15)} Each person sees only their own attendance</li><li>${ic('check', 15)} Overtime and absences feed payroll</li></ul><button class="lp-btn lp-pri-l lp-lg" data-lp="signup">Set up attendance ${ic('chevr', 16)}</button></div>
-    <div class="lp-band-art lp-rise" aria-hidden="true"><div class="lp-qr">${Array.from({ length: 121 }, (_, i) => { const x = i % 11, y = Math.floor(i / 11); const fin = (x < 3 && y < 3) || (x > 7 && y < 3) || (x < 3 && y > 7); const on = fin ? !(x % 10 === 1 && y % 10 === 1) && !((x === 1 && y === 1) || (x === 9 && y === 1) || (x === 1 && y === 9)) : ((x * 7 + y * 13 + x * y) % 3 === 0); return `<i class="${on ? 'on' : ''}"></i>`; }).join('')}</div>
-      <div class="lp-phone lp-phone-b"><div class="lp-phone-in"><small>Miracle Okafor</small><b>17:05</b><span class="lp-ok">${ic('check', 14)} Signed out</span><em>On-site · Lekki office</em></div></div></div></div></section>
+  
   <section class="lp-sec"><div class="lp-wrap"><div class="lp-head lp-rise"><h2>Made for the people who keep the business running.</h2></div>
     <div class="lp-who">${[['briefcase', 'Business owners', 'See profit, cash and what you owe in tax without waiting for month-end. Send invoices and pay staff from the same place.'], ['book', 'Accountants & firms', 'Manage several client companies, review bank lines, lock periods, and produce reports and tax schedules for each.'], ['users', 'HR & admin teams', 'Run attendance, leave, reviews, recruitment and exits, with payroll and documents already connected.']].map(([i, t, d]) => `<div class="lp-who-c lp-rise"><span class="lp-ico">${ic(i, 20)}</span><h3>${t}</h3><p>${d}</p></div>`).join('')}</div></div></section>
   <section class="lp-sec lp-alt" id="pricing"><div class="lp-wrap"><div class="lp-head lp-rise"><h2>Free during early access.</h2><p>Use every feature at no cost while Akanta Books is in early access. If paid plans are introduced, you’ll be told in advance, before anything is charged.</p></div>
