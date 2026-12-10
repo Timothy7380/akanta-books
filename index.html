@@ -349,6 +349,78 @@ img{max-width:100%}[hidden]{display:none!important}
   .lp-band-art{display:none}
   .lp-band-in{gap:0}
 }
+
+/* ---------- Phone look: dark hero, floating nav, lime accents, soft tiles ---------- */
+.lp-logo img.lp-logo-d{display:none}
+@media (max-width:600px){
+  .lp{--lime:#c8f26b;--lime2:#b6e852;background:#fff}
+  /* floating dark nav */
+  .lp-nav{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border:0;padding:10px 12px 0}
+  .lp-nav.lp-scrolled{border:0}
+  .lp-nav .lp-wrap.lp-nav-in{width:auto;height:60px;padding:0 8px 0 16px;background:rgba(12,20,17,.86);backdrop-filter:saturate(1.4) blur(16px);-webkit-backdrop-filter:saturate(1.4) blur(16px);border:1px solid rgba(255,255,255,.08);border-radius:20px;box-shadow:0 12px 30px -18px rgba(0,0,0,.6)}
+  .lp-logo img.lp-logo-l{display:none}.lp-logo img.lp-logo-d{display:block;height:20px;width:auto;max-width:none}
+  .lp-burger{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+  .lp-burger span{background:#fff}
+  .lp-menu-open .lp-burger{background:var(--lime);border-color:var(--lime)}
+  .lp-menu-open .lp-burger span{background:#0c1411}
+  .lp-mobile{margin-top:8px;border-radius:20px;background:rgba(12,20,17,.96);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.08);box-shadow:0 24px 50px -20px rgba(0,0,0,.6);padding:8px 18px 20px}
+  .lp-mobile .lp-mlinks a{color:#fff;border-bottom-color:rgba(255,255,255,.08)}
+  .lp-mobile .lp-mlinks a svg{color:var(--lime)}
+  .lp-mobile .lp-mbtns .lp-pri{background:var(--lime);color:#0c1411}
+  .lp-mobile .lp-mbtns .lp-line{background:transparent;color:#fff;border-color:rgba(255,255,255,.25)}
+  .lp-mobile .lp-mbtns .lp-ghost{color:#cfdcd6}
+  /* dark hero with faint grid, fading into the light page */
+  .lp-hero{margin-top:-82px;padding:116px 0 36px;color:#e8f1ed;
+    background:
+      linear-gradient(180deg,rgba(255,255,255,0) 72%,#fff 100%),
+      linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px) 0 0/44px 44px,
+      linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px) 0 0/44px 44px,
+      radial-gradient(90% 55% at 100% 40%,rgba(47,191,135,.35),transparent 70%),
+      linear-gradient(180deg,#07100d 0%,#0d1f19 55%,#1d4636 78%,#e9f2ee 100%)}
+  .lp-hero h1{color:#fff;font-weight:500;letter-spacing:-.035em;font-size:40px;line-height:1.06}
+  .lp-hero h1 span{color:var(--lime)}
+  .lp-hero-txt>p{color:#aebfb7}
+  .lp-ticks{color:#c7d6cf}.lp-ticks svg{color:var(--lime)}
+  .lp-hero .lp-cta{gap:10px}
+  .lp-hero .lp-pri{background:var(--lime);color:#0c1411}
+  .lp-hero .lp-pri svg{width:26px;height:26px;padding:6px;border-radius:50%;background:#0c1411;color:var(--lime);margin-right:-10px}
+  .lp-hero .lp-line{background:rgba(255,255,255,.04);color:#fff;border-color:rgba(255,255,255,.28)}
+  .lp-win{border:0;box-shadow:0 30px 60px -24px rgba(0,0,0,.55)}
+  .lp-hero .lp-win,.lp-hero .lp-float{color:var(--ink)}
+  /* trust strip as quiet stats row */
+  .lp-strip{border:0;background:#fff}
+  .lp-strip-in{grid-template-columns:1fr 1fr;gap:0;padding-top:8px;padding-bottom:8px}
+  .lp-strip-in div{flex-direction:column;align-items:flex-start;gap:8px;padding:16px 14px 16px 0;font-size:13px;line-height:1.35;border-bottom:1px solid #eef1ef}
+  .lp-strip-in div:nth-child(odd){border-right:1px solid #eef1ef}
+  .lp-strip-in div:nth-child(even){padding-left:16px}
+  .lp-strip-in div:nth-child(n+3){border-bottom:0}
+  /* headings: light weight, left aligned */
+  .lp-sec,.lp-alt{background:#fff}
+  .lp-head{text-align:left;margin-left:0}
+  .lp-head h2{font-weight:500;letter-spacing:-.035em;font-size:31px;line-height:1.1}
+  .lp-head p{color:#5d6763}
+  /* primary actions in lime */
+  .lp-pri,.lp-pri-l,.lp-price-l .lp-pri{background:var(--lime);color:#0c1411}
+  .lp-pri:hover,.lp-pri-l:hover{background:var(--lime2)}
+  .lp-tabs button.on{background:#0c1411;border-color:#0c1411;color:#fff}
+  /* soft tiles */
+  .lp-panel{background:#f2f4f1;border:0;border-radius:24px}
+  .lp-feat,.lp-who-c,.lp-step{background:#f2f4f1;border:0;border-radius:22px}
+  .lp-feat:hover,.lp-who-c:hover{transform:none;box-shadow:none}
+  .lp-feat .lp-ico,.lp-who-c .lp-ico{background:#fff;color:#0f1a17;border-radius:12px}
+  .lp-feat h3,.lp-who-c h3,.lp-step h3{font-weight:600}
+  .lp-step>span{background:var(--lime);color:#0c1411}
+  /* dark bands keep lime accents */
+  .lp-band{background:radial-gradient(80% 60% at 100% 100%,rgba(47,191,135,.28),transparent 70%),#0b1511}
+  .lp-band h2,.lp-final h2{font-weight:500;letter-spacing:-.03em}
+  .lp-eyebrow-d,.lp-ticks-d svg{color:var(--lime)}
+  .lp-price{border:0;background:#f2f4f1;box-shadow:none}
+  .lp-amt{font-weight:500}
+  .lp-tag{color:var(--lime)}
+  .lp-final-in{background:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px) 0 0/40px 40px,radial-gradient(70% 90% at 100% 0%,rgba(47,191,135,.4),transparent 60%),#0b1511}
+  .lp-faq summary span{background:#f2f4f1}
+  .lp-faq details[open] summary span{background:var(--lime);color:#0c1411}
+}
 </style>
 </head>
 <body>
@@ -488,7 +560,7 @@ function renderLanding() {
     const L = A$('landing'); const tab = LP_TABS[0];
   const wa = LP_CONTACT.whatsapp ? `https://wa.me/${LP_CONTACT.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent('Hello Akanta Books, I would like to know more.')}` : '';
   L.innerHTML = `<div class="lp">
-  <header class="lp-nav" id="lpNav"><div class="lp-wrap lp-nav-in"><a href="#top" class="lp-logo" aria-label="Akanta Books home"><img class="ak-logo" src="${AK_NAV}" alt="Akanta Books"></a>
+  <header class="lp-nav" id="lpNav"><div class="lp-wrap lp-nav-in"><a href="#top" class="lp-logo" aria-label="Akanta Books home"><img class="ak-logo lp-logo-l" src="${AK_NAV}" alt="Akanta Books"><img class="ak-logo lp-logo-d" src="${AK_DARK}" alt="" aria-hidden="true"></a>
     <nav class="lp-links" aria-label="Main"><a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>${LP_CONTACT.email || LP_CONTACT.phone || wa ? '<a href="#contact">Contact</a>' : ''}</nav>
     <div class="lp-nav-cta">${SIGNED ? '' : '<button class="lp-btn lp-ghost" data-lp="login">Login</button>'}<button class="lp-btn lp-line lp-hide-sm" data-lp="demo">Book a demo</button><button class="lp-btn lp-pri" data-lp="signup">Get started free</button><button class="lp-burger" data-lp="menu" aria-label="Open menu" aria-expanded="false" aria-controls="lpMob"><span></span><span></span><span></span></button></div></div>
     <div class="lp-mobile" id="lpMob"><nav class="lp-mlinks" aria-label="Mobile">${[['#features', 'Features'], ['#how', 'How it works'], ['#pricing', 'Pricing'], ['#faq', 'FAQ']].map(([hr, t]) => `<a href="${hr}" data-lp="close">${t}${ic('chevr', 16)}</a>`).join('')}</nav><div class="lp-mbtns"><button class="lp-btn lp-pri lp-lg" data-lp="signup">Get started free</button><button class="lp-btn lp-line lp-lg" data-lp="demo">Book a demo</button>${SIGNED ? '' : '<button class="lp-btn lp-ghost lp-lg" data-lp="login">Login</button>'}</div></div></header>
