@@ -252,6 +252,76 @@ img{max-width:100%}[hidden]{display:none!important}
   .lp-foot-g{grid-template-columns:1fr}
 }
 
+
+/* ---------- Phone layout polish ---------- */
+@media (max-width:600px){
+  .lp-wrap,.lp-nav .lp-wrap{padding:0 20px}
+  .lp-sec,.lp-band{padding:56px 0}
+  .lp-head{margin-bottom:28px}
+  .lp-head h2{font-size:28px}
+  .lp-head p{font-size:15.5px;margin-top:10px}
+  /* hero */
+  .lp-hero{padding:28px 0 32px}
+  .lp-hero h1{font-size:36px}
+  .lp-hero h1 span{display:block}
+  .lp-hero-txt>p{margin:16px 0 22px}
+  .lp-ticks{gap:8px 18px;font-size:13.5px}
+  .lp-hero-art{padding:24px 0 8px}
+  .lp-win-bar span{display:none}
+  .lp-win-body{padding:14px}
+  .lp-kpis{gap:8px}.lp-kpis div{padding:10px}.lp-kpis b{font-size:16px}
+  .lp-chart{padding:12px}.lp-cols{height:96px;gap:5px}
+  .lp-phone,.lp-f1{display:none}
+  .lp-f2{right:10px;top:4px;padding:9px 12px;font-size:12.5px}
+  .lp-f2>svg{width:26px;height:26px;padding:6px}
+  /* trust strip */
+  .lp-strip-in{gap:12px;padding-top:20px;padding-bottom:20px}
+  .lp-strip-in div{font-size:13.5px}
+  /* feature tabs: one swipeable row */
+  .lp-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;width:auto;max-width:none;margin:0 -20px 20px;padding:6px 20px;border:0;border-radius:0;background:transparent;justify-content:flex-start;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .lp-tabs::-webkit-scrollbar{display:none}
+  .lp-tabs button{flex:none;background:#fff;border:1px solid var(--line);padding:9px 15px;font-size:13.5px}
+  .lp-tabs button.on{border-color:var(--gd)}
+  .lp-panel{padding:22px 18px;gap:24px}
+  .lp-panel-txt h3{font-size:22px}
+  .lp-panel-txt p{font-size:15px}
+  .lp-panel-txt .lp-btn{width:100%;justify-content:center}
+  .lpm-card{padding:16px;font-size:12.5px}
+  /* cards: icon + title on one line, text below */
+  .lp-grid,.lp-who,.lp-steps{gap:12px}
+  .lp-feat,.lp-who-c,.lp-step{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center;padding:18px;border-radius:18px}
+  .lp-feat .lp-ico,.lp-who-c .lp-ico{margin:0;width:40px;height:40px}
+  .lp-step>span{margin:0;width:36px;height:36px;font-size:15px}
+  .lp-feat h3,.lp-who-c h3,.lp-step h3{font-size:16.5px;line-height:1.25}
+  .lp-feat p,.lp-who-c p,.lp-step p{grid-column:1/-1;margin-top:10px;font-size:14px}
+  /* QR band */
+  .lp-band h2{font-size:28px}.lp-band p{font-size:15.5px}
+  .lp-band .lp-btn{width:100%;justify-content:center}
+  .lp-band-in{gap:36px}
+  .lp-band-art{height:230px}
+  .lp-qr{width:170px;height:170px;padding:14px;top:10px;left:0}
+  .lp-phone-b{display:block;width:130px;height:186px;right:0;bottom:0}
+  /* pricing */
+  .lp-price{border-radius:22px}
+  .lp-price-l,.lp-price-r{padding:24px 20px}
+  .lp-price-l{align-items:stretch}
+  .lp-price-l .lp-btn{justify-content:center}
+  .lp-amt{font-size:48px}
+  .lp-price-r{font-size:14.5px;gap:12px}
+  /* faq */
+  .lp-faq summary{font-size:15.5px;padding:16px 0}
+  .lp-faq details p{font-size:14.5px}
+  /* final call to action: keep off the screen edges */
+  .lp-final{padding:0 20px 64px}
+  .lp-final .lp-final-in{width:100%;padding:40px 22px;border-radius:24px}
+  .lp-final h2{font-size:26px}
+  .lp-final p{font-size:15px;margin:10px 0 22px}
+  /* footer */
+  .lp-foot{padding:48px 0 24px}
+  .lp-foot-g{grid-template-columns:1fr 1fr;gap:28px 20px}
+  .lp-foot-g>div:first-child{grid-column:1/-1}
+  .lp-foot-b{margin-top:32px}
+}
 </style>
 </head>
 <body>
