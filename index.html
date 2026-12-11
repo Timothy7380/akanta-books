@@ -641,6 +641,15 @@ function lpBind() {
   const els = L.querySelectorAll('.lp-rise'); if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('lp-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }); els.forEach(e => io.observe(e)); } else els.forEach(e => e.classList.add('lp-in'));
 }
 function lpLeave(mode) { location.href = APP_URL + (mode === 'signup' ? '#signup' : (mode === 'open' ? '' : '#login')); }
+/* Email alert for each demo request (FormSubmit relays it to both inboxes) */
+const LEAD_NOTIFY = { to: 'support@akantabooks.com', cc: 'akantabooks@gmail.com' };
+function lpNotify(d) {
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return Promise.resolve();
+  return withTimeout(fetch('https://formsubmit.co/ajax/' + LEAD_NOTIFY.to, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ _subject: 'New demo request: ' + d.name + ' (' + d.company + ')', _cc: LEAD_NOTIFY.cc, _template: 'table', _captcha: 'false', _replyto: d.email,
+      Name: d.name, Company: d.company, Email: d.email, 'Phone / WhatsApp': d.phone || '-', 'Number of staff': d.size, 'Interested in': d.interest, Message: d.msg || '-' }) })
+    .then(r => { if (!r.ok) throw new Error('notify ' + r.status); return r.json(); }), 15000);
+}
 function lpDemo() {
   const M = A$('lpModal'); M.hidden = false; document.body.style.overflow = 'hidden';
   const close = () => { M.hidden = true; M.innerHTML = ''; document.body.style.overflow = ''; };
@@ -655,7 +664,8 @@ function lpDemo() {
     const err = t => A$('ldErr').textContent = t; if (!d.name || !d.company) return err('Enter your name and company.'); if (!/^\S+@\S+\.\S+$/.test(d.email)) return err('Enter a valid email address.');
     if (Object.values(d).some(x => x.length > 1000)) return err('That message is too long.');
     const b = A$('ldGo'); b.disabled = true; b.textContent = 'Sending…';
-    try { const db = await lpDb(); await withTimeout(db.collection('leads').add({ ...d, at: firebase.firestore.FieldValue.serverTimestamp(), src: 'landing' }), 15000);
+    try { const saved = lpDb().then(db => withTimeout(db.collection('leads').add({ ...d, at: firebase.firestore.FieldValue.serverTimestamp(), src: 'landing' }), 15000));
+      const mailed = lpNotify(d); const res = await Promise.allSettled([saved, mailed]); if (res.every(r => r.status === 'rejected')) throw res[0].reason;
       M.querySelector('.lp-modal-c').innerHTML = `<button class="lp-x" data-x="1" aria-label="Close">${ic('x', 18)}</button><div style="text-align:center;padding:10px 0"><span class="lp-done">${ic('check', 30, 2.4)}</span><h3>Thanks, ${esc(d.name.split(' ')[0])}!</h3><p class="lp-mute">Your request is in. We’ll contact you at ${esc(d.email)}${d.phone ? ' or ' + esc(d.phone) : ''} to arrange your demo.</p><button class="lp-btn lp-pri" data-lp2="signup" style="margin-top:8px">Meanwhile, start free</button></div>`;
       M.querySelectorAll('[data-x]').forEach(x => x.onclick = close); M.querySelector('[data-lp2]').onclick = () => { close(); lpLeave('signup'); };
     } catch (e) { console.warn(e); b.disabled = false; b.textContent = 'Request a demo'; err('Couldn’t send your request. Check your internet connection and try again.'); } };
