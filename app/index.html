@@ -3936,7 +3936,7 @@ function bootApp() {
 /* ================= Accounts: sign up, sign in, Google, password reset, cloud sync ================= */
 const FB_CFG = {
   apiKey: 'AIzaSyBY1fvZ8IlhOzqhqmOpEMEH4ZRguW-dX8I',
-  authDomain: 'akanta-books.firebaseapp.com',
+  authDomain: location.hostname === 'akantabooks.com' ? 'akantabooks.com' : 'akanta-books.firebaseapp.com', // self-hosted helper at /__/auth so Safari/iPhone sign-in works
   projectId: 'akanta-books',
   storageBucket: 'akanta-books.firebasestorage.app',
   messagingSenderId: '454190010983',
