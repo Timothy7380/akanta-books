@@ -367,6 +367,71 @@ img{max-width:100%}[hidden]{display:none!important}
 .lp-burger,.lp-menu-open .lp-burger{border:0;background:transparent;border-radius:0;box-shadow:none}
 .lp-menu-open .lp-burger span{background:var(--ink)}
 @media (max-width:900px){.lp-burger{width:40px;height:40px;margin-right:-8px}}
+
+/* ---------- Device mockups (laptop + phone) ---------- */
+.lp-devices{container-type:inline-size;position:relative;padding:0 0 4% 0}
+.lp-devices *{box-sizing:border-box}
+.lp-mac{width:82cqw;margin-left:6cqw;position:relative;filter:drop-shadow(0 4cqw 5cqw rgba(15,26,23,.22))}
+.lp-mac-lid{position:relative;background:#0d0f0f;border-radius:2.6cqw 2.6cqw .6cqw .6cqw;padding:2.2cqw 2.2cqw 2.4cqw;border:.35cqw solid #2a2e2d}
+.lp-mac-cam{position:absolute;top:.8cqw;left:50%;width:.8cqw;height:.8cqw;margin-left:-.4cqw;border-radius:50%;background:#262a2a;box-shadow:inset 0 0 0 .2cqw #3a3f3e}
+.lp-mac-scr{aspect-ratio:16/10;border-radius:.6cqw;overflow:hidden;background:#eef0f3}
+.lp-mac-base{position:relative;height:2.2cqw;margin:0 -6cqw;background:linear-gradient(#e3e6e8,#c4c8cb 60%,#a9adb0);border-radius:0 0 3cqw 3cqw;box-shadow:inset 0 .3cqw .3cqw rgba(255,255,255,.7)}
+.lp-mac-base i{position:absolute;left:50%;top:0;width:14cqw;height:.9cqw;margin-left:-7cqw;background:#b9bdc0;border-radius:0 0 1cqw 1cqw}
+.lp-app{display:flex;height:100%;font-size:1.05cqw;color:#111318;line-height:1.3}
+.lp-app-side{width:15.5cqw;background:#101513;color:#c9d4cf;padding:1.6cqw 1.1cqw;display:flex;flex-direction:column;gap:1.6cqw}
+.lp-app-side img{height:1.6cqw;width:auto;max-width:none;display:block}
+.lp-app-side nav{display:flex;flex-direction:column;gap:.35cqw}
+.lp-app-side nav span{display:flex;align-items:center;gap:.7cqw;padding:.55cqw .7cqw;border-radius:.6cqw;font-size:.95cqw;white-space:nowrap}
+.lp-app-side nav span svg{width:1.15cqw;height:1.15cqw;flex:none}
+.lp-app-side nav span.on{background:rgba(255,255,255,.1);color:#fff}
+.lp-app-main{flex:1;min-width:0;padding:1.5cqw 1.7cqw;display:flex;flex-direction:column;gap:1.2cqw}
+.lp-app-top{display:flex;justify-content:space-between;align-items:center}
+.lp-app-top small{display:block;color:#878d99;font-size:.85cqw}
+.lp-app-top b{font-size:1.7cqw;letter-spacing:-.02em}
+.lp-app-top>span{display:inline-flex;align-items:center;gap:.5cqw;background:#121418;color:#fff;border-radius:.7cqw;padding:.6cqw 1cqw;font-size:.9cqw;font-weight:600}
+.lp-app-top>span svg{width:1cqw;height:1cqw}
+.lp-app-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:.9cqw}
+.lp-app-kpis>div{background:#fff;border-radius:.9cqw;padding:.9cqw 1cqw;box-shadow:0 0 0 .08cqw #e3e6eb}
+.lp-app-kpis small{display:block;color:#878d99;font-size:.85cqw}
+.lp-app-kpis b{display:block;font-size:1.65cqw;letter-spacing:-.02em;margin:.2cqw 0}
+.lp-app-kpis em{font-style:normal;color:#878d99;font-size:.8cqw}
+.lp-app-row{flex:1;min-height:0;display:grid;grid-template-columns:1.7fr 1fr;gap:.9cqw}
+.lp-app-chart,.lp-app-tax{background:#fff;border-radius:.9cqw;padding:1cqw 1.1cqw;box-shadow:0 0 0 .08cqw #e3e6eb;min-height:0;display:flex;flex-direction:column}
+.lp-app-h{display:flex;justify-content:space-between;align-items:center}
+.lp-app-h small{color:#878d99;font-size:.8cqw;display:flex;align-items:center;gap:.4cqw}
+.lp-app-h small i{width:.7cqw;height:.7cqw;border-radius:.2cqw;background:#2fbf87;display:inline-block}.lp-app-h small i.p{background:#f19bb0;margin-left:.6cqw}
+.lp-app-bars{flex:1;display:flex;align-items:flex-end;gap:.6cqw;margin-top:.8cqw;min-height:0}
+.lp-app-bars span{flex:1;height:100%;display:flex;align-items:flex-end;gap:.2cqw}
+.lp-app-bars i,.lp-iph-chart i{flex:1;background:#2fbf87;border-radius:.3cqw .3cqw 0 0}
+.lp-app-bars i.o,.lp-iph-chart i.o{background:#f19bb0}
+.lp-app-months{display:flex;gap:.6cqw;margin-top:.4cqw}.lp-app-months span{flex:1;text-align:center;color:#a0a6b0;font-size:.75cqw}
+.lp-app-tax{gap:.7cqw}
+.lp-app-tax>div{display:flex;justify-content:space-between;align-items:center;gap:.6cqw;padding:.6cqw 0;border-top:.08cqw solid #eef0f3}
+.lp-app-tax span{font-size:.9cqw}.lp-app-tax span small{display:block;color:#878d99;font-size:.8cqw}
+.lp-app-tax em{font-style:normal;font-size:.75cqw;font-weight:600;padding:.25cqw .6cqw;border-radius:2cqw;white-space:nowrap}
+.lp-app-tax em.w{background:#fdf2df;color:#a96300}.lp-app-tax em.g{background:#e5f5ee;color:#11805b}
+/* phone */
+.lp-iph{position:absolute;right:0;bottom:0;width:27cqw;aspect-ratio:9/19.3;background:#0d0f0f;border-radius:4.6cqw;padding:1.05cqw;border:.35cqw solid #2a2e2d;box-shadow:0 4cqw 6cqw -1.5cqw rgba(15,26,23,.45)}
+.lp-iph-scr{position:relative;height:100%;border-radius:3.6cqw;overflow:hidden;background:#f4f6f5;padding:1.6cqw 1.7cqw 0;display:flex;flex-direction:column;gap:1.25cqw;font-size:1.05cqw;color:#111318;line-height:1.3}
+.lp-iph-island{position:absolute;top:1cqw;left:50%;width:7.6cqw;height:2.1cqw;margin-left:-3.8cqw;background:#0d0f0f;border-radius:2cqw}
+.lp-iph-status{display:flex;justify-content:space-between;align-items:center;padding:0 1cqw;height:2.2cqw;font-size:1.05cqw}
+.lp-iph-status span{display:flex;gap:.3cqw}.lp-iph-status span i{width:.5cqw;height:.9cqw;background:#111318;border-radius:.15cqw}.lp-iph-status span i:nth-child(1){height:.5cqw;align-self:flex-end}.lp-iph-status span i:nth-child(2){height:.7cqw;align-self:flex-end}
+.lp-iph-head small{display:block;color:#878d99;font-size:.95cqw}.lp-iph-head b{font-size:2cqw;letter-spacing:-.02em}
+.lp-iph-cash{background:linear-gradient(140deg,#0f1a17,#1d4636);color:#fff;border-radius:2cqw;padding:1.5cqw 1.6cqw}
+.lp-iph-cash small{display:block;color:#a9c3b8;font-size:.95cqw}.lp-iph-cash b{display:block;font-size:2.6cqw;letter-spacing:-.03em;margin:.3cqw 0}
+.lp-iph-cash em{font-style:normal;font-size:.85cqw;color:#8fe0bd;display:flex;align-items:center;gap:.35cqw}.lp-iph-cash em svg{width:.9cqw;height:.9cqw}
+.lp-iph-two{display:grid;grid-template-columns:1fr 1fr;gap:.9cqw}
+.lp-iph-two>div,.lp-iph-chart,.lp-iph-vat{background:#fff;border-radius:1.5cqw;padding:1cqw 1.1cqw;box-shadow:0 0 0 .08cqw #e3e6eb}
+.lp-iph-two small,.lp-iph-chart small{display:block;color:#878d99;font-size:.85cqw}.lp-iph-two b{font-size:1.45cqw}
+.lp-iph-chart>div{display:flex;align-items:flex-end;gap:.6cqw;height:7cqw;margin-top:.6cqw}
+.lp-iph-chart span{flex:1;height:100%;display:flex;align-items:flex-end;gap:.2cqw}
+.lp-iph-vat{display:flex;align-items:center;gap:.8cqw}
+.lp-iph-vat>svg{flex:none;width:2.4cqw;height:2.4cqw;padding:.55cqw;border-radius:.7cqw;background:#fdf2df;color:#a96300}
+.lp-iph-vat b{display:block;font-size:.95cqw}.lp-iph-vat small{color:#878d99;font-size:.8cqw}
+.lp-iph-tabs{margin:auto -1.7cqw 0;display:flex;justify-content:space-around;padding:1.1cqw 1cqw 1.8cqw;background:#fff;border-top:.08cqw solid #e3e6eb}
+.lp-iph-tabs span{color:#a0a6b0;display:grid}.lp-iph-tabs span.on{color:#13865c}.lp-iph-tabs svg{width:1.5cqw;height:1.5cqw}
+.lp-devices .lp-f1{left:-2cqw;bottom:14cqw;top:auto}
+@media (max-width:600px){.lp-devices{padding:8px 0 0}.lp-devices .lp-f1{display:none}.lp-devices .lp-iph{display:block}}
 </style>
 </head>
 <body>
@@ -519,13 +584,23 @@ function renderLanding() {
       <p>Upload your bank statement and Akanta Books does the bookkeeping, keeps you ahead of NRS deadlines, runs payroll with PAYE and pension, and manages your team, right down to QR sign-in at the office.</p>
       <div class="lp-cta"><button class="lp-btn lp-pri lp-lg" data-lp="signup">Get started free ${ic('chevr', 16)}</button><button class="lp-btn lp-line lp-lg" data-lp="demo">Book a demo</button></div>
       <ul class="lp-ticks"><li>${ic('check', 15)} Free during early access</li><li>${ic('check', 15)} No card needed</li><li>${ic('check', 15)} Works on phone and laptop</li></ul></div>
-    <div class="lp-hero-art lp-rise" aria-hidden="true">
-      <div class="lp-win"><div class="lp-win-bar"><i></i><i></i><i></i><span>Akanta Books · Overview</span></div>
-        <div class="lp-win-body"><div class="lp-kpis">${[['Money in', '₦12.4m', 'lp-up'], ['Money out', '₦7.9m', 'lp-dn'], ['Net profit', '₦4.5m', 'lp-up'], ['Cash at bank', '₦18.2m', '']].map(([k, v, c]) => `<div><small>${k}</small><b class="${c}">${v}</b></div>`).join('')}</div>
-        <div class="lp-chart"><div class="lp-chart-h"><b>Income vs expenses</b><small>Last 12 months</small></div><div class="lp-cols">${[[46, 30], [52, 34], [48, 36], [60, 38], [58, 41], [66, 40], [62, 44], [74, 46], [70, 45], [82, 50], [78, 47], [90, 52]].map(([a, b]) => `<span><i style="height:${a}%"></i><i class="o" style="height:${b}%"></i></span>`).join('')}</div></div></div></div>
-      <div class="lp-float lp-f1">${ic('check', 16)}<div><b>Statement imported</b><small>128 lines posted to your books</small></div></div>
-      <div class="lp-float lp-f2">${ic('clock', 16)}<div><b>VAT for November</b><small>Due in 5 days · ₦2,040,525</small></div></div>
-      
+    <div class="lp-hero-art lp-devices lp-rise" aria-hidden="true">
+      <div class="lp-mac"><div class="lp-mac-lid"><i class="lp-mac-cam"></i><div class="lp-mac-scr"><div class="lp-app">
+        <aside class="lp-app-side"><img src="${AK_DARK}" alt=""><nav>${[['home', 'Overview', 1], ['bank', 'Bank statements'], ['invoice', 'Invoices'], ['bill', 'Bills & expenses'], ['chart', 'Reports'], ['shield', 'Tax centre'], ['pay', 'Payroll'], ['grid', 'HR & operations']].map(([n, t, on]) => `<span class="${on ? 'on' : ''}">${ic(n, 12)}${t}</span>`).join('')}</nav></aside>
+        <div class="lp-app-main"><div class="lp-app-top"><div><small>Geoinfotech Resources Ltd</small><b>Overview</b></div><span>${ic('upload', 11)} Upload bank statement</span></div>
+          <div class="lp-app-kpis">${[['Money in', '₦12.4m', 'lp-up', '+18%'], ['Money out', '₦7.9m', 'lp-dn', '+6%'], ['Net profit', '₦4.5m', 'lp-up', '36% margin'], ['Cash at bank', '₦18.2m', '', 'Updated today']].map(([k, v, c, d]) => `<div><small>${k}</small><b class="${c}">${v}</b><em>${d}</em></div>`).join('')}</div>
+          <div class="lp-app-row"><div class="lp-app-chart"><div class="lp-app-h"><b>Income vs expenses</b><small><i class="g"></i>Income <i class="p"></i>Expenses</small></div><div class="lp-app-bars">${[[46, 30], [52, 34], [48, 36], [60, 38], [58, 41], [66, 40], [62, 44], [74, 46], [70, 45], [82, 50], [78, 47], [90, 52]].map(([a, b]) => `<span><i style="height:${a}%"></i><i class="o" style="height:${b}%"></i></span>`).join('')}</div><div class="lp-app-months">${['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'].map(m => `<span>${m}</span>`).join('')}</div></div>
+            <div class="lp-app-tax"><b>Tax centre</b>${[['VAT · November', '₦2,040,525', 'Due in 5 days', 'w'], ['WHT · November', '₦20,050', 'Due in 5 days', 'w'], ['PAYE · November', '₦762,726', 'Filed', 'g']].map(([t, a, d, c]) => `<div><span>${t}<small>${a}</small></span><em class="${c}">${d}</em></div>`).join('')}</div></div>
+        </div></div></div></div><div class="lp-mac-base"><i></i></div></div>
+      <div class="lp-iph"><div class="lp-iph-scr"><i class="lp-iph-island"></i>
+        <div class="lp-iph-status"><b>9:41</b><span><i></i><i></i><i></i></span></div>
+        <div class="lp-iph-head"><small>Good morning</small><b>Overview</b></div>
+        <div class="lp-iph-cash"><small>Cash at bank</small><b>₦18.2m</b><em>${ic('check', 9)} Net profit ₦4.5m this year</em></div>
+        <div class="lp-iph-two"><div><small>Money in</small><b class="lp-up">₦12.4m</b></div><div><small>Money out</small><b class="lp-dn">₦7.9m</b></div></div>
+        <div class="lp-iph-chart"><small>Income vs expenses</small><div>${[[52, 34], [60, 38], [66, 40], [74, 46], [82, 50], [90, 52]].map(([a, b]) => `<span><i style="height:${a}%"></i><i class="o" style="height:${b}%"></i></span>`).join('')}</div></div>
+        <div class="lp-iph-vat">${ic('clock', 10)}<div><b>VAT for November</b><small>Due in 5 days · ₦2,040,525</small></div></div>
+        <div class="lp-iph-tabs">${['home', 'bank', 'invoice', 'chart', 'grid'].map((n, k) => `<span class="${k ? '' : 'on'}">${ic(n, 11)}</span>`).join('')}</div>
+      </div></div>
     </div></div></section>
   <section class="lp-strip"><div class="lp-wrap lp-strip-in">${[['shield', 'Nigeria Tax Act 2025 rates'], ['clock', 'NRS (Rev360) & State IRS deadlines'], ['wallet', 'Naira-first, made for Nigerian banks'], ['lock', 'Your data stays private to your account']].map(([i, t]) => `<div>${ic(i, 18)}<span>${t}</span></div>`).join('')}</div></section>
   <section class="lp-sec" id="features"><div class="lp-wrap"><div class="lp-head lp-rise"><h2>Everything your business runs on, simplified.</h2><p>Stop juggling spreadsheets, a payroll vendor and a separate HR tool. Akanta Books connects your money, your tax and your people.</p></div>
