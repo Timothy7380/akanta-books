@@ -928,15 +928,16 @@ function payrollLines(c, month, comms = {}, ded = {}) {
   return c.employees.filter(e => e.active !== false).map(e => ({ e, f: empFactor(e, month) })).filter(x => x.f > 0).map(({ e, f }) => ({ e, ...calcPay(c, e, { factor: Math.max(0, f - (ded[e.id] || 0) / dim), commission: comms[e.id] || 0 }), unpaid: ded[e.id] || 0 }));
 }
 function postPayroll(c, month, date, opt = {}) {
-  const lines = payrollLines(c, month, opt.comms || {}, opt.ded || {});
+  const lines = payrollLines(c, month, opt.comms || {}, opt.ded || {}); lines.forEach(l => { l.loan = l.loan || 0; });
+  if (lines.some(l => l.loan) && !accOf(c, '1250')) { c.accounts.push({ code: '1250', name: 'Staff loans & advances', type: 'asset', sub: 'current' }); c.accounts.sort((a, b) => a.code.localeCompare(b.code)); }
   if (!lines.length) throw new Error(`No one was on the payroll in ${mLabel(month, true)}. Check employees' joined and left dates.`);
   const T = (k, pred = () => true) => r2(lines.filter(pred).reduce((s, l) => s + l[k], 0));
   const emp = l => !isContractor(l.e), con = l => isContractor(l.e);
   const j = postJournal(c, { date, memo: `Payroll – ${mLabel(month, true)}`, ref: 'PR-' + month, source: 'payroll', srcId: month, party: 'Staff', lines: [
     { a: '6000', dr: r2(T('basic', emp) + T('allow', emp)), m: 'Basic salary & allowances' }, { a: '6020', dr: T('comm'), m: 'Commission' }, { a: '6030', dr: r2(T('basic', con) + T('allow', con)), m: 'Contract staff' },
-    { a: '6010', dr: T('penEr') }, { a: '2110', cr: T('paye') }, { a: '2120', cr: T('wht'), m: 'WHT on contract staff' }, { a: '2130', cr: r2(T('pen') + T('penEr')) }, { a: '1000', cr: T('net') }] }, opt);
-  const run = { month, date, journalId: j.id, rows: lines.map(l => ({ id: l.e.id, name: l.e.name, role: l.e.role, type: l.e.type || 'employee', factor: l.factor, unpaid: l.unpaid || 0, basic: l.basic, allow: l.allow, comm: l.comm, gross: l.gross, pen: l.pen, penEr: l.penEr, paye: l.paye, wht: l.wht, net: l.net })),
-    totals: { basic: T('basic'), allow: T('allow'), comm: T('comm'), gross: T('gross'), pen: T('pen'), penEr: T('penEr'), paye: T('paye'), wht: T('wht'), net: T('net') }, by: opt.by || userName() };
+    { a: '6010', dr: T('penEr') }, { a: '2110', cr: T('paye') }, { a: '2120', cr: T('wht'), m: 'WHT on contract staff' }, { a: '2130', cr: r2(T('pen') + T('penEr')) }, { a: '1250', cr: T('loan') }, { a: '1000', cr: T('net') }].filter(x => x.dr || x.cr) }, opt);
+  const run = { month, date, journalId: j.id, rows: lines.map(l => ({ id: l.e.id, name: l.e.name, role: l.e.role, type: l.e.type || 'employee', factor: l.factor, unpaid: l.unpaid || 0, basic: l.basic, allow: l.allow, comm: l.comm, gross: l.gross, pen: l.pen, penEr: l.penEr, paye: l.paye, wht: l.wht, loan: l.loan || 0, loans: l.loans || [], net: l.net })),
+    totals: { basic: T('basic'), allow: T('allow'), comm: T('comm'), gross: T('gross'), pen: T('pen'), penEr: T('penEr'), paye: T('paye'), wht: T('wht'), loan: T('loan'), net: T('net') }, by: opt.by || userName() };
   c.payruns.push(run); return run;
 }
 
@@ -1215,12 +1216,12 @@ const UI = { ovPeriod: 'month', trend: 'monthly', bankTab: 'txns', bankFilter: '
   rep: { preset: 'lastmonth', from: null, to: null, compare: true }, jSource: 'all', jSearch: '', jLimit: 80, ledger: { a: '1000', from: null, to: null }, tbDate: null,
   payTab: 'employees', taxFilter: 'open', setTab: 'company', imp: null, draft: null, budgetMonth: null, auditSearch: '', clientsTab: 'all' };
 const NAV = [
-  ['Business', [['overview', 'Overview', 'home'], ['bank', 'Bank statements', 'bank'], ['invoices', 'Invoices', 'invoice'], ['bills', 'Bills & expenses', 'bill'], ['records', 'Records & history', 'history']]],
+  ['Business', [['overview', 'Overview', 'home'], ['assistant', 'Ask Akanta (AI)', 'spark'], ['bank', 'Bank statements', 'bank'], ['invoices', 'Invoices', 'invoice'], ['bills', 'Bills & expenses', 'bill'], ['records', 'Records & history', 'history']]],
   ['Accounting', [['coa', 'Chart of accounts', 'list'], ['journals', 'Journal entries', 'book'], ['ledger', 'General ledger', 'ledger'], ['tb', 'Trial balance', 'scale'], ['assets', 'Fixed assets', 'asset']]],
-  ['Reports', [['exec', 'Executive summary', 'memo'], ['is', 'Income statement', 'chart'], ['bs', 'Financial position', 'pie'], ['cf', 'Cash flow', 'flow'], ['notes', 'Notes to the accounts', 'notes'], ['budget', 'Budget & cost plan', 'target']]],
+  ['Reports', [['exec', 'Executive summary', 'memo'], ['is', 'Income statement', 'chart'], ['bs', 'Financial position', 'pie'], ['cf', 'Cash flow', 'flow'], ['notes', 'Notes to the accounts', 'notes'], ['budget', 'Budget & cost plan', 'target'], ['forecast', 'Cash flow forecast', 'trend']]],
   ['Tax', [['tax', 'Tax centre', 'shield'], ['taxaudit', 'Tax audit', 'memo']]],
-  ['HR & operations', [['hr', 'HR dashboard', 'grid'], ['portal', 'Staff self-service', 'lock'], ['attendance', 'Attendance & QR code', 'clock'], ['leave', 'Leave', 'calendar'], ['payroll', 'Payroll & salaries', 'pay'], ['mpr', 'Monthly reviews (MPR)', 'doc'], ['appraisal', 'Appraisal & KPIs', 'award'], ['recruit', 'Recruitment & onboarding', 'userplus'], ['hrdocs', 'Employee documents', 'folder'], ['depts', 'Departments & managers', 'org'], ['requests', 'Requests & announcements', 'bell'], ['exits', 'Exit & discipline', 'logout'], ['hrreports', 'HR reports', 'chart']]],
-  ['Company', [['leads', 'Demo requests', 'mail'], ['audit', 'Audit trail', 'history'], ['settings', 'Settings', 'settings']]],
+  ['HR & operations', [['hr', 'HR dashboard', 'grid'], ['portal', 'Staff self-service', 'lock'], ['attendance', 'Attendance & QR code', 'clock'], ['leave', 'Leave', 'calendar'], ['payroll', 'Payroll & salaries', 'pay'], ['loans', 'Staff loans & advances', 'wallet'], ['mpr', 'Monthly reviews (MPR)', 'doc'], ['appraisal', 'Appraisal & KPIs', 'award'], ['recruit', 'Recruitment & onboarding', 'userplus'], ['training', 'Training records', 'school'], ['hrdocs', 'Employee documents', 'folder'], ['depts', 'Departments & managers', 'org'], ['requests', 'Requests & announcements', 'bell'], ['exits', 'Exit & discipline', 'logout'], ['hrreports', 'HR reports', 'chart']]],
+  ['Company', [['onboard', 'Company onboarding', 'idcard'], ['leads', 'Demo requests', 'mail'], ['audit', 'Audit trail', 'history'], ['settings', 'Settings', 'settings']]],
 ];
 const ROUTE_LABEL = Object.fromEntries(NAV.flatMap(([g, items]) => items.map(([k, l]) => [k, [g, l]])));
 ROUTE_LABEL['invoice-edit'] = ['Business', 'Invoice'];
@@ -2795,7 +2796,7 @@ function payslipHTML(c, r, x) {
   return `<div class="paper" style="padding:24px"><div class="rep-head"><div>${prof.logo ? `<img src="${prof.logo}" alt="" style="height:38px;width:auto;display:block;margin-bottom:8px">` : ''}<div class="co">${esc(c.name)}</div><div class="muted" style="font-size:12px">${[prof.address || c.address, prof.phone || c.phone, prof.email || c.email].filter(Boolean).map(esc).join(' · ')}</div></div><div style="text-align:right"><b>${con ? 'PAYMENT ADVICE' : 'PAYSLIP'}</b><div class="muted" style="font-size:12px">${mLabel(r.month, true)}</div></div></div>
     <div class="pv-meta"><span class="muted">Full name</span><b>${esc(x.name)}</b>${e.company ? `<span class="muted">Company</span><span>${esc(e.company)}</span>` : ''}<span class="muted">Role</span><span>${esc(x.role || '—')}</span><span class="muted">Department</span><span>${esc(e.dept || '—')}</span>${e.phone ? `<span class="muted">Phone</span><span>${esc(e.phone)}</span>` : ''}${e.address ? `<span class="muted">Address</span><span>${esc(e.address)}</span>` : ''}<span class="muted">Joined</span><span>${e.joined ? dLabel(e.joined) : '—'}${e.left ? ` · left ${dLabel(e.left)}` : ''}</span>${x.factor && x.factor < 1 ? `<span class="muted">Days paid</span><span>${Math.round(x.factor * s2d(mEnd(r.month)).getDate())} of ${s2d(mEnd(r.month)).getDate()}</span>` : ''}<span class="muted">Paid on</span><span>${dLabel(r.date)}</span>${e.bank ? `<span class="muted">Bank</span><span>${esc(e.bank)}</span>` : ''}</div>
     <table class="rep" style="margin-top:12px"><tr class="hd"><td>Earnings</td><td class="r"></td></tr>${row('Basic salary', x.basic ?? x.gross)}${row('Allowances', x.allow)}${row('Commission', x.comm)}<tr class="sub"><td>Gross pay</td><td class="r">${NF.format(x.gross)}</td></tr>
-    <tr class="hd"><td>Deductions</td><td class="r"></td></tr>${row(`Pension (employee ${c.tax.penEmp}%)`, x.pen)}${row('PAYE tax', x.paye)}${row(`Withholding tax (${c.tax.whtPay ?? 10}%)`, x.wht)}${!x.pen && !x.paye && !x.wht ? '<tr class="ln"><td>None</td><td class="r">–</td></tr>' : ''}
+    <tr class="hd"><td>Deductions</td><td class="r"></td></tr>${row(`Pension (employee ${c.tax.penEmp}%)`, x.pen)}${row('PAYE tax', x.paye)}${row(`Withholding tax (${c.tax.whtPay ?? 10}%)`, x.wht)}${row('Loan / advance repayment', x.loan)}${!x.pen && !x.paye && !x.wht && !x.loan ? '<tr class="ln"><td>None</td><td class="r">–</td></tr>' : ''}
     <tr class="tot"><td>Net pay</td><td class="r">₦${NF.format(x.net)}</td></tr></table>
     <p class="muted" style="font-size:11.5px;margin-top:12px">${x.penEr ? `Employer pension contribution: ${money(x.penEr)} · ` : ''}${con && x.wht ? `WHT of ${money(x.wht)} will be remitted to NRS; a credit note will follow. · ` : ''}${numberToWords(x.net)}</p></div>`;
 }
@@ -2856,7 +2857,7 @@ const empById = (c, id) => c.employees.find(e => e.id === id);
 const empNm = (c, id) => empById(c, id)?.name || '—';
 const staffNow = c => c.employees.filter(e => empActive(e) && (!e.joined || e.joined <= TODAY));
 const isWeekend = d => { const w = s2d(d).getDay(); return w === 0 || w === 6; };
-function workDays(from, to) { let n = 0, d = from; while (d <= to) { if (!isWeekend(d)) n++; d = addDays(d, 1); } return n; }
+function workDays(from, to) { let n = 0, d = from; while (d <= to) { if (!isWeekend(d) && !(typeof isHolidayD === 'function' && isHolidayD(d))) n++; d = addDays(d, 1); } return n; }
 const nowHM = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
 const hm2m = s => { if (!s) return null; const [h, m] = s.split(':').map(Number); return h * 60 + m; };
 const hrsFmt = m => m == null ? '—' : `${Math.floor(m / 60)}h ${pad(Math.round(m % 60))}m`;
@@ -2873,21 +2874,22 @@ function leaveUsed(c, eId, type, year) { return hrOf(c).leaves.filter(l => l.e =
 /* ---- attendance helpers ---- */
 const attRec = (c, eId, d) => hrOf(c).att.find(a => a.e === eId && a.date === d);
 function dayStatus(c, e, d) {
-  const h = hrOf(c); const r = attRec(c, e.id, d);
-  if (r && r.in) return hm2m(r.in) > hm2m(h.workStart) + (+h.grace || 0) ? 'late' : 'present';
+  const h = empShift(c, e); const r = attRec(c, e.id, d);
+  if (r && r.in) return hm2m(r.in) > hm2m(h.start) + h.grace ? 'late' : 'present';
   if (leaveOn(c, e.id, d)) return 'leave';
   if (isWeekend(d)) return 'off';
-  if (d < TODAY || (d === TODAY && hm2m(nowHM()) > hm2m(h.workEnd))) return 'absent';
+  if (isHolidayD(d)) return 'holiday';
+  if (d < TODAY || (d === TODAY && hm2m(nowHM()) > hm2m(h.end))) return 'absent';
   return 'notin';
 }
-const ATT_PILL = { present: ['good', 'Present'], late: ['warn', 'Late'], leave: ['acc', 'On leave'], absent: ['bad', 'Absent'], off: ['', 'Weekend'], notin: ['', 'Not in yet'] };
+const ATT_PILL = { present: ['good', 'Present'], late: ['warn', 'Late'], leave: ['acc', 'On leave'], absent: ['bad', 'Absent'], off: ['', 'Weekend'], holiday: ['', 'Public holiday'], notin: ['', 'Not in yet'] };
 const attPill = s => `<span class="pill ${ATT_PILL[s][0]}"><span class="dt"></span>${ATT_PILL[s][1]}</span>`;
 const workedMin = r => r && r.in && r.out ? Math.max(0, hm2m(r.out) - hm2m(r.in)) : null;
 function attSummary(c, e, k) {
   const from = [mStart(k), e.joined || '0000'].sort()[1]; const to = [mEnd(k), TODAY, e.left || '9999'].sort()[0];
   const o = { days: 0, present: 0, late: 0, absent: 0, leave: 0, mins: 0, ins: [] };
   for (let d = from; d <= to; d = addDays(d, 1)) {
-    const s = dayStatus(c, e, d); if (s === 'off') continue; o.days++;
+    const s = dayStatus(c, e, d); if (s === 'off' || s === 'holiday') continue; o.days++;
     if (s === 'present' || s === 'late') { o.present++; if (s === 'late') o.late++; const r = attRec(c, e.id, d); o.mins += workedMin(r) || 0; o.ot = (o.ot || 0) + otMin(c, r); o.ins.push(hm2m(r.in)); }
     else if (s === 'leave') o.leave++; else if (s === 'absent') o.absent++;
   }
@@ -2969,7 +2971,7 @@ VIEWS.attendance = () => {
   const c = C(); const h = hrOf(c); const t = UI.attTab || 'today'; const staff = staffNow(c);
   const st = staff.map(e => ({ e, s: dayStatus(c, e, TODAY), r: attRec(c, e.id, TODAY) })); const cnt = s => st.filter(x => x.s === s).length;
   const lateAt = (m => pad(Math.floor(m / 60)) + ':' + pad(m % 60))(hm2m(h.workStart) + (+h.grace || 0));
-  return `${ph('Attendance', `Work hours ${h.workStart}–${h.workEnd} · late after ${lateAt} · ${dLabel(TODAY)}`, `<button class="btn" data-act="att-manual">${ic('plus', 15, 2.2)} Correct an entry</button><button class="btn" data-act="export-att">${ic('arrowdn', 15)} Excel</button><button class="btn pri" data-act="qr-open">${ic('grid', 15)} Attendance QR code</button>`)}
+  return `${ph('Attendance', `Work hours ${h.workStart}–${h.workEnd} · late after ${lateAt} · ${dLabel(TODAY)}`, `<button class="btn" data-act="att-manual">${ic('plus', 15, 2.2)} Correct an entry</button><button class="btn" data-act="shifts">${ic('clock', 15)} Shifts</button><button class="btn" data-act="export-att">${ic('arrowdn', 15)} Excel</button><button class="btn pri" data-act="qr-open">${ic('grid', 15)} Attendance QR code</button>`)}
   ${tabs('attTab', t, [['today', 'Today'], ['report', 'Attendance report'], ['set', 'QR code & office']])}
   ${t === 'set' ? attSettings(c) : !staff.length ? `<div class="card">${needStaff()}</div>` : t === 'report' ? attReport(c) : `
   <div class="kpis">${kpi('Present', cnt('present') + cnt('late'), `<span>of ${staff.length} staff</span>`, 'check')}${kpi('Late', cnt('late'), `<span>after ${lateAt}</span>`, 'clock')}${kpi('On leave', cnt('leave'), '<span>approved leave</span>', 'briefcase')}${kpi(isWeekend(TODAY) ? 'Weekend' : hm2m(nowHM()) > hm2m(h.workEnd) ? 'Absent' : 'Not clocked in yet', isWeekend(TODAY) ? '—' : cnt('absent') + cnt('notin'), '<span>no clock-in today</span>', 'alert')}</div>
@@ -3021,8 +3023,8 @@ VIEWS.leave = () => {
   const takenY = h.leaves.filter(l => l.status === 'approved' && l.from.startsWith(y)).reduce((s, l) => s + l.days, 0); const soon = h.leaves.filter(l => l.status === 'approved' && l.from > TODAY && daysBetween(TODAY, l.from) <= 30);
   return `${ph('Leave', 'Apply, approve and track leave balances', `<button class="btn pri" data-act="leave-apply">${ic('plus', 15, 2.2)} Apply for leave</button>`)}
   <div class="kpis">${kpi('Waiting for approval', pend.length, '<span>requests</span>', 'bell')}${kpi('On leave today', outT.length, `<span>${outT.map(l => esc(empNm(c, l.e).split(' ')[0])).join(', ') || 'nobody'}</span>`, 'briefcase')}${kpi('Starting in 30 days', soon.length, '<span>approved</span>', 'clock')}${kpi(`Days taken in ${y}`, takenY, '<span>all leave types</span>', 'check')}</div>
-  ${tabs('leaveTab', t, [['requests', 'Requests', pend.length ? ` <span class="badge">${pend.length}</span>` : ''], ['balances', 'Balances'], ['calendar', 'Who’s away'], ['policy', 'Leave policy']])}
-  ${!c.employees.length ? `<div class="card">${needStaff()}</div>` : t === 'balances' ? leaveBalances(c) : t === 'calendar' ? leaveCalendar(c) : t === 'policy' ? leavePolicy(c) : leaveRequests(c)}`;
+  ${tabs('leaveTab', t, [['requests', 'Requests', pend.length ? ` <span class="badge">${pend.length}</span>` : ''], ['balances', 'Balances'], ['calendar', 'Who’s away'], ['holidays', 'Public holidays'], ['policy', 'Leave policy']])}
+  ${!c.employees.length ? `<div class="card">${needStaff()}</div>` : t === 'balances' ? leaveBalances(c) : t === 'calendar' ? leaveCalendar(c) : t === 'policy' ? leavePolicy(c) : t === 'holidays' ? leaveHolidays(c) : leaveRequests(c)}`;
 };
 function leaveRequests(c) {
   const h = hrOf(c); const f = UI.leaveFilter || 'pending'; const list = h.leaves.filter(l => f === 'all' || l.status === f).sort((a, b) => f === 'pending' ? a.from.localeCompare(b.from) : b.from.localeCompare(a.from));
@@ -3352,7 +3354,7 @@ const geoDist = (a, b) => { const R = 6371000, r = x => x * Math.PI / 180; const
 const distTxt = m => m >= 1000 ? (m / 1000).toFixed(1) + ' km' : m + ' m';
 function getPos() { return new Promise(res => { if (!navigator.geolocation) return res(null); navigator.geolocation.getCurrentPosition(p => res({ lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6), acc: Math.round(p.coords.accuracy) }), () => res(null), { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }); }); }
 const locBadge = r => !r?.loc ? '' : r.loc.ok === false ? `<span class="pill bad" title="${r.loc.lat}, ${r.loc.lng}" style="margin-left:6px">Off-site ${distTxt(r.loc.dist)}</span>` : r.loc.ok ? `<span class="pill good" style="margin-left:6px" title="${distTxt(r.loc.dist)} from office">On-site</span>` : `<span class="pill" style="margin-left:6px" title="${r.loc.lat}, ${r.loc.lng}">Location saved</span>`;
-const otMin = (c, r) => r && r.out ? Math.max(0, hm2m(r.out) - hm2m(hrOf(c).workEnd)) : 0;
+const otMin = (c, r) => r && r.out ? Math.max(0, hm2m(r.out) - hm2m(empShift(c, r.e ? empById(c, r.e) : null).end)) : 0;
 const EXIT_TYPES = ['Resignation', 'Termination', 'End of contract', 'Retirement', 'Redundancy', 'Death'];
 const EXIT_TASKS = ['Resignation / termination letter on file', 'Handover notes completed', 'Laptop, tools and ID card returned', 'Outstanding advances and loans cleared', 'Email and system access disabled', 'Final pay worked out (days worked, leave not taken)', 'Exit interview done', 'Certificate of service issued'];
 const CASE_KINDS = ['Query', 'Verbal warning', 'Written warning', 'Final warning', 'Suspension', 'Grievance'];
@@ -3525,7 +3527,7 @@ async function publishQR(c) {
   if (_qrPub[c.id] !== j) { _qrPub[c.id] = j; userDoc().collection('qr').doc(c.id).set({ ...payload, updated: firebase.firestore.FieldValue.serverTimestamp() }).then(() => { h.qr.pubOk = true; }).catch(e => { _qrPub[c.id] = ''; h.qr.pubOk = false; console.warn('QR publish failed', e); }); }
   // each person's own recent attendance, readable only by them
   const y = TODAY.slice(0, 4);
-  withEm.forEach(e => { const days = []; for (let i = 34; i >= 0; i--) { const d = addDays(TODAY, -i); if (e.joined && d < e.joined) continue; const s = dayStatus(c, e, d); if (s === 'off') continue; const r = attRec(c, e.id, d); days.push({ d, s, in: r?.in || '', out: r?.out || '' }); }
+  withEm.forEach(e => { const days = []; for (let i = 34; i >= 0; i--) { const d = addDays(TODAY, -i); if (e.joined && d < e.joined) continue; const s = dayStatus(c, e, d); if (s === 'off' || s === 'holiday') continue; const r = attRec(c, e.id, d); days.push({ d, s, in: r?.in || '', out: r?.out || '' }); }
     const doc = { em: emKey(e.email), name: e.name, role: e.role || '', days, leaveLeft: (h.policy.annual || 0) - leaveUsed(c, e.id, 'annual', y) };
     const k = c.id + '/' + e.id, js = JSON.stringify(doc); if (_qrPub[k] === js) return; _qrPub[k] = js;
     userDoc().collection('qr').doc(c.id).collection('att').doc(e.id).set(doc).catch(err => { _qrPub[k] = ''; console.warn('Att publish failed', err); }); });
@@ -3866,7 +3868,8 @@ VIEWS.settings = () => {
   const c = C(); const t = UI.setTab;
   const f = (id, label, val, attrs = '') => `<div class="field"><label for="${id}">${label}</label><input class="in" id="${id}" value="${esc(val ?? '')}" ${attrs}></div>`;
   let body = '';
-  if (t === 'company') body = `<div class="card"><div class="card-b" style="display:flex;flex-direction:column;gap:12px;max-width:760px">
+  if (t === 'comms') body = commsSettings(c);
+  else if (t === 'company') body = `<div class="card"><div class="card-b" style="display:flex;flex-direction:column;gap:12px;max-width:760px">
     <div class="grid2">${f('sName', 'Business name', c.name)}${f('sInd', 'Industry', c.industry)}</div>
     <div class="grid2">${f('sTin', 'TIN', c.tin)}${f('sRc', 'RC number', c.rc)}</div>
     ${f('sAddr', 'Address', c.address)}
@@ -3891,7 +3894,7 @@ VIEWS.settings = () => {
     <div class="field"><label for="uName">Your name (shown on the audit trail and reports)</label><input class="in" id="uName" value="${esc(userName())}" style="max-width:320px"></div><div><button class="btn" data-act="save-user">Save name</button></div>
     <div class="callout"><span class="ic">${ic('info', 18)}</span><div><b>Where your data lives</b><p>${window.AUTH && AUTH.user ? 'Your books are saved to your Akanta Books account, so you can sign in from any device and pick up where you left off. A copy is also kept on this device so the app opens fast and keeps working when the connection drops.' : 'You are using Akanta Books without an account, so the books are kept in this browser on this device only.'}</p></div></div>
     <div class="row">${C().sample ? '<button class="btn pri" data-act="start-fresh">Clear examples & start with real books</button>' : ''}<button class="btn danger" data-act="reset-all">Clear all data and start again</button></div></div></div>`;
-  return `${ph('Settings', esc(c.name), '')}${tabs('setTab', t, [['company', 'Company'], ['profiles', 'Invoice businesses'], ['tax', 'Tax & deadlines'], ['lock', 'Period lock'], ['data', 'Account & data']])}${body}`;
+  return `${ph('Settings', esc(c.name), '')}${tabs('setTab', t, [['company', 'Company'], ['profiles', 'Invoice businesses'], ['tax', 'Tax & deadlines'], ['lock', 'Period lock'], ['comms', 'Email, WhatsApp & AI'], ['data', 'Account & data']])}${body}`;
 };
 ACT['save-company'] = () => { if (!guard('settings', 'change company settings')) return; const c = C(); Object.assign(c, { name: $('#sName').value.trim() || c.name, industry: $('#sInd').value.trim(), tin: $('#sTin').value.trim(), rc: $('#sRc').value.trim(), address: $('#sAddr').value.trim(), city: $('#sCity').value.trim(), email: $('#sEmail').value.trim(), phone: $('#sPhone').value.trim(), bankName: $('#sBank').value.trim() }); audit('Edited company details', c.name, ''); toast('Saved'); render(); };
 ACT['new-profile'] = () => profileModal();
@@ -3994,7 +3997,7 @@ function renderAuth(mode, msg) {
   AUTH.mode = mode = mode || AUTH.mode; AUTH.busy = false;
   const root = A$('auth'); document.documentElement.classList.remove('signed');
   const m = msg ? `<div class="auth-msg ${msg.ok ? 'ok' : 'err'}" role="${msg.ok ? 'status' : 'alert'}">${esc(msg.text)}</div>` : '';
-  const google = `<div class="auth-or">or</div><button type="button" class="btn gbtn" id="aGoogle">${GOOGLE_G}<span>Continue with Google</span></button>`;
+  const google = `<div class="auth-or">or</div><button type="button" class="btn gbtn" id="aGoogle">${GOOGLE_G}<span>Continue with Google</span></button><p class="muted" style="font-size:12px;text-align:center;margin:10px 0 0">By continuing, you agree to our <a href="/terms.html" target="_blank" rel="noopener">Terms</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>`;
   const mlogo = `<div class="mlogo"><img class="ak-logo ak-l" src="${AK_LIGHT}" alt="Akanta Books"><img class="ak-logo ak-d" src="${AK_DARK}" alt="Akanta Books"></div>`;
   let card = '';
   if (mode === 'loading') card = `<div class="auth-load"><div class="spin" aria-hidden="true"></div><span id="aLoadTxt">${esc(msg && msg.text || 'Opening Akanta Books…')}</span></div>`;
@@ -4004,11 +4007,12 @@ function renderAuth(mode, msg) {
   else if (mode === 'signup') card = `${mlogo}<div><h1>Create your account</h1></div><p class="sub">Free to start. Your books are saved to your account and available on any device.</p>${m}
       <form id="aForm" novalidate style="display:flex;flex-direction:column;gap:14px">
         <div class="field"><label for="aName">Full name</label><input class="in" id="aName" autocomplete="name" required></div>
-        <div class="field"><label for="aCo">Company name</label><input class="in" id="aCo" autocomplete="organization" placeholder="e.g. Geoinfotech Resources Limited"></div>
+        <div class="field"><label for="aCo">Company name</label><input class="in" id="aCo" autocomplete="organization" placeholder="e.g. Lagoon Crest Logistics Ltd"></div>
         <div class="field"><label for="aEmail">Email address</label><input class="in" id="aEmail" type="email" autocomplete="email" inputmode="email" required></div>
         ${pwField('aPw', 'Password', 'new-password', 'minlength="8"')}
         <div style="margin-top:-8px"><div class="pw-meter"><i id="aMeter"></i></div><div class="pw-hint" id="aHint">At least 8 characters, with a letter and a number.</div></div>
         ${pwField('aPw2', 'Confirm password', 'new-password')}
+        <label class="chk" style="font-size:13px;line-height:1.45;align-items:flex-start"><input type="checkbox" id="aTerms" style="margin-top:3px"> <span>I agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms of Service</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
         <button class="btn pri" type="submit" id="aGo">Create account</button>
       </form>${google}
       <div class="auth-foot">Already have an account? <button class="linkbtn" data-mode="signin">Sign in</button></div>`;
@@ -4020,7 +4024,7 @@ function renderAuth(mode, msg) {
       <div class="auth-foot"><button class="linkbtn" data-mode="signin">← Back to sign in</button></div>`;
   else if (mode === 'company') card = `${mlogo}<div><h1>Welcome${AUTH.user && AUTH.user.displayName ? ', ' + esc(AUTH.user.displayName.split(' ')[0]) : ''}</h1></div><p class="sub">One last thing: what’s the name of the company these books are for? It appears on invoices, receipts and reports. You can change it later in Settings.</p>${m}
       <form id="aForm" novalidate style="display:flex;flex-direction:column;gap:14px">
-        <div class="field"><label for="aCo">Company name</label><input class="in" id="aCo" autocomplete="organization" placeholder="e.g. Geoinfotech Resources Limited" required></div>
+        <div class="field"><label for="aCo">Company name</label><input class="in" id="aCo" autocomplete="organization" placeholder="e.g. Lagoon Crest Logistics Ltd" required></div>
         <button class="btn pri" type="submit" id="aGo">Open my books</button>
       </form>
       <div class="auth-foot"><button class="linkbtn" id="aOut">Use a different account</button></div>`;
@@ -4079,6 +4083,7 @@ async function submitAuth(mode) {
       if (!emailOk) return showMsg('Enter a valid email address.');
       if (pw.length < 8 || !/[A-Za-z]/.test(pw) || !/\d/.test(pw)) return showMsg('Use a password of at least 8 characters, with at least one letter and one number.');
       if (pw !== v('aPw2')) return showMsg('The two passwords don’t match.');
+      if (!A$('aTerms').checked) return showMsg('Please agree to the Terms of Service and Privacy Policy to create an account.');
       AUTH.pendingName = name; AUTH.pendingCompany = v('aCo').trim();
       setBusy(true, 'Creating account…');
       await AUTH.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
@@ -4259,6 +4264,404 @@ async function startAuth() {
 window.addEventListener('online', () => { if (AUTH.user && AUTH.sync !== 'saved') cloudSave(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && AUTH.user && (AUTH.sync === 'pending' || AUTH.sync === 'error')) cloudSave(); });
 window.addEventListener('beforeunload', e => { if (AUTH.user && ['pending', 'saving'].includes(AUTH.sync)) { cloudSave(); e.preventDefault(); e.returnValue = ''; } });
+/* ================= v2: onboarding, payslip email, WhatsApp, AI assistant, loans, holidays, shifts, training, budgets & forecast, offline ================= */
+Object.assign(IC, {
+  chat: 'M21 12a8 8 0 0 1-11.7 7.1L4 20l1-4.6A8 8 0 1 1 21 12z', trend: 'M3 17l6-6 4 4 8-8M15 7h6v6',
+  idcard: 'M3 5h18v14H3zM8 11a2 2 0 1 0 0-.01M5.5 16c.5-1.5 1.5-2.2 2.5-2.2s2 .7 2.5 2.2M14 10h4M14 14h3',
+  school: 'M22 10 12 5 2 10l10 5 10-5zM6 12v5c3 2 9 2 12 0v-5', wifioff: 'M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M12 20h.01M5 12.9a10 10 0 0 1 5.2-2.8M19 12.9a10 10 0 0 0-2.1-1.6M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8A15 15 0 0 0 11 4.6',
+});
+(() => { const s = document.createElement('style'); s.textContent = `
+.ai-wrap{display:flex;flex-direction:column;gap:14px;max-width:860px}.ai-msg{padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--surface);line-height:1.55;font-size:14px}
+.ai-msg.me{background:var(--surface-2);align-self:flex-end;max-width:80%}.ai-msg p{margin:0 0 8px}.ai-msg ul{margin:4px 0 8px;padding-left:20px}.ai-msg details{margin-top:8px;font-size:12.5px}
+.ai-sug{display:flex;flex-wrap:wrap;gap:8px}.ai-sug button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.ai-box{display:flex;gap:8px;position:sticky;bottom:0;background:var(--bg);padding:8px 0}.ai-box textarea{flex:1;resize:vertical;min-height:52px}
+.off-bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:80;background:#3a2a07;color:#fff3d6;border-radius:999px;padding:10px 18px;font-size:13px;display:flex;gap:8px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.kyc-doc{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line-2)}.kyc-doc:last-child{border-bottom:0}
+.fc-neg{color:var(--bad);font-weight:600}`; document.head.appendChild(s); })();
+const online = () => navigator.onLine !== false;
+const needOnline = what => { if (online()) return true; toast(`You’re offline. Connect to the internet to ${what}.`, true); return false; };
+const readFile = (f, max = 2) => new Promise((res, rej) => { if (f.size > max * 1048576) return rej(new Error(`That file is over ${max} MB. Please upload a smaller scan.`)); const r = new FileReader(); r.onload = () => res({ data: r.result, mime: f.type, size: f.size, fname: f.name }); r.onerror = () => rej(new Error('Could not read that file.')); r.readAsDataURL(f); });
+const openData = d => { const w = window.open(); if (w) w.document.write(`<title>${esc(d.fname || 'Document')}</title><iframe src="${d.data}" style="border:0;position:fixed;inset:0;width:100%;height:100%"></iframe>`); };
+function ensureAcct(c, code, name, type, sub) { if (!accOf(c, code)) { c.accounts.push({ code, name, type, sub }); c.accounts.sort((a, b) => a.code.localeCompare(b.code)); } }
+
+/* ---------- 1. Company onboarding (KYC) ---------- */
+const KYC_DOCS = [['cac', 'CAC certificate of incorporation / business name', true], ['cac7', 'CAC status report (Form CAC 2 & 7 or BN details)', false], ['utility', 'Utility bill for the business address (last 3 months)', true], ['tin', 'TIN certificate or JTB TIN printout', false], ['director', 'Director / owner ID (NIN slip, passport or driver’s licence)', true], ['memart', 'Memorandum & articles of association', false]];
+const kycOf = c => { if (!c.kyc) c.kyc = { docs: {} }; if (!c.kyc.docs) c.kyc.docs = {}; return c.kyc; };
+function kycProgress(c) {
+  const k = kycOf(c); const fields = [c.name, k.entity, c.rc, c.address, k.state, c.phone, c.email, k.contact];
+  const f = fields.filter(x => String(x || '').trim()).length; const req = KYC_DOCS.filter(d => d[2]); const d = req.filter(([id]) => k.docs[id]).length;
+  return { done: f + d, total: fields.length + req.length, pct: Math.round((f + d) / (fields.length + req.length) * 100), missingDocs: req.filter(([id]) => !k.docs[id]).map(d => d[1]) };
+}
+VIEWS.onboard = () => {
+  const c = C(); const k = kycOf(c); const p = kycProgress(c);
+  const f = (id, label, val, attrs = '') => `<div class="field"><label for="${id}">${label}</label><input class="in" id="${id}" value="${esc(val ?? '')}" ${attrs}></div>`;
+  const sel = (id, label, val, opts) => `<div class="field"><label for="${id}">${label}</label><select class="in" id="${id}">${opts.map(o => `<option ${o === val ? 'selected' : ''}>${o}</option>`).join('')}</select></div>`;
+  return `${ph('Company onboarding', 'Your company’s registration details and documents, kept in one place', `<span class="pill ${p.pct === 100 ? 'good' : 'warn'}">${p.pct === 100 ? 'Complete' : p.pct + '% complete'}</span>`)}
+  <div class="card"><div class="card-b">${progBar(p.pct)}<p class="muted" style="margin:8px 0 0;font-size:13px">${p.pct === 100 ? 'All required details and documents are in. You can update them any time.' : `${p.done} of ${p.total} done.${p.missingDocs.length ? ' Still needed: ' + p.missingDocs.map(esc).join(', ') + '.' : ''}`}</p></div></div>
+  <div class="g2e"><div class="card"><div class="card-h"><h3>Business details</h3></div><div class="card-b" style="display:flex;flex-direction:column;gap:12px">
+    ${f('kName', 'Registered company name (as on CAC)', c.name)}
+    <div class="grid2">${sel('kEnt', 'Type of business', k.entity || '', ['', 'Private limited company (Ltd)', 'Public limited company (Plc)', 'Business name / enterprise', 'Incorporated trustees (NGO)', 'Partnership', 'Sole proprietor'])}${f('kRc', 'RC / BN number', c.rc, 'placeholder="e.g. RC 1748203"')}</div>
+    <div class="grid2">${f('kTin', 'TIN', c.tin)}${f('kInc', 'Date of incorporation', k.incDate, 'type="date"')}</div>
+    ${f('kAddr', 'Registered address', c.address)}${f('kOps', 'Operating address (if different)', k.opsAddress)}
+    <div class="grid2">${f('kState', 'State', k.state, 'placeholder="e.g. Lagos"')}${f('kInd', 'Industry', c.industry)}</div>
+    <div class="grid2">${f('kPhone', 'Company phone', c.phone, 'inputmode="tel"')}${f('kEmail', 'Company email', c.email, 'type="email"')}</div>
+    <div class="grid2">${f('kCt', 'Contact person', k.contact)}${f('kCtR', 'Their role', k.contactRole, 'placeholder="e.g. Managing Director"')}</div>
+    <div class="grid2">${sel('kSize', 'Number of staff', k.size || '', ['', '1–10', '11–50', '51–200', '200+'])}${f('kBank', 'Main bank & account number', c.bankName)}</div>
+    <div><button class="btn pri" data-act="kyc-save">Save details</button></div></div></div>
+  <div class="card"><div class="card-h"><h3>Documents</h3><div class="sub">PDF or photo, up to 2 MB each</div></div><div class="card-b">
+    ${KYC_DOCS.map(([id, label, req]) => { const d = k.docs[id]; return `<div class="kyc-doc"><span class="ic" style="color:${d ? 'var(--good)' : 'var(--ink-3)'}">${ic(d ? 'check' : 'doc', 18)}</span><div class="grow" style="flex:1;min-width:0"><b style="font-weight:500;font-size:13.5px">${label}</b>${req ? '' : ' <span class="muted" style="font-size:12px">(optional)</span>'}<small class="muted" style="display:block">${d ? `${esc(d.fname)} · uploaded ${dLabel(d.at.slice(0, 10))}` : 'Not uploaded'}</small></div>${d ? `<button class="btn sm ghost" data-act="kyc-open" data-id="${id}">Open</button>` : ''}<label class="btn sm">${d ? 'Replace' : 'Upload'}<input type="file" accept="application/pdf,image/*" hidden data-ch="kyc-file" data-id="${id}"></label></div>`; }).join('')}
+  </div></div></div>`;
+};
+ACT['kyc-save'] = () => {
+  if (!guard('settings', 'change company details')) return; const c = C(); const k = kycOf(c); const v = id => $('#' + id).value.trim();
+  if (!v('kName')) return toast('Enter the registered company name', true);
+  Object.assign(c, { name: v('kName'), rc: v('kRc'), tin: v('kTin'), address: v('kAddr'), industry: v('kInd'), phone: v('kPhone'), email: v('kEmail'), bankName: v('kBank') });
+  Object.assign(k, { entity: v('kEnt'), incDate: v('kInc'), opsAddress: v('kOps'), state: v('kState'), contact: v('kCt'), contactRole: v('kCtR'), size: v('kSize'), updatedAt: new Date().toISOString() });
+  if (c.profiles[0] && !c.profiles[0].address) c.profiles[0].address = c.address;
+  audit('Updated company onboarding', c.name, `${kycProgress(c).pct}% complete`); toast('Company details saved'); render();
+};
+CH['kyc-file'] = async el => { const f = el.files[0]; if (!f) return; try { const d = await readFile(f); const c = C(); kycOf(c).docs[el.dataset.id] = { ...d, at: new Date().toISOString(), by: userName() }; audit('Uploaded company document', c.name, (KYC_DOCS.find(x => x[0] === el.dataset.id) || [])[1] || el.dataset.id); toast('Document uploaded'); render(); } catch (e) { toast(e.message, true); } };
+ACT['kyc-open'] = el => openData(kycOf(C()).docs[el.dataset.id]);
+
+/* ---------- Terms acceptance ---------- */
+const TERMS_VER = '2026-12-16';
+function recordConsent() { if (DB && (!DB.consent || DB.consent.ver !== TERMS_VER)) { DB.consent = { ver: TERMS_VER, at: new Date().toISOString(), by: (window.AUTH && AUTH.user && AUTH.user.email) || '' }; save(); } }
+
+/* ---------- 2. Payslip email (EmailJS) ---------- */
+const EMAILJS_SDK = 'https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js';
+const mailCfg = () => DB.mail || (DB.mail = { svc: '', tpl: '', key: '', auto: true });
+const mailReady = () => { const m = mailCfg(); return !!(m.svc && m.tpl && m.key); };
+function payslipEmailHTML(c, r, x) {
+  const e = c.employees.find(y => y.id === x.id) || {}; const td = 'padding:7px 0;border-bottom:1px solid #eef1ef;font-size:14px'; const n = v => '₦' + NF.format(v || 0);
+  const row = (l, v) => v ? `<tr><td style="${td}">${esc(l)}</td><td style="${td};text-align:right">${n(v)}</td></tr>` : '';
+  return `<div style="font-family:Arial,Helvetica,sans-serif;color:#14211c;max-width:560px">
+  <p style="font-size:15px">Dear ${esc((x.name || '').split(' ')[0])},</p><p style="font-size:14px;color:#44514c">Your salary for <b>${mLabel(r.month, true)}</b> has been paid on ${dLabel(r.date)}. Here is your payslip.</p>
+  <div style="border:1px solid #e3e8e5;border-radius:12px;padding:18px 20px"><div style="font-size:17px;font-weight:bold">${esc(c.name)}</div><div style="font-size:12px;color:#6b7672;margin-bottom:12px">Payslip · ${mLabel(r.month, true)}</div>
+  <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:10px"><tr><td style="color:#6b7672">Name</td><td style="text-align:right">${esc(x.name)}</td></tr><tr><td style="color:#6b7672">Role</td><td style="text-align:right">${esc(x.role || '—')}</td></tr>${e.dept ? `<tr><td style="color:#6b7672">Department</td><td style="text-align:right">${esc(e.dept)}</td></tr>` : ''}${e.staffNo ? `<tr><td style="color:#6b7672">Staff ID</td><td style="text-align:right">${esc(e.staffNo)}</td></tr>` : ''}</table>
+  <table style="width:100%;border-collapse:collapse"><tr><td colspan="2" style="padding:10px 0 4px;font-size:12px;font-weight:bold;color:#13865c;text-transform:uppercase;letter-spacing:.06em">Earnings</td></tr>${row('Basic salary', x.basic ?? x.gross)}${row('Allowances', x.allow)}${row('Commission', x.comm)}<tr><td style="${td};font-weight:bold">Gross pay</td><td style="${td};text-align:right;font-weight:bold">${n(x.gross)}</td></tr>
+  <tr><td colspan="2" style="padding:14px 0 4px;font-size:12px;font-weight:bold;color:#13865c;text-transform:uppercase;letter-spacing:.06em">Deductions</td></tr>${row(`Pension (${c.tax.penEmp}%)`, x.pen)}${row('PAYE tax', x.paye)}${row('Withholding tax', x.wht)}${row('Loan / advance repayment', x.loan)}
+  <tr><td style="padding:12px 0;font-size:16px;font-weight:bold">Net pay</td><td style="padding:12px 0;font-size:16px;font-weight:bold;text-align:right;color:#13865c">${n(x.net)}</td></tr></table></div>
+  <p style="font-size:12px;color:#6b7672">This payslip was sent by ${esc(c.name)} using Akanta Books. Reply to this email if anything looks wrong.</p></div>`;
+}
+async function sendPayslips(c, r, only) {
+  if (!mailReady()) { UI.setTab = 'comms'; go('settings'); return toast('Set up payslip email first (Settings → Email, WhatsApp & AI)', true); }
+  if (!needOnline('email payslips')) return;
+  const m = mailCfg(); r.mail = r.mail || {};
+  const list = r.rows.filter(x => (!only || x.id === only)).map(x => ({ x, e: c.employees.find(y => y.id === x.id) })).filter(o => o.e && /\S+@\S+\.\S+/.test(o.e.email || ''));
+  const skipped = r.rows.length - list.length - (only ? r.rows.length - 1 : 0);
+  if (!list.length) return toast('None of these staff have an email address on their employee record', true);
+  modal({ title: `Emailing payslips · ${mLabel(r.month, true)}`, body: `<p class="muted" style="margin:0 0 10px">Sending ${list.length} payslip${list.length > 1 ? 's' : ''}. Keep this page open.</p><div id="mlProg" class="list"></div>` });
+  try { await loadScript(EMAILJS_SDK); } catch (e) { closeModal(); return toast(e.message, true); }
+  let ok = 0, bad = 0;
+  for (const { x, e } of list) {
+    const line = document.createElement('div'); line.className = 'li'; line.innerHTML = `<div class="grow">${esc(x.name)}<small>${esc(e.email)}</small></div><span class="muted">Sending…</span>`; $('#mlProg')?.appendChild(line);
+    try {
+      await window.emailjs.send(m.svc, m.tpl, { to_email: e.email, to_name: x.name, subject: `Your payslip for ${mLabel(r.month, true)} – ${c.name}`, company: c.name, month: mLabel(r.month, true), net_pay: money(x.net), html: payslipEmailHTML(c, r, x), reply_to: c.email || '' }, { publicKey: m.key });
+      r.mail[x.id] = { at: new Date().toISOString(), ok: true }; ok++; line.lastChild.outerHTML = `<span class="pill good">Sent</span>`;
+    } catch (err) { r.mail[x.id] = { at: new Date().toISOString(), ok: false, err: String(err?.text || err?.message || err) }; bad++; line.lastChild.outerHTML = `<span class="pill bad">Failed</span>`; }
+    await new Promise(res => setTimeout(res, 1100));
+  }
+  audit('Emailed payslips', mLabel(r.month, true), `${ok} sent${bad ? ', ' + bad + ' failed' : ''}${skipped > 0 ? ', ' + skipped + ' without email' : ''}`); save();
+  $('#modal-root .modal-b')?.insertAdjacentHTML('beforeend', `<div class="callout ${bad ? 'warn' : 'good'}" style="margin-top:12px"><span class="ic">${ic(bad ? 'alert' : 'check', 18)}</span><div><b>${ok} sent${bad ? `, ${bad} failed` : ''}</b><p>${skipped > 0 ? `${skipped} staff have no email on their employee record. ` : ''}${bad ? 'Check the email settings and try again for the failed ones.' : 'Staff will find the payslip in their inbox.'}</p></div></div>`);
+}
+const _postPay = ACT['post-payroll'];
+ACT['post-payroll'] = () => {
+  if (!needOnline('approve payroll')) return; const c = C(); const n = c.payruns.length; _postPay();
+  if (c.payruns.length > n && mailReady() && mailCfg().auto) { const r = c.payruns[c.payruns.length - 1]; setTimeout(() => sendPayslips(c, r), 300); }
+};
+ACT['email-run'] = el => { const c = C(); sendPayslips(c, c.payruns.find(x => x.month === el.dataset.m), el.dataset.id || null); };
+const _viewRun = ACT['view-run'];
+ACT['view-run'] = el => { _viewRun(el); const c = C(); const r = c.payruns.find(x => x.month === el.dataset.m); const sent = Object.values(r.mail || {}).filter(x => x.ok).length;
+  const f = $('#modal-root .modal-f') || (() => { $('#modal-root .modal').insertAdjacentHTML('beforeend', '<div class="modal-f"></div>'); return $('#modal-root .modal-f'); })();
+  f.insertAdjacentHTML('afterbegin', `<span class="muted" style="margin-right:auto;font-size:12.5px">${sent ? `Payslips emailed to ${sent} staff` : 'Payslips not emailed yet'}</span><button class="btn pri" data-act="email-run" data-m="${r.month}">${ic('mail', 14)} ${sent ? 'Email again' : 'Email payslips'}</button>`); };
+const _slip = ACT.payslip;
+ACT.payslip = el => { _slip(el); const c = C(); const r = c.payruns.find(x => x.month === el.dataset.m); const x = r.rows.find(y => y.id === el.dataset.id); const e = c.employees.find(y => y.id === x.id) || {};
+  $('#modal-root .modal-f')?.insertAdjacentHTML('afterbegin', `<button class="btn" data-act="wa-slip" data-m="${r.month}" data-id="${x.id}">${ic('chat', 14)} WhatsApp</button>${e.email ? `<button class="btn" data-act="email-run" data-m="${r.month}" data-id="${x.id}">${ic('mail', 14)} Email</button>` : ''}`); };
+
+/* ---------- 3. WhatsApp (sent from your own WhatsApp) ---------- */
+function waNum(p) { let d = String(p || '').replace(/\D/g, ''); if (!d) return ''; if (d.startsWith('0') && d.length === 11) d = '234' + d.slice(1); else if (d.length === 10 && /^[789]/.test(d)) d = '234' + d; return d; }
+function openWA(phone, text) { const n = waNum(phone); window.open(`https://wa.me/${n}?text=${encodeURIComponent(text)}`, '_blank', 'noopener'); }
+function invText(c, inv, kind) {
+  const cu = custOf(c, inv.customerId) || {}; const prof = c.profiles.find(p => p.id === inv.profileId) || c.profiles[0] || {}; const due = r2(invExpected(inv) - invPaid(inv));
+  if (kind === 'remind') return `Hello ${cu.name || ''},\n\nA friendly reminder that invoice *${inv.no}* for *${money(due)}* ${invStatus(inv) === 'overdue' ? 'was due on' : 'is due on'} ${dLabel(inv.due)}.\n\nPayment details: ${prof.bank || c.bankName || ''}\n${inv.wht ? `Kindly send the WHT credit note for the ${inv.wht}% deducted.\n` : ''}\nThank you,\n${prof.name || c.name}`;
+  return `Hello ${cu.name || ''},\n\nPlease find invoice *${inv.no}* from ${prof.name || c.name}.\n\nAmount: *${money(invTotals(inv).total)}*${inv.wht ? `\nLess WHT ${inv.wht}%: ${money(invTotals(inv).wht)}\nAmount payable: *${money(invExpected(inv))}*` : ''}\nDue date: ${dLabel(inv.due)}\n\nPayment details: ${prof.bank || c.bankName || ''}\n\nThe PDF copy follows. Thank you for your business.\n${prof.name || c.name}`;
+}
+const _viewInv = ACT['view-invoice'];
+ACT['view-invoice'] = el => { _viewInv(el); const c = C(); const inv = c.invoices.find(i => i.id === el.dataset.id); if (!inv) return; const s = invStatus(inv);
+  $('#modal-root .modal-f')?.insertAdjacentHTML('afterbegin', `<button class="btn" data-act="wa-inv" data-id="${inv.id}" data-k="${s === 'overdue' || s === 'partial' ? 'remind' : 'send'}">${ic('chat', 14)} ${s === 'overdue' ? 'Remind on WhatsApp' : 'WhatsApp'}</button>`); };
+ACT['wa-inv'] = el => { const c = C(); const inv = c.invoices.find(i => i.id === el.dataset.id); const cu = custOf(c, inv.customerId) || {}; openWA(cu.phone, invText(c, inv, el.dataset.k)); audit(el.dataset.k === 'remind' ? 'Sent WhatsApp reminder' : 'Shared invoice on WhatsApp', inv.no, cu.name || ''); save(); };
+const _viewRct = typeof viewReceipt === 'function' ? viewReceipt : null;
+if (_viewRct) viewReceipt = id => { _viewRct(id); $('#modal-root .modal-f')?.insertAdjacentHTML('afterbegin', `<button class="btn" data-act="wa-rct" data-id="${id}">${ic('chat', 14)} WhatsApp</button>`); };
+ACT['wa-rct'] = el => { const c = C(); const r = c.receipts.find(x => x.id === el.dataset.id); const cu = custOf(c, r.customerId) || {}; const prof = c.profiles.find(p => p.id === r.profileId) || c.profiles[0] || {};
+  openWA(cu.phone, `Hello ${cu.name || r.payer || ''},\n\nThank you for your payment of *${money(r.amount)}*${r.date ? ' on ' + dLabel(r.date) : ''}. Your receipt number is *${r.no}*. The PDF copy follows.\n\n${prof.name || c.name}`); };
+ACT['wa-slip'] = el => { const c = C(); const r = c.payruns.find(x => x.month === el.dataset.m); const x = r.rows.find(y => y.id === el.dataset.id); const e = c.employees.find(y => y.id === x.id) || {};
+  openWA(e.phone, `Hello ${(x.name || '').split(' ')[0]},\n\nYour salary for ${mLabel(r.month, true)} has been paid.\nGross pay: ${money(x.gross)}\nDeductions: ${money(r2(x.gross - x.net))}\n*Net pay: ${money(x.net)}*\n\nYour full payslip is in your email and on your staff page.\n${c.name}`); };
+ACT['wa-summary'] = () => { const c = C(); const k = mKey(TODAY); const td = pnl(c, TODAY, TODAY), mt = pnl(c, mStart(k), TODAY);
+  const owed = openInvoices(c).reduce((s, i) => s + r2(invExpected(i) - invPaid(i)), 0); const od = c.invoices.filter(i => invStatus(i) === 'overdue');
+  openWA(c.phone && false ? c.phone : '', `*${c.name} – summary for ${dLabel(TODAY)}*\n\nToday: money in ${money0(td.income)}, money out ${money0(td.expense)}\nThis month: money in ${money0(mt.income)}, money out ${money0(mt.expense)}, profit ${money0(mt.net)}\nCash at bank: ${money0(cashBal(c, TODAY))}\nCustomers owe: ${money0(owed)}${od.length ? ` (${od.length} overdue)` : ''}\n\nFrom Akanta Books`); };
+
+/* ---------- 4. AI financial assistant (Gemini through Firebase AI Logic) ---------- */
+const AI_SDK = '12.19.0'; let _aiModel = null;
+const aiCfg = () => DB.ai || (DB.ai = { model: 'gemini-4-hydrogen' });
+async function aiModel() {
+  if (_aiModel && _aiModel._n === aiCfg().model) return _aiModel;
+  const appMod = await import(`https://www.gstatic.com/firebasejs/${AI_SDK}/firebase-app.js`); const aiMod = await import(`https://www.gstatic.com/firebasejs/${AI_SDK}/firebase-ai.js`);
+  const app = appMod.getApps().find(a => a.name === 'akanta-ai') || appMod.initializeApp(FB_CFG, 'akanta-ai');
+  const ai = aiMod.getAI(app, { backend: new aiMod.GoogleAIBackend() });
+  _aiModel = aiMod.getGenerativeModel(ai, { model: aiCfg().model, systemInstruction: `You are Akanta, the financial assistant inside Akanta Books, an accounting, tax, payroll and HR app for Nigerian businesses. Answer ONLY from the company data provided in each message (amounts in Nigerian Naira). Be brief and plain-spoken, for a busy business owner: lead with the direct answer, then 2–4 short bullet points with the figures that support it. Name the periods and figures you used. If the data does not contain the answer, say so and say what to record in Akanta Books. For forecasts or decisions (hiring, loans, large purchases) give a careful estimate, state your assumptions, and end with: "Check this with your accountant before you decide." Never invent transactions. Use Nigerian tax terms (VAT, WHT, PAYE, pension, CIT under the Nigeria Tax Act 2025). End with one line starting "You could also ask:" and one useful follow-up question.` });
+  _aiModel._n = aiCfg().model; return _aiModel;
+}
+function aiContext(c) {
+  const k = mKey(TODAY), lk = mPrev(k), y = TODAY.slice(0, 4); const P = (f, t) => { const p = pnl(c, f, t); return { income: p.income, cost_of_sales: p.cogs, operating_expenses: p.opex, tax_expense: p.tax, profit: p.net }; };
+  const months = []; for (let i = 11; i >= 0; i--) { const m = mPrev(k, i); months.push({ month: mLabel(m, true), ...P(mStart(m), i === 0 ? TODAY : mEnd(m)) }); }
+  const exp = (f, t) => expenseByAccount(c, f, t).slice(0, 12).map(x => ({ category: x.name, amount: r2(x.v) }));
+  const owed = openInvoices(c).map(i => ({ customer: custOf(c, i.customerId)?.name, invoice: i.no, due: i.due, outstanding: r2(invExpected(i) - invPaid(i)), overdue_days: Math.max(0, daysBetween(i.due, TODAY)) })).filter(x => x.outstanding > 0.5).sort((a, b) => b.outstanding - a.outstanding).slice(0, 20);
+  const bills = c.bills.filter(b => !b.paidOn).map(b => ({ supplier: b.vendor, bill: b.no, due: b.due, amount: billTotals(b).payable })).slice(0, 20);
+  const run = c.payruns.slice().sort((a, b) => b.month.localeCompare(a.month))[0]; const staff = c.employees.filter(empActive);
+  const obs = obligations(c).filter(o => o.state !== 'filed' && o.days <= 45).map(o => ({ tax: o.type, period: o.period, due: o.due, amount: r2(o.amount || 0), state: o.state })).slice(0, 12);
+  return { company: c.name, industry: c.industry, today: TODAY, cash_at_bank: cashBal(c, TODAY), this_month_to_date: P(mStart(k), TODAY), last_month: P(mStart(lk), mEnd(lk)), year_to_date: P(y + '-01-01', TODAY), monthly_last_12: months,
+    top_expenses_this_month: exp(mStart(k), TODAY), top_expenses_last_month: exp(mStart(lk), mEnd(lk)), top_customers_year_to_date: incomeByParty(c, y + '-01-01', TODAY).slice(0, 8),
+    customers_owe_us: owed, total_receivables: r2(owed.reduce((s, x) => s + x.outstanding, 0)), unpaid_supplier_bills: bills,
+    payroll: { staff_on_payroll: staff.length, monthly_gross_pay_current_staff: r2(staff.reduce((s, e) => s + calcPay(c, e).gross, 0)), monthly_employer_cost_current_staff: r2(staff.reduce((s, e) => { const x = calcPay(c, e); return s + x.gross + x.penEr; }, 0)), last_run: run ? { month: mLabel(run.month, true), gross: run.totals.gross, net: run.totals.net, paye: run.totals.paye } : null },
+    tax_due_soon: obs, monthly_budget_cut_target_percent: c.budgetPct };
+}
+const aiState = () => UI.ai || (UI.ai = { msgs: [], busy: false });
+const aiFmt = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^\s*[-*•]\s+(.*)$/gm, '<li>$1</li>').replace(/(<li>.*<\/li>\n?)+/gs, m => `<ul>${m}</ul>`).split(/\n{2,}/).map(p => p.startsWith('<ul>') ? p : `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
+const AI_SUG = ['How much profit did we make this month?', 'Which expenses increased?', 'Who owes us money?', 'Can we afford to hire two more people?', 'What taxes are due soon?', 'How is cash looking for the next 3 months?'];
+VIEWS.assistant = () => {
+  const s = aiState(); const allowed = can('settings');
+  return `${ph('Ask Akanta', 'Ask about your books in plain language. Answers come from your own records.', `<span class="pill acc">${ic('spark', 13)} AI</span>`)}
+  <div class="ai-wrap">${!allowed ? `<div class="callout warn"><span class="ic">${ic('lock', 18)}</span><div><b>Only partners and admins can use the assistant</b><p>It reads the company’s full financial records.</p></div></div>` : `
+  ${!s.msgs.length ? `<div class="card"><div class="card-b"><p style="margin:0 0 12px">Try one of these:</p><div class="ai-sug">${AI_SUG.map(q => `<button data-act="ai-ask" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div></div></div>` : ''}
+  ${s.msgs.map(m => m.role === 'user' ? `<div class="ai-msg me">${esc(m.text)}</div>` : `<div class="ai-msg">${m.err ? `<span style="color:var(--bad)">${esc(m.text)}</span>` : aiFmt(m.text)}${m.ctx ? `<details><summary class="muted">Figures this answer used</summary><pre style="white-space:pre-wrap;font-size:11.5px;max-height:260px;overflow:auto">${esc(JSON.stringify(m.ctx, null, 1))}</pre></details>` : ''}</div>`).join('')}
+  ${s.busy ? `<div class="ai-msg"><span class="muted">Reading your books…</span></div>` : ''}
+  <div class="ai-box"><textarea class="in" id="aiQ" placeholder="e.g. Who owes us money?" ${s.busy ? 'disabled' : ''}></textarea><button class="btn pri" data-act="ai-ask" ${s.busy ? 'disabled' : ''}>${ic('arrowup', 15)} Ask</button></div>
+  <p class="muted" style="font-size:12px;margin:0">A summary of your books (totals, customers who owe you, bills, payroll and tax due) is sent to Google’s Gemini to answer your question. Check important decisions with your accountant.</p>`}</div>`;
+};
+ACT['ai-ask'] = async el => {
+  if (!can('settings')) return; const s = aiState(); const q = (el.dataset.q || $('#aiQ')?.value || '').trim(); if (!q || s.busy) return;
+  if (!needOnline('use the assistant')) return;
+  const c = C(); const ctx = aiContext(c); s.msgs.push({ role: 'user', text: q }); s.busy = true; render();
+  try {
+    const model = await aiModel(); const hist = s.msgs.slice(-7, -1).map(m => `${m.role === 'user' ? 'Question' : 'Your answer'}: ${m.text}`).join('\n');
+    const res = await model.generateContent(`Company data (JSON):\n${JSON.stringify(ctx)}\n\n${hist ? 'Earlier in this conversation:\n' + hist + '\n\n' : ''}Question: ${q}`);
+    s.msgs.push({ role: 'ai', text: res.response.text(), ctx }); audit('Asked the AI assistant', c.name, q.slice(0, 80));
+  } catch (e) {
+    console.warn(e); const m = String(e?.message || e);
+    s.msgs.push({ role: 'ai', err: true, text: /not.*enabled|API has not been used|PERMISSION_DENIED|403|api-not-enabled|firebasevertexai|firebaseml/i.test(m) ? 'The assistant isn’t switched on yet. In the Firebase console, open AI Logic, choose “Gemini Developer API” and click Get started, then try again.' : /model|404|not found/i.test(m) ? `The AI model “${aiCfg().model}” isn’t available. Change it in Settings → Email, WhatsApp & AI.` : 'The assistant couldn’t answer just now: ' + m.slice(0, 200) });
+  }
+  s.busy = false; render(); setTimeout(() => $('#content')?.scrollTo({ top: 1e6, behavior: 'smooth' }), 50);
+};
+
+/* ---------- Settings tab: email, WhatsApp & AI ---------- */
+function commsSettings(c) {
+  const m = mailCfg(); const a = aiCfg(); const f = (id, label, val, attrs = '') => `<div class="field"><label for="${id}">${label}</label><input class="in" id="${id}" value="${esc(val ?? '')}" ${attrs}></div>`;
+  return `<div class="g2e"><div class="card"><div class="card-h"><h3>Payslip email</h3><div class="sub">${mailReady() ? '<span class="pill good">Connected</span>' : 'Not set up'}</div></div><div class="card-b" style="display:flex;flex-direction:column;gap:12px">
+    <p class="muted" style="margin:0;font-size:13px">Payslips are emailed to each staff member as soon as payroll is approved, using your free EmailJS account (200 emails a month).</p>
+    ${f('mSvc', 'EmailJS Service ID', m.svc, 'placeholder="service_xxxxxxx"')}${f('mTpl', 'EmailJS Template ID', m.tpl, 'placeholder="template_xxxxxxx"')}${f('mKey', 'EmailJS Public key', m.key, 'placeholder="From Account → General"')}
+    <label class="chk"><input type="checkbox" id="mAuto" ${m.auto !== false ? 'checked' : ''}> Email payslips automatically when payroll is approved</label>
+    <div class="row"><button class="btn pri" data-act="mail-save">Save</button><button class="btn" data-act="mail-test">Send a test to me</button></div>
+    <details><summary class="muted" style="cursor:pointer">How to set up EmailJS (5 minutes)</summary><ol style="font-size:13px;line-height:1.6;padding-left:18px">
+      <li>Create a free account at emailjs.com.</li><li>Email Services → Add New Service → Gmail, and connect the mailbox you want payslips to come from.</li>
+      <li>Email Templates → Create New Template. Set <b>To Email</b> to <code>{{to_email}}</code>, <b>Subject</b> to <code>{{subject}}</code>, <b>Reply To</b> to <code>{{reply_to}}</code>, and the content to <code>{{{html}}}</code> (three braces).</li>
+      <li>Copy the Service ID, Template ID and your Public key (Account → General) into the boxes above.</li></ol></details></div></div>
+  <div style="display:flex;flex-direction:column;gap:16px"><div class="card"><div class="card-h"><h3>WhatsApp</h3></div><div class="card-b"><p class="muted" style="margin:0;font-size:13px">Invoices, reminders, receipts, payslip notices and daily summaries open in your own WhatsApp, ready to send. Add customers’ and staff phone numbers so the right chat opens.</p></div></div>
+  <div class="card"><div class="card-h"><h3>AI assistant</h3></div><div class="card-b" style="display:flex;flex-direction:column;gap:12px"><p class="muted" style="margin:0;font-size:13px">Ask Akanta uses Google’s Gemini through your Firebase project. Switch it on once in the Firebase console: AI Logic → Gemini Developer API → Get started.</p>${f('aiModel', 'Gemini model', a.model)}<div><button class="btn" data-act="ai-save">Save</button></div></div></div></div></div>`;
+}
+ACT['mail-save'] = () => { if (!guard('settings', 'change email settings')) return; const m = mailCfg(); Object.assign(m, { svc: $('#mSvc').value.trim(), tpl: $('#mTpl').value.trim(), key: $('#mKey').value.trim(), auto: $('#mAuto').checked }); audit('Changed payslip email settings', 'Settings', mailReady() ? 'connected' : 'not set up'); toast('Email settings saved'); render(); };
+ACT['mail-test'] = async () => { ACT['mail-save'](); if (!mailReady() || !needOnline('send a test email')) return; const to = (AUTH.user && AUTH.user.email) || C().email; if (!to) return toast('Add your email first', true);
+  try { await loadScript(EMAILJS_SDK); await window.emailjs.send(mailCfg().svc, mailCfg().tpl, { to_email: to, to_name: userName(), subject: 'Akanta Books test email', company: C().name, month: '', net_pay: '', html: '<p>Payslip email is set up correctly. Staff will receive their payslips like this.</p>', reply_to: '' }, { publicKey: mailCfg().key }); toast('Test email sent to ' + to); } catch (e) { toast('Test failed: ' + (e?.text || e?.message || e), true); } };
+ACT['ai-save'] = () => { if (!guard('settings', 'change AI settings')) return; aiCfg().model = $('#aiModel').value.trim() || 'gemini-4-hydrogen'; _aiModel = null; toast('Saved'); render(); };
+
+/* ---------- 5. Advanced HR: loans & advances ---------- */
+const loansOf = c => { const h = hrOf(c); if (!Array.isArray(h.loans)) h.loans = []; return h.loans; };
+const loanRepaid = (c, L) => r2(c.payruns.reduce((s, r) => s + r.rows.reduce((t, x) => t + ((x.loans || []).find(y => y.id === L.id)?.amt || 0), 0), 0) + (L.extra || 0));
+const loanLeft = (c, L) => r2(L.amount - loanRepaid(c, L));
+function loanDeductions(c, eId, month) {
+  return loansOf(c).filter(L => L.e === eId && L.status !== 'closed' && L.start <= month).map(L => ({ id: L.id, amt: r2(Math.min(L.monthly, loanLeft(c, L))) })).filter(x => x.amt > 0);
+}
+const _pl = payrollLines;
+payrollLines = (c, month, comms = {}, ded = {}) => _pl(c, month, comms, ded).map(x => { const ls = loanDeductions(c, x.e.id, month); let amt = r2(ls.reduce((s, y) => s + y.amt, 0)); if (amt > x.net) { const k = x.net / amt; ls.forEach(y => y.amt = r2(y.amt * k)); amt = r2(ls.reduce((s, y) => s + y.amt, 0)); } return { ...x, loan: amt, loans: ls, net: r2(x.net - amt) }; });
+VIEWS.loans = () => {
+  const c = C(); ensureAcct(c, '1250', 'Staff loans & advances', 'asset', 'current'); const L = loansOf(c); const open = L.filter(x => x.status !== 'closed' && loanLeft(c, x) > 0);
+  const reqs = (hrOf2(c).reqs || []).filter(r => r.status === 'approved' && /advance|loan/i.test(r.type) && !L.some(x => x.req === r.id));
+  return `${ph('Staff loans & advances', 'Lend to staff and recover it from salary, month by month', `<button class="btn pri" data-act="loan-new">${ic('plus', 15, 2.2)} New loan or advance</button>`)}
+  <div class="kpis">${kpi('Outstanding', money0(open.reduce((s, x) => s + loanLeft(c, x), 0)), `<span>${open.length} active</span>`, 'wallet')}${kpi('Deducted each month', money0(open.reduce((s, x) => s + Math.min(x.monthly, loanLeft(c, x)), 0)), '<span>from next payroll</span>', 'pay')}${kpi('Repaid to date', money0(L.reduce((s, x) => s + loanRepaid(c, x), 0)), '<span>all loans</span>', 'check')}${kpi('Approved requests', reqs.length, '<span>waiting to be set up</span>', 'bell')}</div>
+  ${reqs.length ? `<div class="callout"><span class="ic">${ic('bell', 18)}</span><div style="flex:1"><b>${reqs.length} approved advance request${reqs.length > 1 ? 's' : ''} to set up</b><p>${reqs.map(r => `${esc(empNm(c, r.e))} · ${money(r.amount)} <button class="btn sm" data-act="loan-new" data-req="${r.id}">Set up repayment</button>`).join(' &nbsp; ')}</p></div></div>` : ''}
+  <div class="card"><div class="tbl-wrap"><table class="t"><thead><tr><th>Employee</th><th>Type</th><th>Given</th><th class="r">Amount</th><th class="r">Monthly</th><th>From</th><th class="r">Repaid</th><th class="r">Left</th><th style="min-width:120px">Progress</th><th></th></tr></thead><tbody>
+  ${L.slice().reverse().map(x => { const rep = loanRepaid(c, x), left = loanLeft(c, x); return `<tr><td>${partyCell(empNm(c, x.e), x.note || '')}</td><td>${esc(x.kind)}</td><td class="nowrap">${dLabel(x.date)}</td><td class="r">${money(x.amount)}</td><td class="r">${money(x.monthly)}</td><td>${mLabel(x.start)}</td><td class="r">${money(rep)}</td><td class="r"><b>${money(Math.max(0, left))}</b></td><td>${progBar(x.amount ? rep / x.amount * 100 : 0)}</td><td>${left > 0 && x.status !== 'closed' ? `<button class="btn sm ghost" data-act="loan-close" data-id="${x.id}">Settle</button>` : '<span class="pill good">Repaid</span>'}</td></tr>`; }).join('') || `<tr><td colspan="10"><div class="empty"><b>No staff loans yet</b>Record a loan or salary advance and it is deducted from each payroll until it is repaid.</div></td></tr>`}
+  </tbody></table></div></div>`;
+};
+ACT['loan-new'] = el => {
+  if (!guard('payroll', 'manage staff loans')) return; const c = C(); const rq = el?.dataset?.req ? hrOf2(c).reqs.find(r => r.id === el.dataset.req) : null; const nm = mPrev(mKey(TODAY), -1);
+  modal({ title: 'New loan or salary advance', body: `<div class="grid2"><div class="field"><label for="lnE">Employee</label><select class="in" id="lnE">${empOpts(c, rq?.e || '', c.employees.filter(empActive), 'Choose…')}</select></div><div class="field"><label for="lnK">Type</label><select class="in" id="lnK"><option ${/salary/i.test(rq?.type || '') ? 'selected' : ''}>Salary advance</option><option ${/loan/i.test(rq?.type || '') ? 'selected' : ''}>Staff loan</option></select></div></div>
+    <div class="grid3"><div class="field"><label for="lnA">Amount (₦)</label><input class="in tnum" id="lnA" inputmode="decimal" value="${rq?.amount || ''}"></div><div class="field"><label for="lnM">Deduct each month (₦)</label><input class="in tnum" id="lnM" inputmode="decimal" value="${rq?.amount || ''}"></div><div class="field"><label for="lnS">Start deducting</label><select class="in" id="lnS">${[0, 1, 2, 3].map(i => mPrev(mKey(TODAY), -i)).map(m => `<option value="${m}" ${m === nm ? 'selected' : ''}>${mLabel(m, true)} payroll</option>`).join('')}</select></div></div>
+    <div class="grid2"><div class="field"><label for="lnD">Date given</label><input type="date" class="in" id="lnD" value="${TODAY}"></div><div class="field"><label for="lnN">Note</label><input class="in" id="lnN" value="${esc(rq?.desc || '')}"></div></div>
+    <label class="chk"><input type="checkbox" id="lnP" checked> Paid out from the bank now (posts Dr Staff loans, Cr Bank)</label><p id="lnSch" class="muted" style="margin:0;font-size:12.5px"></p>`,
+    foot: `<button class="btn" data-act="close-modal">Cancel</button><button class="btn pri" id="lnGo">Save</button>`, onMount: () => {
+      const upd = () => { const a = parseAmt($('#lnA').value), m = parseAmt($('#lnM').value); $('#lnSch').textContent = a && m ? `Repaid over ${Math.ceil(a / m)} month${Math.ceil(a / m) > 1 ? 's' : ''}, ending ${mLabel(mPrev($('#lnS').value, -(Math.ceil(a / m) - 1)), true)}.` : ''; };
+      $('.modal-b').addEventListener('input', upd); $('.modal-b').addEventListener('change', upd); upd();
+      $('#lnGo').onclick = () => attempt(() => { const e = $('#lnE').value, amount = r2(parseAmt($('#lnA').value)), monthly = r2(parseAmt($('#lnM').value)); if (!e || !amount || !monthly) return toast('Choose the employee and enter the amount and monthly deduction', true); if (monthly > amount) return toast('The monthly deduction is more than the amount', true);
+        ensureAcct(c, '1250', 'Staff loans & advances', 'asset', 'current'); const x = { id: uid('ln'), e, kind: $('#lnK').value, amount, monthly, start: $('#lnS').value, date: $('#lnD').value || TODAY, note: $('#lnN').value.trim(), req: rq?.id || null, status: 'open', by: userName() };
+        if ($('#lnP').checked) { const j = postJournal(c, { date: x.date, memo: `${x.kind} – ${empNm(c, e)}`, source: 'manual', party: empNm(c, e), lines: [{ a: '1250', dr: amount }, { a: '1000', cr: amount }] }); x.journalId = j.id; }
+        loansOf(c).push(x); audit('Recorded staff loan', empNm(c, e), `${x.kind} ${money(amount)} · ${money(monthly)}/month from ${mLabel(x.start)}`); closeModal(); toast('Saved. It will be deducted from payroll.'); render(); });
+    } });
+};
+ACT['loan-close'] = el => { const c = C(); const L = loansOf(c).find(x => x.id === el.dataset.id); const left = loanLeft(c, L);
+  modal({ title: `Settle ${esc(L.kind.toLowerCase())} · ${esc(empNm(c, L.e))}`, body: `<p style="margin:0 0 10px">${money(left)} is still outstanding.</p><label class="chk"><input type="radio" name="lc" value="cash" checked> Repaid in cash or transfer today (posts Dr Bank, Cr Staff loans)</label><label class="chk"><input type="radio" name="lc" value="wo"> Write it off (posts to Other expenses)</label>`, foot: `<button class="btn" data-act="close-modal">Cancel</button><button class="btn pri" id="lcGo">Settle</button>`,
+    onMount: () => $('#lcGo').onclick = () => attempt(() => { const wo = $('input[name=lc]:checked').value === 'wo'; ensureAcct(c, '6990', 'Other expenses', 'expense', 'opex'); postJournal(c, { date: TODAY, memo: `${wo ? 'Write-off' : 'Repayment'} – ${L.kind} – ${empNm(c, L.e)}`, source: 'manual', party: empNm(c, L.e), lines: [{ a: wo ? '6990' : '1000', dr: left }, { a: '1250', cr: left }] }); L.extra = r2((L.extra || 0) + left); L.status = 'closed'; audit(wo ? 'Wrote off staff loan' : 'Staff loan repaid', empNm(c, L.e), money(left)); closeModal(); render(); }) });
+};
+
+/* ---------- Holidays ---------- */
+const NG_HOLS = [['2026-01-01', 'New Year’s Day'], ['2026-03-20', 'Eid el-Fitr (estimated)'], ['2026-04-03', 'Good Friday'], ['2026-04-06', 'Easter Monday'], ['2026-05-01', 'Workers’ Day'], ['2026-05-27', 'Eid el-Kabir (estimated)'], ['2026-05-28', 'Eid el-Kabir holiday (estimated)'], ['2026-06-12', 'Democracy Day'], ['2026-08-26', 'Eid el-Maulud (estimated)'], ['2026-10-01', 'Independence Day'], ['2026-12-25', 'Christmas Day'], ['2026-12-26', 'Boxing Day'],
+  ['2027-01-01', 'New Year’s Day'], ['2027-03-10', 'Eid el-Fitr (estimated)'], ['2027-03-26', 'Good Friday'], ['2027-03-29', 'Easter Monday'], ['2027-05-01', 'Workers’ Day'], ['2027-05-17', 'Eid el-Kabir (estimated)'], ['2027-06-12', 'Democracy Day'], ['2027-08-15', 'Eid el-Maulud (estimated)'], ['2027-10-01', 'Independence Day'], ['2027-12-25', 'Christmas Day'], ['2027-12-26', 'Boxing Day']];
+function holidaysOf(c) { const h = hrOf(c); const off = new Set(h.holOff || []); return NG_HOLS.filter(([d]) => !off.has(d)).map(([d, n]) => ({ d, n, built: true })).concat((h.hols || []).map(x => ({ ...x, built: false }))).sort((a, b) => a.d.localeCompare(b.d)); }
+let _holSet = null, _holKey = '';
+function isHolidayD(d) { try { const c = C(); const h = hrOf(c); const key = c.id + JSON.stringify(h.hols || []) + JSON.stringify(h.holOff || []); if (key !== _holKey) { _holSet = new Set(holidaysOf(c).map(x => x.d)); _holKey = key; } return _holSet.has(d); } catch (e) { return false; } }
+function leaveHolidays(c) {
+  const list = holidaysOf(c); const y = TODAY.slice(0, 4);
+  return `<div class="card"><div class="toolbar"><div class="l"><b>Public holidays</b><span class="muted" style="font-size:12.5px">Not counted as leave days or absences</span></div><div class="rt"><button class="btn sm pri" data-act="hol-add">${ic('plus', 14)} Add a holiday</button></div></div><div class="tbl-wrap"><table class="t"><thead><tr><th>Date</th><th>Holiday</th><th></th><th></th></tr></thead><tbody>
+  ${list.filter(x => x.d >= y + '-01-01').map(x => `<tr><td class="nowrap">${dLabel(x.d)} · ${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][s2d(x.d).getDay()]}</td><td>${esc(x.n)}</td><td>${x.built ? '<span class="pill">Federal</span>' : '<span class="pill acc">Company</span>'}</td><td class="r"><button class="btn sm ghost" data-act="hol-del" data-d="${x.d}" data-b="${x.built ? 1 : 0}">Remove</button></td></tr>`).join('')}
+  </tbody></table></div><div class="card-b"><p class="muted" style="margin:0;font-size:12.5px">Islamic holidays are estimates until the Federal Government announces them, and a holiday that falls on a weekend is often moved to Monday. Add the declared day as a company holiday when it’s announced.</p></div></div>`;
+}
+ACT['hol-add'] = () => { if (!guard('hr', 'change holidays')) return; modal({ title: 'Add a holiday', body: `<div class="grid2"><div class="field"><label for="hoD">Date</label><input type="date" class="in" id="hoD"></div><div class="field"><label for="hoN">Name</label><input class="in" id="hoN" placeholder="e.g. Company anniversary"></div></div>`, foot: `<button class="btn" data-act="close-modal">Cancel</button><button class="btn pri" id="hoGo">Add</button>`,
+  onMount: () => $('#hoGo').onclick = () => { const d = $('#hoD').value, n = $('#hoN').value.trim(); if (!d || !n) return toast('Enter the date and name', true); const h = hrOf(C()); h.hols = h.hols || []; h.hols.push({ d, n }); audit('Added holiday', n, dLabel(d)); closeModal(); render(); } }); };
+ACT['hol-del'] = el => { if (!guard('hr', 'change holidays')) return; const h = hrOf(C()); if (el.dataset.b === '1') { h.holOff = h.holOff || []; h.holOff.push(el.dataset.d); } else h.hols = (h.hols || []).filter(x => x.d !== el.dataset.d); render(); };
+
+/* ---------- Shifts ---------- */
+function empShift(c, e) { const h = hrOf(c); const s = e && e.shift && (h.shifts || []).find(x => x.id === e.shift); return s ? { start: s.start, end: s.end, grace: +s.grace || 0, name: s.name } : { start: h.workStart, end: h.workEnd, grace: +h.grace || 0, name: 'Standard' }; }
+ACT['shifts'] = () => {
+  if (!guard('hr', 'change shifts')) return; const c = C(); const h = hrOf(c); h.shifts = h.shifts || [];
+  const body = () => `<p class="muted" style="margin:0 0 10px;font-size:13px">Staff without a shift use the standard hours (${h.workStart}–${h.workEnd}). Lateness and overtime follow each person’s shift.</p>
+    <div class="tbl-wrap"><table class="t"><thead><tr><th>Shift</th><th>Starts</th><th>Ends</th><th class="r">Late after (min)</th><th></th></tr></thead><tbody>${h.shifts.map(s => `<tr><td>${esc(s.name)}</td><td>${s.start}</td><td>${s.end}</td><td class="r">${s.grace}</td><td class="r"><button class="btn sm ghost" data-sh-del="${s.id}">Remove</button></td></tr>`).join('') || '<tr><td colspan="5" class="muted">No shifts yet</td></tr>'}</tbody></table></div>
+    <div class="grid3" style="margin-top:12px;grid-template-columns:2fr 1fr 1fr 1fr auto;display:grid;gap:8px;align-items:end"><div class="field"><label for="shN">New shift</label><input class="in" id="shN" placeholder="e.g. Night shift"></div><div class="field"><label for="shS">Starts</label><input type="time" class="in" id="shS" value="08:00"></div><div class="field"><label for="shE">Ends</label><input type="time" class="in" id="shE" value="16:00"></div><div class="field"><label for="shG">Late after</label><input class="in" id="shG" value="15" inputmode="numeric"></div><button class="btn" id="shAdd">Add</button></div>
+    ${h.shifts.length ? `<h4 style="margin:18px 0 8px;font-size:13.5px">Who works which shift</h4><div class="tbl-wrap"><table class="t"><tbody>${c.employees.filter(empActive).map(e => `<tr><td>${esc(e.name)}</td><td class="r"><select class="in sm" style="width:auto" data-sh-emp="${e.id}"><option value="">Standard</option>${h.shifts.map(s => `<option value="${s.id}" ${e.shift === s.id ? 'selected' : ''}>${esc(s.name)} (${s.start}–${s.end})</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>` : ''}`;
+  const wire = () => { const r = $('#modal-root');
+    $('#shAdd').onclick = () => { const n = $('#shN').value.trim(); if (!n) return toast('Name the shift', true); h.shifts.push({ id: uid('sh'), name: n, start: $('#shS').value, end: $('#shE').value, grace: Math.max(0, parseInt($('#shG').value) || 0) }); audit('Added shift', n, `${$('#shS').value}–${$('#shE').value}`); save(); $('.modal-b').innerHTML = body(); wire(); };
+    r.querySelectorAll('[data-sh-del]').forEach(b => b.onclick = () => { h.shifts = h.shifts.filter(s => s.id !== b.dataset.shDel); c.employees.forEach(e => { if (e.shift === b.dataset.shDel) delete e.shift; }); save(); $('.modal-b').innerHTML = body(); wire(); });
+    r.querySelectorAll('[data-sh-emp]').forEach(s => s.onchange = () => { const e = empById(c, s.dataset.shEmp); if (s.value) e.shift = s.value; else delete e.shift; save(); }); };
+  modal({ title: 'Shift schedules', size: 'lg', body: body(), foot: `<button class="btn pri" data-act="close-modal">Done</button>`, onMount: wire, onClose: () => render() });
+};
+
+/* ---------- Training records ---------- */
+const trainOf = c => { const h = hrOf(c); if (!Array.isArray(h.training)) h.training = []; return h.training; };
+VIEWS.training = () => {
+  const c = C(); const T = trainOf(c); const y = TODAY.slice(0, 4); const soon = T.filter(x => x.expiry && x.expiry >= TODAY && daysBetween(TODAY, x.expiry) <= 60);
+  return `${ph('Training records', 'Courses, certifications and what they cost', `<button class="btn pri" data-act="train-new">${ic('plus', 15, 2.2)} Add training</button>`)}
+  <div class="kpis">${kpi(`Trainings in ${y}`, T.filter(x => (x.date || '').startsWith(y)).length, '', 'award')}${kpi('Staff trained', new Set(T.map(x => x.e)).size, `<span>of ${c.employees.filter(empActive).length}</span>`, 'users')}${kpi(`Spent in ${y}`, money0(T.filter(x => (x.date || '').startsWith(y)).reduce((s, x) => s + (+x.cost || 0), 0)), '', 'wallet')}${kpi('Certifications expiring', soon.length, '<span>next 60 days</span>', 'clock')}</div>
+  <div class="card"><div class="tbl-wrap"><table class="t"><thead><tr><th>Employee</th><th>Course</th><th>Provider</th><th>Date</th><th>Certificate expires</th><th class="r">Cost</th><th>Status</th><th></th></tr></thead><tbody>
+  ${T.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).map(x => `<tr><td>${partyCell(empNm(c, x.e), '')}</td><td>${esc(x.course)}</td><td>${esc(x.provider || '—')}</td><td class="nowrap">${x.date ? dLabel(x.date) : '—'}</td><td class="nowrap ${x.expiry && x.expiry < TODAY ? 'down' : ''}">${x.expiry ? dLabel(x.expiry) : '—'}</td><td class="r">${x.cost ? money(x.cost) : '—'}</td><td>${x.status === 'done' ? '<span class="pill good">Completed</span>' : '<span class="pill acc">Planned</span>'}</td><td class="r"><button class="btn sm ghost" data-act="train-new" data-id="${x.id}">Edit</button></td></tr>`).join('') || `<tr><td colspan="8"><div class="empty"><b>No training recorded yet</b>Track courses, certificates and expiry dates for each staff member.</div></td></tr>`}
+  </tbody></table></div></div>`;
+};
+ACT['train-new'] = el => { if (!guard('hr', 'record training')) return; const c = C(); const x = trainOf(c).find(t => t.id === el?.dataset?.id) || {};
+  modal({ title: x.id ? 'Edit training' : 'Add training', body: `<div class="grid2"><div class="field"><label for="trE">Employee</label><select class="in" id="trE">${empOpts(c, x.e || '', c.employees, 'Choose…')}</select></div><div class="field"><label for="trC">Course or certification</label><input class="in" id="trC" value="${esc(x.course || '')}"></div></div>
+    <div class="grid3"><div class="field"><label for="trP">Provider</label><input class="in" id="trP" value="${esc(x.provider || '')}"></div><div class="field"><label for="trD">Date</label><input type="date" class="in" id="trD" value="${x.date || TODAY}"></div><div class="field"><label for="trX">Certificate expires</label><input type="date" class="in" id="trX" value="${x.expiry || ''}"></div></div>
+    <div class="grid2"><div class="field"><label for="trCo">Cost (₦)</label><input class="in tnum" id="trCo" value="${x.cost || ''}" inputmode="decimal"></div><div class="field"><label for="trS">Status</label><select class="in" id="trS"><option value="planned">Planned</option><option value="done" ${x.status === 'done' ? 'selected' : ''}>Completed</option></select></div></div>`,
+    foot: `${x.id ? '<button class="btn danger" id="trDel">Delete</button>' : ''}<button class="btn" data-act="close-modal">Cancel</button><button class="btn pri" id="trGo">Save</button>`, onMount: () => {
+      $('#trGo').onclick = () => { const d = { e: $('#trE').value, course: $('#trC').value.trim(), provider: $('#trP').value.trim(), date: $('#trD').value, expiry: $('#trX').value, cost: r2(parseAmt($('#trCo').value)), status: $('#trS').value }; if (!d.e || !d.course) return toast('Choose the employee and enter the course', true); if (x.id) Object.assign(x, d); else trainOf(c).push({ id: uid('tr'), ...d }); audit(x.id ? 'Updated training record' : 'Added training record', empNm(c, d.e), d.course); closeModal(); render(); };
+      if (x.id) $('#trDel').onclick = () => { hrOf(c).training = trainOf(c).filter(t => t.id !== x.id); closeModal(); render(); }; } }); };
+
+/* ---------- 6. Budgets: annual, quarterly, departments, alerts ---------- */
+const budOf = c => c.budgets || (c.budgets = { year: {}, dept: {} });
+const expAccs = c => c.accounts.filter(a => a.type === 'expense' && a.sub !== 'tax' && a.code !== '6900');
+function deptCost(c, dept, from, to) { return r2(c.payruns.filter(r => r.date >= from && r.date <= to).reduce((s, r) => s + r.rows.filter(x => (empById(c, x.id)?.dept || 'Unassigned') === dept).reduce((t, x) => t + x.gross + (x.penEr || 0), 0), 0)); }
+function budgetAlerts(c) {
+  const b = budOf(c); const y = TODAY.slice(0, 4); const out = []; const q = Math.floor((s2d(TODAY).getMonth()) / 3); const qFrom = `${y}-${pad(q * 3 + 1)}-01`;
+  expAccs(c).forEach(a => { const yb = +b.year[a.code] || 0; if (!yb) return; const qb = yb / 4; const act = bal(c, a.code, qFrom, TODAY); const p = act / qb * 100; if (p >= 80) out.push({ name: a.name, p, act, budget: qb, scope: `Q${q + 1}` }); });
+  Object.entries(b.dept || {}).forEach(([d, yb]) => { if (!+yb) return; const act = deptCost(c, d, y + '-01-01', TODAY); const p = act / yb * 100; if (p >= 80) out.push({ name: d + ' staff costs', p, act, budget: +yb, scope: y }); });
+  return out.sort((a, b) => b.p - a.p);
+}
+function budgetPlan(c) {
+  const b = budOf(c); const y = TODAY.slice(0, 4); const q = Math.floor(s2d(TODAY).getMonth() / 3); const qFrom = `${y}-${pad(q * 3 + 1)}-01`;
+  const rows = expAccs(c).map(a => { const yb = +b.year[a.code] || 0; const ytd = bal(c, a.code, y + '-01-01', TODAY); const qa = bal(c, a.code, qFrom, TODAY); return { a, yb, ytd, qa, qb: yb / 4 }; }).filter(r => r.yb || r.ytd);
+  const depts = [...new Set(c.employees.map(e => e.dept || 'Unassigned'))];
+  const tr = (p, cls) => `<td>${progBar(p, p >= 100 ? '--bad' : p >= 80 ? '--warn' : '--good')}</td>`;
+  return `<div class="card"><div class="card-h"><div><h3>${y} budgets by category</h3><div class="sub">Set a yearly budget; each quarter gets a quarter of it. You’re warned at 80% and 100%.</div></div><button class="btn sm" data-act="bud-auto">Fill from last year</button></div><div class="tbl-wrap"><table class="t"><thead><tr><th>Category</th><th class="r">Yearly budget</th><th class="r">Q${q + 1} budget</th><th class="r">Q${q + 1} spent</th><th style="min-width:140px">Quarter</th><th class="r">Year to date</th><th style="min-width:140px">Year</th></tr></thead><tbody>
+  ${rows.map(r => `<tr><td>${esc(r.a.name)}</td><td class="r"><input class="in sm tnum" style="width:130px;text-align:right" data-ch="bud-year" data-a="${r.a.code}" value="${r.yb || ''}" placeholder="0" inputmode="decimal"></td><td class="r">${money0(r.qb)}</td><td class="r">${money0(r.qa)}</td>${r.yb ? tr(r.qa / r.qb * 100) : '<td class="muted">—</td>'}<td class="r">${money0(r.ytd)}</td>${r.yb ? tr(r.ytd / r.yb * 100) : '<td class="muted">—</td>'}</tr>`).join('')}
+  </tbody></table></div></div>
+  <div class="card"><div class="card-h"><div><h3>Department budgets (staff costs, ${y})</h3><div class="sub">Gross pay plus employer pension from each pay run, by the employee’s department</div></div></div><div class="tbl-wrap"><table class="t"><thead><tr><th>Department</th><th class="r">Yearly budget</th><th class="r">Spent ${y}</th><th style="min-width:160px">Used</th><th class="r">Left</th></tr></thead><tbody>
+  ${depts.map(d => { const yb = +b.dept[d] || 0; const act = deptCost(c, d, y + '-01-01', TODAY); return `<tr><td>${esc(d)}</td><td class="r"><input class="in sm tnum" style="width:130px;text-align:right" data-ch="bud-dept" data-d="${esc(d)}" value="${yb || ''}" placeholder="0" inputmode="decimal"></td><td class="r">${money0(act)}</td>${yb ? tr(act / yb * 100) : '<td class="muted">—</td>'}<td class="r">${yb ? money0(yb - act) : '—'}</td></tr>`; }).join('')}
+  </tbody></table></div></div>`;
+}
+CH['bud-year'] = el => { const v = r2(parseAmt(el.value)); const b = budOf(C()); if (v) b.year[el.dataset.a] = v; else delete b.year[el.dataset.a]; render(); };
+CH['bud-dept'] = el => { const v = r2(parseAmt(el.value)); const b = budOf(C()); if (v) b.dept[el.dataset.d] = v; else delete b.dept[el.dataset.d]; render(); };
+ACT['bud-auto'] = () => { const c = C(); const b = budOf(c); const py = String(+TODAY.slice(0, 4) - 1); let n = 0; expAccs(c).forEach(a => { const v = bal(c, a.code, py + '-01-01', py + '-12-31'); const ytd = bal(c, a.code, TODAY.slice(0, 4) + '-01-01', TODAY); const base = v || ytd / Math.max(1, s2d(TODAY).getMonth() + 1) * 12; if (base > 0 && !b.year[a.code]) { b.year[a.code] = Math.round(base * (1 - (c.budgetPct || 0) / 100) / 1000) * 1000; n++; } }); audit('Filled budgets', TODAY.slice(0, 4), `${n} categories`); toast(n ? `Filled ${n} budgets from ${py} spend less your ${c.budgetPct}% cut` : 'Nothing to fill'); render(); };
+const _budView = VIEWS.budget;
+VIEWS.budget = () => { const t = UI.budTab || 'month'; const al = budgetAlerts(C());
+  const head = `${tabs('budTab', t, [['month', 'Monthly cost plan'], ['plan', 'Yearly & department budgets', al.length ? ` <span class="badge">${al.length}</span>` : '']])}${al.length ? `<div class="callout ${al.some(a => a.p >= 100) ? 'bad' : 'warn'}"><span class="ic">${ic('alert', 18)}</span><div><b>${al.length} budget${al.length > 1 ? 's' : ''} at or near the limit</b><p>${al.slice(0, 4).map(a => `${esc(a.name)}: ${Math.round(a.p)}% of ${a.scope} budget`).join(' · ')}</p></div></div>` : ''}`;
+  if (t === 'plan') return `${ph('Budget & cost plan', 'Yearly, quarterly and department budgets with alerts', `<button class="btn" data-act="mgmt-accounts">${ic('memo', 15)} Management accounts</button>`)}${head}${budgetPlan(C())}`;
+  return _budView().replace(/(<div class="kpis">)/, head + '$1');
+};
+ACT['mgmt-accounts'] = () => { const c = C(); const k = mKey(TODAY), lk = mPrev(k); const y = TODAY.slice(0, 4); const m = pnl(c, mStart(lk), mEnd(lk)), ytd = pnl(c, y + '-01-01', mEnd(lk)); const b = budOf(c);
+  const rows = expAccs(c).map(a => ({ a, m: bal(c, a.code, mStart(lk), mEnd(lk)), ytd: bal(c, a.code, y + '-01-01', mEnd(lk)), bud: (+b.year[a.code] || 0) / 12 * (s2d(mEnd(lk)).getMonth() + 1) })).filter(r => r.m || r.ytd);
+  const html = `<div class="paper">${repHead(c, 'Management Accounts', mLabel(lk, true))}<table class="rep"><tr class="hd"><td></td><td class="r">${mLabel(lk)}</td><td class="r">Year to date</td></tr>${[['Revenue', m.rev, ytd.rev], ['Cost of sales', -m.cogs, -ytd.cogs], ['Gross profit', m.gross, ytd.gross], ['Operating expenses', -m.opex, -ytd.opex], ['Net profit', m.net, ytd.net]].map(([l, a, b2], i) => `<tr class="${[2, 4].includes(i) ? 'sub' : 'ln'}"><td>${l}</td><td class="r">${acctFmt(a)}</td><td class="r">${acctFmt(b2)}</td></tr>`).join('')}</table>
+    <table class="rep" style="margin-top:18px"><tr class="hd"><td>Budget variance (year to date)</td><td class="r">Actual</td><td class="r">Budget</td><td class="r">Variance</td></tr>${rows.map(r => `<tr class="ln"><td>${esc(r.a.name)}</td><td class="r">${acctFmt(r.ytd)}</td><td class="r">${r.bud ? acctFmt(r.bud) : '–'}</td><td class="r">${r.bud ? `<span class="${r.bud - r.ytd >= 0 ? 'up' : 'down'}">${acctFmt(r.bud - r.ytd)}</span>` : '–'}</td></tr>`).join('')}</table>
+    <p class="muted" style="font-size:12px;margin-top:12px">Cash at bank ${money(cashBal(c, mEnd(lk)))} · Customers owe ${money(openInvoices(c).reduce((s, i) => s + r2(invExpected(i) - invPaid(i)), 0))}</p></div>`;
+  modal({ title: `Management accounts · ${mLabel(lk, true)}`, size: 'xl', body: html, foot: `<button class="btn pri" id="maPdf">${ic('arrowdn', 14)} Download PDF</button>`, onMount: () => $('#maPdf').onclick = () => htmlToPdf(html, `Management_accounts_${lk}.pdf`) }); };
+
+/* ---------- Cash flow forecast ---------- */
+function forecast(c, weeks = 13) {
+  const start = TODAY; const open = cashBal(c, TODAY); const W = []; for (let i = 0; i < weeks; i++) W.push({ from: addDays(start, i * 7), to: addDays(start, i * 7 + 6), inn: 0, out: 0, items: [] });
+  const at = (d, v, label) => { let i = W.findIndex(w => d >= w.from && d <= w.to); if (d < start) i = 0; if (i < 0) return; if (v > 0) W[i].inn += v; else W[i].out += -v; W[i].items.push([label, v]); };
+  openInvoices(c).forEach(i => { const v = r2(invExpected(i) - invPaid(i)); if (v > 0) at(i.due < TODAY ? addDays(TODAY, 7) : i.due, v, `${custOf(c, i.customerId)?.name || ''} · ${i.no}`); });
+  c.bills.filter(b => !b.paidOn).forEach(b => at(b.due < TODAY ? TODAY : b.due, -billTotals(b).payable, `${b.vendor} · ${b.no}`));
+  const staff = c.employees.filter(empActive); const net = r2(staff.reduce((s, e) => s + calcPay(c, e).net, 0));
+  for (let m = mKey(TODAY); m <= mKey(addDays(TODAY, weeks * 7)); m = mPrev(m, -1)) { const pd = `${m}-${pad(Math.min(27, s2d(mEnd(m)).getDate()))}`; if (pd >= TODAY && !c.payruns.some(r => r.month === m)) at(pd, -net, `Payroll ${mLabel(m)}`); }
+  obligations(c).filter(o => o.state !== 'filed' && o.amount > 0).forEach(o => at(o.due < TODAY ? TODAY : o.due, -o.amount, `${o.type} ${o.period}`));
+  // regular spending: average of the last 3 full months, excluding payroll and tax
+  const k = mKey(TODAY); let tot = 0; for (let i = 1; i <= 3; i++) { const m = mPrev(k, i); tot += sumBy(c, a => a.type === 'expense' && !['tax'].includes(a.sub) && !['6000', '6010', '6020', '6030', '6900'].includes(a.code), mStart(m), mEnd(m)); }
+  const wk = r2(tot / 3 / 4.33); W.forEach(w => { w.out += wk; w.items.push(['Regular spending (average)', -wk]); });
+  const inAvg = (() => { let s = 0; for (let i = 1; i <= 3; i++) { const m = mPrev(k, i); s += c.bank.filter(t => t.amount > 0 && t.date >= mStart(m) && t.date <= mEnd(m) && !t.invoiceId && t.account !== '1100').reduce((a, t) => a + t.amount, 0); } return r2(s / 3 / 4.33); })();
+  if (inAvg > 0) W.forEach(w => { w.inn += inAvg; w.items.push(['Other regular receipts (average)', inAvg]); });
+  let bal0 = open; W.forEach(w => { w.open = bal0; w.close = r2(bal0 + w.inn - w.out); bal0 = w.close; });
+  return { open, W, wk, net };
+}
+VIEWS.forecast = () => {
+  const c = C(); const F = forecast(c); const low = F.W.filter(w => w.close < 0); const min = F.W.reduce((m, w) => w.close < m.close ? w : m, F.W[0]);
+  after(() => mkChart('fcChart', { type: 'bar', data: { labels: F.W.map(w => s2d(w.from).getDate() + ' ' + MON[s2d(w.from).getMonth()]), datasets: [{ type: 'line', label: 'Cash at end of week', data: F.W.map(w => w.close), borderColor: cssv('--c-3'), backgroundColor: cssv('--c-3'), tension: .3, yAxisID: 'y' }, { label: 'Money in', data: F.W.map(w => w.inn), backgroundColor: cssv('--c-in') }, { label: 'Money out', data: F.W.map(w => -w.out), backgroundColor: cssv('--c-out') }] }, options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { ticks: { callback: v => short(v) } } } } }));
+  return `${ph('Cash flow forecast', 'The next 13 weeks, from what customers owe, bills, payroll, tax due and your usual spending', '')}
+  <div class="kpis">${kpi('Cash today', money0(F.open), '', 'wallet')}${kpi('Lowest point', `<span class="${min.close < 0 ? 'down' : ''}">${money0(min.close)}</span>`, `<span>week of ${dLabel(min.from)}</span>`, 'trend')}${kpi('In 13 weeks', money0(F.W[F.W.length - 1].close), '', 'flow')}${kpi('Regular spending', money0(F.wk), '<span>per week, 3-month average</span>', 'bill')}</div>
+  ${low.length ? `<div class="callout bad"><span class="ic">${ic('alert', 18)}</span><div><b>Cash may run short in ${low.length} week${low.length > 1 ? 's' : ''}, first in the week of ${dLabel(low[0].from)}</b><p>Chase what customers owe, move non-urgent bills, or arrange funding before then.</p></div></div>` : `<div class="callout good"><span class="ic">${ic('check', 18)}</span><div><b>No cash shortage expected in the next 13 weeks</b><p>Based on today’s records. Update it as invoices are paid and new bills arrive.</p></div></div>`}
+  <div class="card"><div class="card-b"><div class="chartbox"><canvas id="fcChart" role="img" aria-label="Weekly cash forecast"></canvas></div></div></div>
+  <div class="card"><div class="tbl-wrap"><table class="t"><thead><tr><th>Week starting</th><th class="r">Opening</th><th class="r">Money in</th><th class="r">Money out</th><th class="r">Closing</th><th>Main items</th></tr></thead><tbody>
+  ${F.W.map(w => `<tr><td class="nowrap">${dLabel(w.from)}</td><td class="r">${money0(w.open)}</td><td class="r up">${money0(w.inn)}</td><td class="r down">${money0(w.out)}</td><td class="r ${w.close < 0 ? 'fc-neg' : ''}"><b>${money0(w.close)}</b></td><td style="max-width:340px;font-size:12.5px" class="muted">${w.items.filter(x => !/average/.test(x[0])).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3).map(x => `${esc(x[0])} ${x[1] > 0 ? '+' : '−'}${short(Math.abs(x[1])).replace(/^-/, '')}`).join(' · ') || '—'}</td></tr>`).join('')}
+  </tbody></table></div><div class="card-b"><p class="muted" style="margin:0;font-size:12px">Overdue invoices are assumed paid next week. Payroll uses current staff net pay. Tax uses the Tax centre’s amounts. This is an estimate, not a guarantee.</p></div></div>`;
+};
+
+/* ---------- Overview: onboarding, alerts, WhatsApp summary ---------- */
+const _ovView = VIEWS.overview;
+VIEWS.overview = () => { const c = C(); let html = _ovView(); if (DB.role === 'client') return html;
+  const p = kycProgress(c); const al = budgetAlerts(c); let extra = '';
+  if (p.pct < 100 && !c.sample) extra += `<div class="callout"><span class="ic">${ic('idcard', 18)}</span><div style="flex:1;min-width:0"><b>Finish setting up your company (${p.pct}%)</b><p>Add your CAC certificate, utility bill and business details.</p></div><button class="btn sm pri" data-act="nav" data-r="onboard">Continue</button></div>`;
+  if (al.length) extra += `<div class="callout warn"><span class="ic">${ic('target', 18)}</span><div style="flex:1;min-width:0"><b>${al.length} budget${al.length > 1 ? 's' : ''} near or over the limit</b><p>${al.slice(0, 3).map(a => `${esc(a.name)} ${Math.round(a.p)}%`).join(' · ')}</p></div><button class="btn sm" data-act="bud-plan">Review</button></div>`;
+  return html.replace(/(<div class="kpis">)/, extra + '$1');
+};
+ACT['bud-plan'] = () => { UI.budTab = 'plan'; go('budget'); };
+
+/* ---------- 8. Offline mode ---------- */
+const OFFLINE_ONLY_BLOCK = { 'qr-create': 'create a new QR code', 'reset-all': 'clear data', 'start-fresh': 'clear the examples' };
+Object.entries(OFFLINE_ONLY_BLOCK).forEach(([k, what]) => { const f = ACT[k]; if (f) ACT[k] = el => { if (!needOnline(what)) return; return f(el); }; });
+function offBar() { let b = document.getElementById('offBar'); if (online()) { if (b) b.remove(); return; } if (!b) { b = document.createElement('div'); b.id = 'offBar'; b.className = 'off-bar'; b.setAttribute('role', 'status'); document.body.appendChild(b); } b.innerHTML = `${ic('wifioff', 16)} You’re offline. Changes are saved on this device and sync when you reconnect.`; }
+window.addEventListener('offline', () => { offBar(); if (window.AUTH) AUTH.wasOffline = true; try { setSync('offline'); } catch (e) { } });
+window.addEventListener('online', () => { offBar(); toast('Back online. Syncing your changes…'); try { queueCloud(); } catch (e) { } });
+setTimeout(offBar, 1500);
+const _cloudSave = cloudSave;
+cloudSave = async function () {
+  if (window.AUTH && AUTH.wasOffline && AUTH.user && AUTH.db && online() && AUTH.syncedAt) {
+    AUTH.wasOffline = false;
+    try { const snap = await userDoc().get(); const remote = snap.exists ? (snap.data().updatedAt || 0) : 0;
+      if (remote > AUTH.syncedAt + 1000) return await new Promise(res => modal({ title: 'Changes on another device', body: `<p style="margin:0">While this device was offline, your books were also changed on another device (${new Date(remote).toLocaleString()}). Which version do you want to keep?</p><p class="muted" style="font-size:12.5px;margin:10px 0 0">The version you don’t keep is replaced.</p>`, foot: `<button class="btn" id="cfOther">Use the other device’s version</button><button class="btn pri" id="cfMine">Keep this device’s version</button>`,
+        onMount: () => { $('#cfMine').onclick = async () => { closeModal(); res(await _cloudSave()); }; $('#cfOther').onclick = async () => { closeModal(); try { const r = await cloudLoad(); if (r) { DB = r.db; lastCloud = JSON.stringify(DB); localStorage.setItem(STORE, lastCloud); AUTH.syncedAt = r.at; render(); setSync('saved'); toast('Loaded the other device’s version'); } } catch (e) { toast('Couldn’t load it: ' + e.message, true); } res(true); }; } }));
+    } catch (e) { console.warn('conflict check', e); AUTH.wasOffline = true; return false; }
+  }
+  const ok = await _cloudSave(); if (ok && window.AUTH) AUTH.syncedAt = Date.now(); return ok;
+};
+const _openBooks = openBooks;
+openBooks = async function (...a) { const r = await _openBooks(...a); if (window.AUTH && AUTH.user) AUTH.syncedAt = Date.now(); return r; };
+const _bootApp = bootApp;
+bootApp = function () { _bootApp(); try { recordConsent(); } catch (e) { } };
+if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => console.warn('sw', e)));
+
 startAuth();
 </script>
 
